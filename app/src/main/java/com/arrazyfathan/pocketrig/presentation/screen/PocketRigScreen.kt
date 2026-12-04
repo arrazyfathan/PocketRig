@@ -2,6 +2,8 @@ package com.arrazyfathan.pocketrig.presentation.screen
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,7 +63,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.glance.layout.Spacer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arrazyfathan.pocketrig.BuildConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
@@ -196,7 +201,7 @@ fun PocketRigScreen(
                     start = 18.dp,
                     top = statusBarTop + 66.dp,
                     end = 18.dp,
-                    bottom = navBarBottom + 108.dp,
+                    bottom = navBarBottom + 116.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -261,6 +266,14 @@ fun PocketRigScreen(
                             }
                         }
                     }
+                }
+
+                item(key = "home_attribution_footer") {
+                    Spacer(modifier = Modifier.height(54.dp))
+                    HomeAttributionFooter(
+                        versionName = BuildConfig.VERSION_NAME,
+                        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+                    )
                 }
             }
         }
@@ -923,6 +936,70 @@ private fun MinimalChannelSlider(
                 inactiveTrackColor = palette.switchInactiveTrack,
             ),
         )
+    }
+}
+
+private const val GITHUB_REPO_URL = "https://github.com/arrazyfathan/PocketRig"
+
+@Composable
+private fun HomeAttributionFooter(
+    versionName: String,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalRigPalette.current
+    val context = LocalContext.current
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = "Pocket Rig v$versionName",
+            style = MonoTelemetryStyle,
+            color = palette.onCanvasSecondary,
+        )
+
+        Text(
+            text = "Authored by Arrazy Fathan Rabbani",
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.onCanvasSecondary.copy(alpha = 0.88f),
+        )
+
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(palette.controlIconBg)
+                .clickable {
+                    runCatching {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                    }
+                }
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = RigIcons.GitHub,
+                contentDescription = "GitHub repository",
+                tint = palette.onCanvasPrimary,
+                modifier = Modifier.size(15.dp),
+            )
+            Text(
+                text = "GitHub",
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = palette.onCanvasPrimary,
+            )
+            Icon(
+                imageVector = RigIcons.ArrowUpRight,
+                contentDescription = null,
+                tint = palette.onCanvasSecondary,
+                modifier = Modifier.size(13.dp),
+            )
+        }
     }
 }
 

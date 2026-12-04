@@ -27,6 +27,7 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
   - [Background Safeguards](#5-background-safeguards)
 - [Permissions & Platform Behavior](#-permissions--platform-behavior)
 - [Architecture & Tech Stack](#-architecture--tech-stack)
+- [Versioning & CI/CD Releases](#-versioning--cicd-releases)
 - [Build, Signing & Installation](#-build-signing--installation)
 - [Project Structure](#-project-structure)
 - [License](#-license)
@@ -153,6 +154,42 @@ flowchart LR
 
 ---
 
+## Versioning & CI/CD Releases
+
+### Semantic Versioning (`version.properties`)
+Pocket Rig follows [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH[-PRERELEASE]`) with [version.properties](./version.properties) as the single source of truth:
+
+- `versionName` = `${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}` (plus optional `-${VERSION_PRERELEASE}`, e.g. `1.1.0-beta.1`)
+- `versionCode` = `MAJOR * 10000 + MINOR * 100 + PATCH` (e.g. `1.0.0 → 10000`, `1.2.3 → 10203`)
+- CI builds override the version cleanly via `-PversionName=<semver>` (derived from the Git tag).
+
+### Automated GitHub Release Workflow (`.github/workflows/release.yml`)
+Pushing any SemVer tag matching `v*.*.*` triggers the release pipeline:
+1. Validates the SemVer tag (`vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-prerelease`).
+2. Runs `./gradlew testDebugUnitTest`.
+3. Decodes the release keystore, builds a signed R8-optimized APK (`./gradlew assembleRelease`), and verifies the signature with `apksigner`.
+4. Publishes a GitHub Release using `release-notes/vX.Y.Z.md` as the description (with GitHub's auto-generated changelog appended below, or falling back to auto-generated notes if the file is absent), attaching `PocketRig-vX.Y.Z.apk` and `PocketRig-vX.Y.Z.apk.sha256` (tags containing `-` are automatically marked as Pre-release).
+
+#### Required GitHub Repository Secrets
+Add these four secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+| :--- | :--- |
+| `ANDROID_KEYSTORE_BASE64` | Base64 output of `base64 -i keystore/pocketrig-release.jks \| tr -d '\n'` |
+| `ANDROID_KEYSTORE_PASSWORD` | Your keystore `storePassword` |
+| `ANDROID_KEY_ALIAS` | Your keystore `keyAlias` |
+| `ANDROID_KEY_PASSWORD` | Your keystore `keyPassword` |
+
+#### Cutting a Release
+
+```bash
+# 1. Update version.properties (e.g. 1.0.0) and add release-notes/v1.0.0.md, then commit
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
+---
+
 ## Build, Signing & Installation
 
 ### Prerequisites
@@ -201,8 +238,14 @@ adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SE
 
 ```text
 pocket-rig/
+├── .github/
+│   └── workflows/
+│       └── release.yml                              # Tag-triggered signed APK GitHub Release CI/CD
 ├── LICENSE                                          # MIT License
 ├── README.md
+├── release-notes/
+│   └── v1.0.0.md                                    # Tag-matched GitHub Release notes
+├── version.properties                               # Semantic Versioning source of truth
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle/

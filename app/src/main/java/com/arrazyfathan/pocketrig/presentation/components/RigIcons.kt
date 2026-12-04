@@ -667,4 +667,60 @@ object RigIcons {
             }
         }
     }
+
+    /** GitHub mark for repository attribution link */
+    val GitHub: ImageVector by lazy {
+        icon("GitHub") {
+            path(
+                fill = stroke,
+                pathFillType = PathFillType.NonZero,
+            ) {
+                moveTo(12f, 2.2f)
+                curveTo(6.48f, 2.2f, 2f, 6.68f, 2f, 12.2f)
+                curveTo(2f, 16.62f, 4.87f, 20.37f, 8.84f, 21.7f)
+                curveTo(9.34f, 21.79f, 9.52f, 21.48f, 9.52f, 21.22f)
+                curveTo(9.52f, 20.98f, 9.51f, 20.18f, 9.51f, 19.33f)
+                curveTo(7f, 19.79f, 6.35f, 18.72f, 6.15f, 18.16f)
+                curveTo(6.04f, 17.87f, 5.55f, 16.98f, 5.12f, 16.74f)
+                curveTo(4.77f, 16.55f, 4.27f, 16.09f, 5.11f, 16.08f)
+                curveTo(5.9f, 16.07f, 6.46f, 16.81f, 6.65f, 17.11f)
+                curveTo(7.55f, 18.63f, 8.99f, 18.2f, 9.56f, 17.94f)
+                curveTo(9.65f, 17.29f, 9.91f, 16.85f, 10.2f, 16.6f)
+                curveTo(7.98f, 16.35f, 5.65f, 15.49f, 5.65f, 11.66f)
+                curveTo(5.65f, 10.57f, 6.04f, 9.67f, 6.68f, 8.97f)
+                curveTo(6.58f, 8.72f, 6.23f, 7.69f, 6.78f, 6.31f)
+                curveTo(6.78f, 6.31f, 7.62f, 6.04f, 9.53f, 7.33f)
+                curveTo(10.33f, 7.11f, 11.18f, 7f, 12.03f, 7f)
+                curveTo(12.88f, 7f, 13.73f, 7.11f, 14.53f, 7.33f)
+                curveTo(16.44f, 6.03f, 17.28f, 6.31f, 17.28f, 6.31f)
+                curveTo(17.83f, 7.69f, 17.48f, 8.72f, 17.38f, 8.97f)
+                curveTo(18.02f, 9.67f, 18.41f, 10.56f, 18.41f, 11.66f)
+                curveTo(18.41f, 15.5f, 16.07f, 16.35f, 13.84f, 16.6f)
+                curveTo(14.2f, 16.91f, 14.52f, 17.51f, 14.52f, 18.45f)
+                curveTo(14.52f, 19.79f, 14.51f, 20.87f, 14.51f, 21.22f)
+                curveTo(14.51f, 21.49f, 14.69f, 21.81f, 15.2f, 21.7f)
+                curveTo(19.14f, 20.36f, 22f, 16.61f, 22f, 12.2f)
+                curveTo(22f, 6.68f, 17.52f, 2.2f, 12f, 2.2f)
+                close()
+            }
+        }
+    }
+
+    /** External link diagonal arrow */
+    val ArrowUpRight: ImageVector by lazy {
+        icon("ArrowUpRight") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(7f, 17f)
+                lineTo(17f, 7f)
+                moveTo(9f, 7f)
+                horizontalLineTo(17f)
+                verticalLineTo(15f)
+            }
+        }
+    }
 }

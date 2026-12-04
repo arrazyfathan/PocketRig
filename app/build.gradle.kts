@@ -1,10 +1,44 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.File
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val versionPropertiesFile = rootProject.file("version.properties")
+val versionProperties = Properties().apply {
+    if (versionPropertiesFile.canRead()) {
+        versionPropertiesFile.inputStream().use(::load)
+    }
+}
+
+val semVerRegex = Regex("""^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$""")
+val versionOverride = providers.gradleProperty("versionName").orNull?.trim()?.takeIf { it.isNotEmpty() }
+
+val semVerMatch = versionOverride?.let { override ->
+    semVerRegex.matchEntire(override)
+        ?: error("Invalid -PversionName='$override'. Expected Semantic Versioning format: MAJOR.MINOR.PATCH[-prerelease]")
+}
+
+val semMajor = semVerMatch?.groupValues?.get(1)?.toInt()
+    ?: versionProperties.getProperty("VERSION_MAJOR", "1").trim().toInt()
+val semMinor = semVerMatch?.groupValues?.get(2)?.toInt()
+    ?: versionProperties.getProperty("VERSION_MINOR", "0").trim().toInt()
+val semPatch = semVerMatch?.groupValues?.get(3)?.toInt()
+    ?: versionProperties.getProperty("VERSION_PATCH", "0").trim().toInt()
+val semPreRelease = semVerMatch?.groupValues?.get(4)
+    ?: versionProperties.getProperty("VERSION_PRERELEASE", "").trim()
+
+val resolvedVersionName = buildString {
+    append("$semMajor.$semMinor.$semPatch")
+    if (semPreRelease.isNotEmpty()) {
+        append("-$semPreRelease")
+    }
+}
+val resolvedVersionCode = providers.gradleProperty("versionCode").orNull?.trim()?.toIntOrNull()
+    ?: (semMajor * 10_000 + semMinor * 100 + semPatch)
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
@@ -36,8 +70,8 @@ android {
         applicationId = "com.arrazyfathan.pocketrig"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,7 +79,8 @@ android {
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {
-                storeFile = rootProject.file(releaseStoreFile!!)
+                val rawPath = releaseStoreFile!!
+                storeFile = File(rawPath).takeIf { it.isAbsolute } ?: rootProject.file(rawPath)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
