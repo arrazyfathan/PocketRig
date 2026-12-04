@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimal Rounded Squircle Track (Phone / Toggle Track) -->
+    <path
+        android:fillColor="#FF272338"
+        android:pathData="M38,30 L70,30 A14,14 0,0 1,84 44 L84,64 A14,14 0,0 1,70 78 L38,78 A14,14 0,0 1,24 64 L24,44 A14,14 0,0 1,38 30 Z" />
+
+    <!-- Minimal Left Dev Chevron '>' -->
+    <path
+        android:fillColor="#FFD0BCFF"
+        android:pathData="M36.5,45.5 L45,54 L36.5,62.5"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFD0BCFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Minimal Active Pocket-Safe Pill Knob on the Right -->
+    <path
+        android:fillColor="#FF6EE7B7"
+        android:pathData="M64,54m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+
+    <!-- Minimal Inner Dot inside the Knob -->
+    <path
+        android:fillColor="#FF0F0E15"
+        android:pathData="M64,54m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+</vector>
