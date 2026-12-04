@@ -1,0 +1,336 @@
+package com.arrazyfathan.pocketrig.data.repository
+
+import android.content.Context
+import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
+import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
+import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.service.AppIconManager
+import com.arrazyfathan.pocketrig.service.AutoRevertJobService
+import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
+import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlin.math.abs
+
+class PocketRigRepositoryImpl(
+    private val context: Context,
+    private val prefs: RigPreferencesDataSource,
+    private val systemSettings: SystemSettingsDataSource,
+    private val permissionGranter: PermissionGranterDataSource,
+) : PocketRigRepository {
+
+    private val _stateFlow = MutableStateFlow(readSnapshot())
+    override val stateFlow: Flow<RigState> = _stateFlow.asStateFlow()
+
+    override fun getCurrentState(): RigState = readSnapshot()
+
+    override fun refresh() {
+        val next = readSnapshot()
+        _stateFlow.update { next }
+    }
+
+    override fun applyProfile(profile: RigProfile): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val dailyScale = prefs.dailyPreferredScale
+
+        when (profile) {
+            RigProfile.POCKET_SAFE -> {
+                systemSettings.isShowTapsEnabled = false
+                systemSettings.isPointerLocationEnabled = false
+                systemSettings.fontScale = 1.0f
+                systemSettings.isForceRtlEnabled = false
+                systemSettings.isStayAwakeOnChargeEnabled = false
+                systemSettings.isWirelessDebuggingEnabled = false
+                systemSettings.isUsbDebuggingEnabled = false
+                systemSettings.isDevOptionsEnabled = false
+
+                prefs.isPerChannelScaleEnabled = false
+                prefs.targetScale = dailyScale
+                prefs.autoRevertDeadlineMillis = 0L
+                AutoRevertJobService.cancel(context)
+            }
+
+            RigProfile.DESK_RIG -> {
+                systemSettings.isDevOptionsEnabled = true
+                if (prefs.isRestoreAdbEnabled) {
+                    systemSettings.isUsbDebuggingEnabled = true
+                }
+                if (prefs.isAutoStayAwakeEnabled) {
+                    systemSettings.isStayAwakeOnChargeEnabled = true
+                }
+                systemSettings.isShowTapsEnabled = false
+                systemSettings.isPointerLocationEnabled = false
+                systemSettings.isForceRtlEnabled = false
+
+                prefs.isPerChannelScaleEnabled = false
+                prefs.targetScale = dailyScale
+                scheduleAutoRevertIfConfigured()
+            }
+
+            RigProfile.QA_INSPECTOR -> {
+                systemSettings.isDevOptionsEnabled = true
+                if (prefs.isRestoreAdbEnabled) {
+                    systemSettings.isUsbDebuggingEnabled = true
+                }
+                systemSettings.isShowTapsEnabled = true
+
+                prefs.isPerChannelScaleEnabled = false
+                prefs.targetScale = 2.0f
+                scheduleAutoRevertIfConfigured()
+            }
+        }
+
+        enforceAnimationScale()
+        syncAndRefresh()
+        return true
+    }
+
+    override fun setDevMode(enabled: Boolean): Boolean =
+        applyProfile(if (enabled) RigProfile.DESK_RIG else RigProfile.POCKET_SAFE)
+
+    override fun setUsbDebugging(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        systemSettings.isUsbDebuggingEnabled = enabled
+        syncAndRefresh()
+        return true
+    }
+
+    override fun setWirelessDebugging(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        systemSettings.isWirelessDebuggingEnabled = enabled
+        syncAndRefresh()
+        return true
+    }
+
+    override fun setStayAwakeOnCharge(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        systemSettings.isStayAwakeOnChargeEnabled = enabled
+        syncAndRefresh()
+        return true
+    }
+
+    override fun setAutoStayAwake(enabled: Boolean) {
+        prefs.isAutoStayAwakeEnabled = enabled
+        refresh()
+    }
+
+    override fun setRevertOnUsbUnplug(enabled: Boolean) {
+        prefs.isRevertOnUsbUnplugEnabled = enabled
+        refresh()
+    }
+
+    override fun setRestoreAdb(enabled: Boolean) {
+        prefs.isRestoreAdbEnabled = enabled
+        refresh()
+    }
+
+    override fun setAutoRevertMinutes(minutes: Int) {
+        prefs.autoRevertMinutes = minutes
+        if (minutes > 0 && systemSettings.isDevOptionsEnabled) {
+            val delayMs = minutes * 60_000L
+            prefs.autoRevertDeadlineMillis = System.currentTimeMillis() + delayMs
+            AutoRevertJobService.schedule(context, delayMs)
+        } else {
+            prefs.autoRevertDeadlineMillis = 0L
+            AutoRevertJobService.cancel(context)
+        }
+        refresh()
+    }
+
+    override fun setShowTaps(enabled: Boolean): Boolean {
+        val ok = systemSettings.writeShowTaps(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setPointerLocation(enabled: Boolean): Boolean {
+        val ok = systemSettings.writePointerLocation(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setForceRtl(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeForceRtl(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setFontScale(scale: Float): Boolean {
+        val ok = systemSettings.writeFontScale(scale)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setTargetScale(scale: Float) {
+        prefs.targetScale = scale
+        enforceAnimationScale()
+        syncAndRefresh()
+    }
+
+    override fun cycleNextScale(): Float {
+        val next = RigState.nextScaleInCycle(prefs.targetScale)
+        setTargetScale(next)
+        return next
+    }
+
+    override fun setAutoLockEnabled(enabled: Boolean) {
+        prefs.isAutoLockEnabled = enabled
+        if (enabled) {
+            enforceAnimationScale()
+            ScaleGuardJobService.schedule(context)
+        } else {
+            ScaleGuardJobService.cancel(context)
+        }
+        syncAndRefresh()
+    }
+
+    override fun setPerChannelScaleEnabled(enabled: Boolean) {
+        prefs.isPerChannelScaleEnabled = enabled
+        enforceAnimationScale()
+        syncAndRefresh()
+    }
+
+    override fun setChannelTargetScales(
+        windowScale: Float,
+        transitionScale: Float,
+        animatorScale: Float,
+    ) {
+        prefs.setChannelScales(windowScale, transitionScale, animatorScale)
+        enforceAnimationScale()
+        syncAndRefresh()
+    }
+
+    override fun enforceAnimationScale(): Boolean {
+        val (winTarget, transTarget, animTarget) = RigState.resolveChannelTargets(
+            perChannelEnabled = prefs.isPerChannelScaleEnabled,
+            uniformTarget = prefs.targetScale,
+            windowTarget = prefs.targetWindowScale,
+            transitionTarget = prefs.targetTransitionScale,
+            animatorTarget = prefs.targetAnimatorScale,
+        )
+        return systemSettings.writeAnimationScales(winTarget, transTarget, animTarget)
+    }
+
+    override fun setDarkTheme(enabled: Boolean) {
+        prefs.isDarkThemeEnabled = enabled
+        val nextTheme = if (enabled) RigColorTheme.OBSIDIAN else RigColorTheme.COBALT
+        prefs.colorTheme = nextTheme
+        prefs.isDynamicColorEnabled = false
+        syncAndRefresh()
+    }
+
+    override fun setDynamicColor(enabled: Boolean) {
+        prefs.isDynamicColorEnabled = enabled
+        syncAndRefresh()
+    }
+
+    override fun setColorTheme(theme: RigColorTheme) {
+        prefs.colorTheme = theme
+        prefs.isDarkThemeEnabled = theme == RigColorTheme.OBSIDIAN ||
+            theme == RigColorTheme.MIDNIGHT_BLUE ||
+            theme == RigColorTheme.EMERALD ||
+            theme == RigColorTheme.CYBER_CYAN
+        prefs.isDynamicColorEnabled = false
+        syncAndRefresh()
+    }
+
+    override fun setAppIconTheme(theme: RigColorTheme) {
+        prefs.appIconTheme = theme
+        AppIconManager.applyThemeIcon(context, theme)
+        refresh()
+    }
+
+    override suspend fun attemptSelfGrant(): Pair<Boolean, String> {
+        val result = permissionGranter.attemptSelfGrant()
+        if (result.first && prefs.isAutoLockEnabled) {
+            enforceAnimationScale()
+            ScaleGuardJobService.schedule(context)
+        }
+        syncAndRefresh()
+        return result
+    }
+
+    private fun scheduleAutoRevertIfConfigured() {
+        val revertMinutes = prefs.autoRevertMinutes
+        if (revertMinutes > 0) {
+            val delayMs = revertMinutes * 60_000L
+            prefs.autoRevertDeadlineMillis = System.currentTimeMillis() + delayMs
+            AutoRevertJobService.schedule(context, delayMs)
+        }
+    }
+
+    private fun detectActiveProfile(
+        devEnabled: Boolean,
+        showTaps: Boolean,
+        pointerLocation: Boolean,
+        forceRtl: Boolean,
+        targetScale: Float,
+        fontScale: Float,
+    ): RigProfile {
+        if (!devEnabled) return RigProfile.POCKET_SAFE
+        val isQaActive =
+            showTaps || pointerLocation || forceRtl || targetScale >= 1.9f || abs(fontScale - 1.0f) > 0.05f
+        return if (isQaActive) RigProfile.QA_INSPECTOR else RigProfile.DESK_RIG
+    }
+
+    private fun readSnapshot(): RigState {
+        val devEnabled = systemSettings.isDevOptionsEnabled
+        val showTaps = systemSettings.isShowTapsEnabled
+        val pointerLocation = systemSettings.isPointerLocationEnabled
+        val forceRtl = systemSettings.isForceRtlEnabled
+        val targetScale = prefs.targetScale
+        val fontScale = systemSettings.fontScale
+
+        return RigState(
+            hasPermission = systemSettings.hasSecureSettingsPermission(),
+            hasWriteSettingsPermission = systemSettings.hasWriteSettingsPermission(),
+            isDarkTheme = prefs.isDarkThemeEnabled,
+            isDynamicColor = prefs.isDynamicColorEnabled,
+            colorTheme = prefs.colorTheme,
+            appIconTheme = prefs.appIconTheme,
+            activeProfile = detectActiveProfile(
+                devEnabled = devEnabled,
+                showTaps = showTaps,
+                pointerLocation = pointerLocation,
+                forceRtl = forceRtl,
+                targetScale = targetScale,
+                fontScale = fontScale,
+            ),
+            isDevOptionsEnabled = devEnabled,
+            isUsbDebuggingEnabled = systemSettings.isUsbDebuggingEnabled,
+            isWirelessDebuggingEnabled = systemSettings.isWirelessDebuggingEnabled,
+            isStayAwakeEnabled = systemSettings.isStayAwakeOnChargeEnabled,
+            isAutoStayAwakeEnabled = prefs.isAutoStayAwakeEnabled,
+            isRevertOnUsbUnplugEnabled = prefs.isRevertOnUsbUnplugEnabled,
+            isShowTapsEnabled = showTaps,
+            isPointerLocationEnabled = pointerLocation,
+            isForceRtlEnabled = forceRtl,
+            fontScale = fontScale,
+            localIpAddress = systemSettings.getLocalWifiIpAddress(),
+            isAutoLockEnabled = prefs.isAutoLockEnabled,
+            isRestoreAdbEnabled = prefs.isRestoreAdbEnabled,
+            targetScale = targetScale,
+            isPerChannelScaleEnabled = prefs.isPerChannelScaleEnabled,
+            targetWindowScale = prefs.targetWindowScale,
+            targetTransitionScale = prefs.targetTransitionScale,
+            targetAnimatorScale = prefs.targetAnimatorScale,
+            windowAnimationScale = systemSettings.windowAnimationScale,
+            transitionAnimationScale = systemSettings.transitionAnimationScale,
+            animatorDurationScale = systemSettings.animatorDurationScale,
+            autoRevertMinutes = prefs.autoRevertMinutes,
+            isShizukuInstalled = permissionGranter.isShizukuInstalled(),
+        )
+    }
+
+    private fun syncAndRefresh() {
+        SurfaceSyncNotifier.notifyAll(context)
+        refresh()
+    }
+}

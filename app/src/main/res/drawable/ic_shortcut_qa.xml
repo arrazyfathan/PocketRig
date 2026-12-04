@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Circular warm dark/tangerine badge -->
+    <path
+        android:fillColor="#FF2A180D"
+        android:pathData="M24,4 A20,20 0,1 1,24 44 A20,20 0,1 1,24 4 Z" />
+    <!-- Precision X/Y crosshair (QA Inspector) -->
+    <path
+        android:pathData="M24,16.8 A7.2,7.2 0,1 1,24 31.2 A7.2,7.2 0,1 1,24 16.8 Z M24,12.5 V16.8 M24,31.2 V35.5 M12.5,24 H16.8 M31.2,24 H35.5"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFF944D"
+        android:pathData="M24,22.2 A1.8,1.8 0,1 1,24 25.8 A1.8,1.8 0,1 1,24 22.2 Z" />
+</vector>

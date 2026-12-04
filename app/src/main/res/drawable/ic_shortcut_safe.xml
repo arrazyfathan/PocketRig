@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Circular cobalt badge -->
+    <path
+        android:fillColor="#FF252AFF"
+        android:pathData="M24,4 A20,20 0,1 1,24 44 A20,20 0,1 1,24 4 Z" />
+    <!-- Shield check (Pocket Safe) -->
+    <path
+        android:pathData="M24,12.8 L32.2,16 V22.4 C32.2,27.8 28.6,32.1 24,33.8 C19.4,32.1 15.8,27.8 15.8,22.4 V16 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M20.4,23.2 L22.9,25.7 L27.9,20.5"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF8BFF00"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,419 @@
+package com.arrazyfathan.pocketrig.presentation.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
+
+private enum class AppearanceSheetTab(val label: String) {
+    COLOR_THEME("App Theme"),
+    APP_ICON("App Icon"),
+}
+
+/**
+ * Appearance Picker Bottom Sheet with two separate tabs:
+ * 1. App Theme: Changes colors & widget immediately with zero restart.
+ * 2. App Icon: Lets you customize the home screen launcher icon, with a clear restart warning.
+ */
+@Composable
+fun ThemePickerBottomSheet(
+    selectedColorTheme: RigColorTheme,
+    selectedAppIconTheme: RigColorTheme,
+    isDynamicColor: Boolean,
+    supportsDynamicColor: Boolean,
+    onSelectColorTheme: (RigColorTheme) -> Unit,
+    onSelectAppIconTheme: (RigColorTheme) -> Unit,
+    onToggleDynamicColor: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val palette = LocalRigPalette.current
+    var activeTab by remember { mutableStateOf(AppearanceSheetTab.COLOR_THEME) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF10121C),
+        contentColor = Color.White,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Appearance",
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    color = Color.White,
+                )
+                Text(
+                    text = if (activeTab == AppearanceSheetTab.COLOR_THEME) {
+                        "Pick a color theme — updates instantly without closing the app."
+                    } else {
+                        "Choose a matching home screen icon for Pocket Rig."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.68f),
+                )
+            }
+
+            // Segmented Switcher: App Theme vs App Icon
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                AppearanceSheetTab.entries.forEach { tab ->
+                    val selected = tab == activeTab
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (selected) Color.White else Color.Transparent)
+                            .clickable { activeTab = tab }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = if (selected) Color(0xFF10121C) else Color.White.copy(alpha = 0.72f),
+                        )
+                    }
+                }
+            }
+
+            if (activeTab == AppearanceSheetTab.COLOR_THEME) {
+                if (supportsDynamicColor) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .clickable { onToggleDynamicColor(!isDynamicColor) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                        ) {
+                            Text(
+                                text = "Use Wallpaper Colors",
+                                style = MaterialTheme.typography.titleMediumEmphasized,
+                                color = Color.White,
+                            )
+                            Text(
+                                text = "Automatically adapt to your Android wallpaper",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White.copy(alpha = 0.62f),
+                            )
+                        }
+                        GoClubSwitch(
+                            checked = isDynamicColor,
+                            onCheckedChange = null,
+                            activeTrackColor = palette.acidLime,
+                            inactiveTrackColor = Color.White.copy(alpha = 0.22f),
+                        )
+                    }
+                }
+
+                // 3x3 Color Theme Grid (`Aa` Gradient Swatches)
+                val rows = RigColorTheme.entries.chunked(3)
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    rows.forEach { rowThemes ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            rowThemes.forEach { theme ->
+                                val themePalette = paletteForTheme(theme)
+                                val isSelected = !isDynamicColor && theme == selectedColorTheme
+                                val tileShape = RoundedCornerShape(22.dp)
+
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable { onSelectColorTheme(theme) },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .shadow(
+                                                elevation = if (isSelected) 8.dp else 2.dp,
+                                                shape = tileShape,
+                                                ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
+                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f),
+                                            )
+                                            .clip(tileShape)
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    colors = listOf(
+                                                        themePalette.swatchTop,
+                                                        themePalette.swatchBottom,
+                                                    ),
+                                                ),
+                                            )
+                                            .border(
+                                                width = if (isSelected) 2.5.dp else 1.dp,
+                                                color = if (isSelected) {
+                                                    Color.White
+                                                } else {
+                                                    Color.White.copy(alpha = 0.16f)
+                                                },
+                                                shape = tileShape,
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = "Aa",
+                                            fontFamily = GabaritoFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 32.sp,
+                                            letterSpacing = (-0.8).sp,
+                                            color = themePalette.swatchAaColor.copy(
+                                                alpha = if (isSelected) 0.4f else 1f,
+                                            ),
+                                        )
+
+                                        if (isSelected) {
+                                            SelectedCheckBadge()
+                                        }
+                                    }
+
+                                    Text(
+                                        text = theme.label,
+                                        style = MaterialTheme.typography.labelLargeEmphasized,
+                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Clear Warning Banner Explaining Android Launcher Icon Restart Behavior
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0x2EFFB020))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x66FFB020),
+                            shape = RoundedCornerShape(16.dp),
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = null,
+                        tint = Color(0xFFFFCA61),
+                        modifier = Modifier.size(19.dp),
+                    )
+                    Text(
+                        text = "Note: Changing the home screen icon will briefly close Pocket Rig while Android updates your launcher.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFFFE7B8),
+                    )
+                }
+
+                // 3x3 App Icon Grid showing the actual Stadium-Cusp Logo on each primary gradient
+                val rows = RigColorTheme.entries.chunked(3)
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    rows.forEach { rowThemes ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            rowThemes.forEach { theme ->
+                                val themePalette = paletteForTheme(theme)
+                                val isSelected = theme == selectedAppIconTheme
+                                val tileShape = RoundedCornerShape(24.dp)
+
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            onSelectAppIconTheme(theme)
+                                            onDismiss()
+                                        },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .shadow(
+                                                elevation = if (isSelected) 8.dp else 2.dp,
+                                                shape = tileShape,
+                                                ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
+                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f),
+                                            )
+                                            .clip(tileShape)
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    colors = listOf(
+                                                        themePalette.swatchTop,
+                                                        themePalette.swatchBottom,
+                                                    ),
+                                                ),
+                                            )
+                                            .border(
+                                                width = if (isSelected) 2.5.dp else 1.dp,
+                                                color = if (isSelected) {
+                                                    Color.White
+                                                } else {
+                                                    Color.White.copy(alpha = 0.16f)
+                                                },
+                                                shape = tileShape,
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        PocketRigLogoMarkPreview(
+                                            isDarkMark = theme.isLightCanvas,
+                                            alpha = if (isSelected) 0.45f else 1f,
+                                            modifier = Modifier.size(44.dp),
+                                        )
+
+                                        if (isSelected) {
+                                            SelectedCheckBadge()
+                                        }
+                                    }
+
+                                    Text(
+                                        text = theme.label,
+                                        style = MaterialTheme.typography.labelLargeEmphasized,
+                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(2.dp))
+        }
+    }
+}
+
+@Composable
+private fun SelectedCheckBadge() {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .shadow(4.dp, CircleShape)
+            .clip(CircleShape)
+            .background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Check,
+            contentDescription = "Selected",
+            tint = Color(0xFF10121C),
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun PocketRigLogoMarkPreview(
+    isDarkMark: Boolean,
+    alpha: Float,
+    modifier: Modifier = Modifier,
+) {
+    val markColor = (if (isDarkMark) Color(0xFF16181F) else Color.White).copy(alpha = alpha)
+    val dotColor = (if (isDarkMark) Color(0xFF272BFF) else Color(0xFF7CF7C4)).copy(alpha = alpha)
+
+    Canvas(modifier = modifier) {
+        val sx = size.width / 108f
+        val sy = size.height / 108f
+
+        val stadiumPath = Path().apply {
+            fillType = PathFillType.EvenOdd
+            // Outer stadium (x: 18..90, y: 31..77, r=23)
+            addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = 18f * sx,
+                    top = 31f * sy,
+                    right = 90f * sx,
+                    bottom = 77f * sy,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(23f * sx, 23f * sy),
+                ),
+            )
+            // Inner window with downward cusp
+            moveTo(41f * sx, 44f * sy)
+            lineTo(67f * sx, 44f * sy)
+            cubicTo(76f * sx, 44f * sy, 76f * sx, 61f * sy, 67f * sx, 61f * sy)
+            cubicTo(60f * sx, 61f * sy, 56f * sx, 64.5f * sy, 54f * sx, 70f * sy)
+            cubicTo(52f * sx, 64.5f * sy, 48f * sx, 61f * sy, 41f * sx, 61f * sy)
+            cubicTo(32f * sx, 61f * sy, 32f * sx, 44f * sy, 41f * sx, 44f * sy)
+            close()
+        }
+
+        drawPath(path = stadiumPath, color = markColor)
+        drawCircle(
+            color = dotColor,
+            radius = 4.2f * sx,
+            center = Offset(66f * sx, 52.5f * sy),
+        )
+    }
+}

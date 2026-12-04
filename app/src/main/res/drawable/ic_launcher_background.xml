@@ -1,15 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Ultra-Minimal Deep Carbon Indigo Background -->
-    <path
-        android:fillColor="#FF0F0E15"
-        android:pathData="M0,0h108v108h-108z" />
-    <!-- Subtle Minimal Soft Circle Halo -->
-    <path
-        android:fillColor="#FF191724"
-        android:pathData="M54,54m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0" />
+    <!-- Primary Electric Cobalt Gradient Background -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="108"
+                android:startX="54"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#FF454EFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF272BFF"
+                    android:offset="0.52" />
+                <item
+                    android:color="#FF171AD4"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Subtle Top-Left Luminous Bloom -->
+    <path android:pathData="M34,26m-52,0a52,52 0,1 1,104 0a52,52 0,1 1,-104 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="34"
+                android:centerY="26"
+                android:gradientRadius="52"
+                android:type="radial">
+                <item
+                    android:color="#30FFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00FFFFFF"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

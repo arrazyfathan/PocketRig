@@ -1,4 +1,4 @@
-# PocketRig (`dev.pocketrig`)
+# PocketRig (`com.arrazyfathan.pocketrig`)
 
 **PocketRig** is a minimal **Material 3 Expressive** Android utility built with **Kotlin**, **Jetpack Compose**, **Clean Architecture**, and **MVI** for **Android developers who use their personal daily-driver phone as their primary test device**.
 
@@ -91,7 +91,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 - **Non-Rooted Devices (ADB / Wireless ADB / Shizuku)**: Run this command once from your computer (or inside Shizuku / aShell):
 
 ```bash
-adb shell pm grant dev.pocketrig android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SETTINGS
 ```
 
 > **Note:** This permission is permanent across reboots and app updates as long as you do not uninstall the app. The permission banner automatically disappears once granted.

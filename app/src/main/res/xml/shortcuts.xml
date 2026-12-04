@@ -3,36 +3,36 @@
     <shortcut
         android:shortcutId="banking_safe_mode"
         android:enabled="true"
-        android:icon="@drawable/ic_tile"
+        android:icon="@drawable/ic_shortcut_safe"
         android:shortcutShortLabel="@string/shortcut_banking_short"
         android:shortcutLongLabel="@string/shortcut_banking_long">
         <intent
-            android:action="dev.pocketrig.action.SWITCH_POCKET_MODE"
-            android:targetPackage="dev.pocketrig"
-            android:targetClass="dev.pocketrig.MainActivity" />
+            android:action="com.arrazyfathan.pocketrig.action.SWITCH_POCKET_MODE"
+            android:targetPackage="com.arrazyfathan.pocketrig"
+            android:targetClass="com.arrazyfathan.pocketrig.MainActivity" />
     </shortcut>
 
     <shortcut
         android:shortcutId="developer_mode"
         android:enabled="true"
-        android:icon="@drawable/ic_tile"
+        android:icon="@drawable/ic_shortcut_desk"
         android:shortcutShortLabel="@string/shortcut_dev_short"
         android:shortcutLongLabel="@string/shortcut_dev_long">
         <intent
-            android:action="dev.pocketrig.action.SWITCH_DESK_MODE"
-            android:targetPackage="dev.pocketrig"
-            android:targetClass="dev.pocketrig.MainActivity" />
+            android:action="com.arrazyfathan.pocketrig.action.SWITCH_DESK_MODE"
+            android:targetPackage="com.arrazyfathan.pocketrig"
+            android:targetClass="com.arrazyfathan.pocketrig.MainActivity" />
     </shortcut>
 
     <shortcut
         android:shortcutId="qa_mode"
         android:enabled="true"
-        android:icon="@drawable/ic_tile"
+        android:icon="@drawable/ic_shortcut_qa"
         android:shortcutShortLabel="@string/shortcut_qa_short"
         android:shortcutLongLabel="@string/shortcut_qa_long">
         <intent
-            android:action="dev.pocketrig.action.SWITCH_QA_MODE"
-            android:targetPackage="dev.pocketrig"
-            android:targetClass="dev.pocketrig.MainActivity" />
+            android:action="com.arrazyfathan.pocketrig.action.SWITCH_QA_MODE"
+            android:targetPackage="com.arrazyfathan.pocketrig"
+            android:targetClass="com.arrazyfathan.pocketrig.MainActivity" />
     </shortcut>
 </shortcuts>

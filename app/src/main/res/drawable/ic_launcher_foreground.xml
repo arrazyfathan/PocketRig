@@ -1,30 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimal Rounded Squircle Track (Phone / Toggle Track) -->
-    <path
-        android:fillColor="#FF272338"
-        android:pathData="M38,30 L70,30 A14,14 0,0 1,84 44 L84,64 A14,14 0,0 1,70 78 L38,78 A14,14 0,0 1,24 64 L24,44 A14,14 0,0 1,38 30 Z" />
 
-    <!-- Minimal Left Dev Chevron '>' -->
-    <path
-        android:fillColor="#FFD0BCFF"
-        android:pathData="M36.5,45.5 L45,54 L36.5,62.5"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FFD0BCFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.76"
+        android:scaleY="0.76">
+        <!-- Soft Subtle Shadow Beneath Stadium Cusp Emblem -->
+        <path
+            android:fillColor="#2E070A1A"
+            android:fillType="evenOdd"
+            android:pathData="M43,37 L65,37 A19,19 0,0 1,84 56 A19,19 0,0 1,65 75 L43,75 A19,19 0,0 1,24 56 A19,19 0,0 1,43 37 Z M43,48 L65,48 A7,7 0,0 1,65 62 C59.5,62 56,64.8 54,69.5 C52,64.8 48.5,62 43,62 A7,7 0,0 1,43 48 Z" />
 
-    <!-- Minimal Active Pocket-Safe Pill Knob on the Right -->
-    <path
-        android:fillColor="#FF6EE7B7"
-        android:pathData="M64,54m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+        <!-- Pocket Rig Stadium-Cusp Mark (Crisp Satin White) -->
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M43,35 L65,35 A19,19 0,0 1,84 54 A19,19 0,0 1,65 73 L43,73 A19,19 0,0 1,24 54 A19,19 0,0 1,43 35 Z M43,46 L65,46 A7,7 0,0 1,65 60 C59.5,60 56,62.8 54,67.5 C52,62.8 48.5,60 43,60 A7,7 0,0 1,43 46 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="73"
+                    android:startX="54"
+                    android:startY="35"
+                    android:type="linear">
+                    <item
+                        android:color="#FFFFFFFF"
+                        android:offset="0.0" />
+                    <item
+                        android:color="#FFF5F7FF"
+                        android:offset="0.65" />
+                    <item
+                        android:color="#FFE4E9FA"
+                        android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
 
-    <!-- Minimal Inner Dot inside the Knob -->
-    <path
-        android:fillColor="#FF0F0E15"
-        android:pathData="M64,54m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+        <!-- Active Status Core Dot Inside Right Window -->
+        <path
+            android:fillColor="#FF7CF7C4"
+            android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+    </group>
 </vector>

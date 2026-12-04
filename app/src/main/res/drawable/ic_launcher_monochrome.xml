@@ -4,19 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M38,32 L70,32 A12,12 0,0 1,82 44 L82,64 A12,12 0,0 1,70 76 L38,76 A12,12 0,0 1,26 64 L26,44 A12,12 0,0 1,38 32 Z"
-        android:strokeWidth="4"
-        android:strokeColor="#FFFFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M37,46 L45,54 L37,62"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M64,54m-9.5,0a9.5,9.5 0,1 1,19 0a9.5,9.5 0,1 1,-19 0" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.76"
+        android:scaleY="0.76">
+        <!-- Pocket Rig Stadium-Cusp Mark + Status Core Dot (Android 13+ Monochrome) -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M43,35 L65,35 A19,19 0,0 1,84 54 A19,19 0,0 1,65 73 L43,73 A19,19 0,0 1,24 54 A19,19 0,0 1,43 35 Z M43,46 L65,46 A7,7 0,0 1,65 60 C59.5,60 56,62.8 54,67.5 C52,62.8 48.5,60 43,60 A7,7 0,0 1,43 46 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+    </group>
 </vector>

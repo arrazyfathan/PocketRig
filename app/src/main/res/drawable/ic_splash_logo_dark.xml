@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.76"
+        android:scaleY="0.76">
+        <!-- Dark Carbon Stadium-Cusp Mark for Light Ceramic Native Splash Screen -->
+        <path
+            android:fillColor="#FF16181F"
+            android:fillType="evenOdd"
+            android:pathData="M43,35 L65,35 A19,19 0,0 1,84 54 A19,19 0,0 1,65 73 L43,73 A19,19 0,0 1,24 54 A19,19 0,0 1,43 35 Z M43,46 L65,46 A7,7 0,0 1,65 60 C59.5,60 56,62.8 54,67.5 C52,62.8 48.5,60 43,60 A7,7 0,0 1,43 46 Z" />
+        <path
+            android:fillColor="#FF272BFF"
+            android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+    </group>
+</vector>

@@ -14,5 +14,5 @@
 -keep class androidx.room.** { *; }
 
 # Keep PocketRig application classes, ViewModel, services, and receivers intact
--keep class dev.pocketrig.** { *; }
+-keep class com.arrazyfathan.pocketrig.** { *; }
 

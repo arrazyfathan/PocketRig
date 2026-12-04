@@ -1,0 +1,89 @@
+package com.arrazyfathan.pocketrig.presentation.mvi
+
+import android.os.Build
+import androidx.compose.runtime.Immutable
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
+import com.arrazyfathan.pocketrig.domain.model.RigState
+
+enum class QuickTileType {
+    MODE_SWITCH,
+    PROFILE_CYCLE,
+}
+
+enum class WidgetPinType {
+    SWITCHER,
+    CIRCLE,
+}
+
+@Immutable
+data class PocketRigUiState(
+    val rig: RigState = RigState(),
+    val selectedTab: RigSectionTab = RigSectionTab.WORKSTATION,
+    val availableScales: List<Float> = RigState.AVAILABLE_SCALES,
+    val fontScalePresets: List<Float> = RigState.FONT_SCALE_PRESETS,
+    val autoRevertOptions: List<Int> = RigState.AUTO_REVERT_OPTIONS_MINUTES,
+    val canRequestQuickSettingsTile: Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+    val supportsDynamicColor: Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+)
+
+sealed interface PocketRigIntent {
+    data class SelectProfile(val profile: RigProfile) : PocketRigIntent
+    data object TogglePrimaryMode : PocketRigIntent
+    data object SafeExitToHome : PocketRigIntent
+    data class SelectTab(val tab: RigSectionTab) : PocketRigIntent
+
+    // Workstation Intents
+    data class SetDeveloperOptions(val enabled: Boolean) : PocketRigIntent
+    data class SetUsbDebugging(val enabled: Boolean) : PocketRigIntent
+    data class SetWirelessDebugging(val enabled: Boolean) : PocketRigIntent
+    data class SetStayAwake(val enabled: Boolean) : PocketRigIntent
+    data class SetAutoStayAwake(val enabled: Boolean) : PocketRigIntent
+    data class SetRevertOnUsbUnplug(val enabled: Boolean) : PocketRigIntent
+    data class SetRestoreAdb(val enabled: Boolean) : PocketRigIntent
+    data class SelectAutoRevertMinutes(val minutes: Int) : PocketRigIntent
+
+    // QA Inspector Intents
+    data class SetShowTaps(val enabled: Boolean) : PocketRigIntent
+    data class SetPointerLocation(val enabled: Boolean) : PocketRigIntent
+    data class SetForceRtl(val enabled: Boolean) : PocketRigIntent
+    data class SelectFontScale(val scale: Float) : PocketRigIntent
+    data object ResetQaOverlays : PocketRigIntent
+
+    // Motion Engine Intents
+    data class SelectAnimationScale(val scale: Float) : PocketRigIntent
+    data class SetAutoLockScale(val enabled: Boolean) : PocketRigIntent
+    data class SetPerChannelScaleEnabled(val enabled: Boolean) : PocketRigIntent
+    data class UpdateChannelScales(
+        val windowScale: Float,
+        val transitionScale: Float,
+        val animatorScale: Float,
+    ) : PocketRigIntent
+
+    // Theme & System Intents
+    data class SetDarkTheme(val enabled: Boolean) : PocketRigIntent
+    data class SetDynamicColor(val enabled: Boolean) : PocketRigIntent
+    data class SelectColorTheme(val theme: RigColorTheme) : PocketRigIntent
+    data class SelectAppIconTheme(val theme: RigColorTheme) : PocketRigIntent
+    data object AttemptAutoGrant : PocketRigIntent
+    data object CopyAdbCommand : PocketRigIntent
+    data object CopyWirelessAdbCommand : PocketRigIntent
+    data class RequestQuickTile(val type: QuickTileType) : PocketRigIntent
+    data class RequestPinWidget(val type: WidgetPinType) : PocketRigIntent
+    data object OpenWriteSettingsPermission : PocketRigIntent
+    data object OpenDeveloperOptions : PocketRigIntent
+    data object Refresh : PocketRigIntent
+}
+
+sealed interface PocketRigEffect {
+    data class ShowSnackbar(val message: String) : PocketRigEffect
+    data class CopyToClipboard(val label: String, val text: String) : PocketRigEffect
+    data object NavigateToHome : PocketRigEffect
+    data class PromptAddQuickTile(val type: QuickTileType) : PocketRigEffect
+    data class PromptPinWidget(val type: WidgetPinType) : PocketRigEffect
+    data object LaunchWriteSettingsScreen : PocketRigEffect
+    data object LaunchDeveloperOptions : PocketRigEffect
+}

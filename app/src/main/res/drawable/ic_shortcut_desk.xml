@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Circular obsidian/cyan badge -->
+    <path
+        android:fillColor="#FF111830"
+        android:pathData="M24,4 A20,20 0,1 1,24 44 A20,20 0,1 1,24 4 Z" />
+    <!-- Developer terminal box (Desk Rig) -->
+    <path
+        android:pathData="M16.5,14.5 H31.5 A3,3 0,0 1,34.5 17.5 V30.5 A3,3 0,0 1,31.5 33.5 H16.5 A3,3 0,0 1,13.5 30.5 V17.5 A3,3 0,0 1,16.5 14.5 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.2,21 L22,24 L18.2,27 M24.2,27 H29.5"
+        android:strokeWidth="2.3"
+        android:strokeColor="#FF38F2FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

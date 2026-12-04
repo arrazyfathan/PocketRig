@@ -4,20 +4,12 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Minimal Toggle Capsule with Dev Prompt '>' and Active Circle -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M7,6 L17,6 A5,5 0,0 1,22 11 L22,13 A5,5 0,0 1,17 18 L7,18 A5,5 0,0 1,2 13 L2,11 A5,5 0,0 1,7 6 Z"
-        android:strokeWidth="1.8"
-        android:strokeColor="#FFFFFFFF" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M6.8,9.8 L9.2,12 L6.8,14.2"
-        android:strokeWidth="1.8"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <!-- Pocket Rig Stadium-Cusp Mark + Status Core Dot (24dp QS Tile & Shortcuts) -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M15.5,12m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+        android:fillType="evenOdd"
+        android:pathData="M8.5,5.5 L15.5,5.5 A6.5,6.5 0,0 1,22 12 A6.5,6.5 0,0 1,15.5 18.5 L8.5,18.5 A6.5,6.5 0,0 1,2 12 A6.5,6.5 0,0 1,8.5 5.5 Z M8.5,9.3 L15.5,9.3 A2.4,2.4 0,0 1,15.5 14.1 C13.7,14.1 12.6,15.0 12,16.6 C11.4,15.0 10.3,14.1 8.5,14.1 A2.4,2.4 0,0 1,8.5 9.3 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M15.4,11.7m-1.35,0a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0" />
 </vector>

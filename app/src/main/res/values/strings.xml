@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PocketRig</string>
-    <string name="widget_description">Shift your personal phone between Desk Test Rig, QA Inspector, and Banking-Safe Pocket Mode in one tap.</string>
+    <string name="app_name">Pocket Rig</string>
+    <string name="widget_description">Switch your phone between Pocket Safe (banking ready), Desk Rig (ADB on), and QA Inspector in one tap.</string>
+    <string name="widget_circle_description">Minimal circle button — tap to cycle between Pocket Safe, Desk Rig, and QA Inspector.</string>
     <string name="shortcut_banking_short">Pocket Safe</string>
-    <string name="shortcut_banking_long">Switch to Pocket Mode (Banking Safe, Dev Options OFF)</string>
+    <string name="shortcut_banking_long">Turn off Developer Options for banking &amp; payment apps</string>
     <string name="shortcut_dev_short">Desk Rig</string>
-    <string name="shortcut_dev_long">Enable Desk Rig (Dev Options, ADB &amp; Stay Awake)</string>
-    <string name="shortcut_qa_short">QA Rig</string>
-    <string name="shortcut_qa_long">Enable QA Inspection Mode (Show Taps &amp; Slow-Mo)</string>
+    <string name="shortcut_dev_long">Turn on USB Debugging &amp; Keep Screen Awake</string>
+    <string name="shortcut_qa_short">QA Inspector</string>
+    <string name="shortcut_qa_long">Turn on Show Touch Taps &amp; 2.0x Slow Motion</string>
 </resources>
