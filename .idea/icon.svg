@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" fill="none">
+  <defs>
+    <clipPath id="squircle">
+      <rect width="108" height="108" rx="24" />
+    </clipPath>
+    <linearGradient id="bgGrad" x1="54" y1="0" x2="54" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#454EFF" />
+      <stop offset="52%" stop-color="#272BFF" />
+      <stop offset="100%" stop-color="#171AD4" />
+    </linearGradient>
+    <radialGradient id="topBloom" cx="34" cy="26" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="markGrad" x1="54" y1="35" x2="54" y2="73" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F5F7FF" />
+      <stop offset="100%" stop-color="#E4E9FA" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <!-- Primary Electric Cobalt Gradient Background -->
+    <rect width="108" height="108" fill="url(#bgGrad)" />
+    <!-- Subtle Top-Left Luminous Bloom -->
+    <circle cx="34" cy="26" r="56" fill="url(#topBloom)" />
+
+    <g transform="translate(54 54) scale(1.12) translate(-54 -54)">
+      <!-- Soft Shadow Beneath Stadium-Cusp Mark -->
+      <path
+        fill="#070A1A"
+        fill-opacity="0.2"
+        fill-rule="evenodd"
+        d="M43,37 L65,37 A19,19 0,0 1,84 56 A19,19 0,0 1,65 75 L43,75 A19,19 0,0 1,24 56 A19,19 0,0 1,43 37 Z M43,48 L65,48 A7,7 0,0 1,65 62 C59.5,62 56,64.8 54,69.5 C52,64.8 48.5,62 43,62 A7,7 0,0 1,43 48 Z" />
+
+      <!-- Pocket Rig Stadium-Cusp Mark -->
+      <path
+        fill="url(#markGrad)"
+        fill-rule="evenodd"
+        d="M43,35 L65,35 A19,19 0,0 1,84 54 A19,19 0,0 1,65 73 L43,73 A19,19 0,0 1,24 54 A19,19 0,0 1,43 35 Z M43,46 L65,46 A7,7 0,0 1,65 60 C59.5,60 56,62.8 54,67.5 C52,62.8 48.5,60 43,60 A7,7 0,0 1,43 46 Z" />
+
+      <!-- Active Status Core Dot -->
+      <circle cx="64.2" cy="53" r="3.8" fill="#7CF7C4" />
+    </g>
+  </g>
+</svg>
