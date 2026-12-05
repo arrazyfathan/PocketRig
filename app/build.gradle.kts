@@ -66,7 +66,11 @@ val hasReleaseSigning = listOf(
 
 android {
     namespace = "com.arrazyfathan.pocketrig"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.arrazyfathan.pocketrig"
@@ -131,10 +135,8 @@ android {
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = false
+        enable += setOf("NewerVersionAvailable")
         disable += setOf(
-            "GradleDependency",
-            "NewerVersionAvailable",
-            "AndroidGradlePluginVersion",
             "ProtectedPermissions",
             "IconLocation"
         )
