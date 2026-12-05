@@ -7,13 +7,14 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.widget.Toast
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 
 class AutoRevertJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
-        val repo = AppContainer.get(this).repository
+        val repo = PocketRigKoin.get<PocketRigRepository>(this)
         val state = repo.getCurrentState()
         if (state.hasPermission && state.isDevOptionsEnabled) {
             repo.applyProfile(RigProfile.POCKET_SAFE)
@@ -21,7 +22,7 @@ class AutoRevertJobService : JobService() {
             Toast.makeText(
                 this,
                 "PocketRig: Auto-reverted to Pocket Safe Mode",
-                Toast.LENGTH_SHORT,
+                Toast.LENGTH_SHORT
             ).show()
         }
         return false

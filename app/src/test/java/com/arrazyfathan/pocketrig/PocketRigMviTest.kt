@@ -37,7 +37,7 @@ class PocketRigMviTest {
             uniformTarget = 0.5f,
             windowTarget = 0.25f,
             transitionTarget = 0.35f,
-            animatorTarget = 1.0f,
+            animatorTarget = 1.0f
         )
         assertEquals(0.5f, win, 0.001f)
         assertEquals(0.5f, trans, 0.001f)
@@ -51,7 +51,7 @@ class PocketRigMviTest {
             uniformTarget = 0.5f,
             windowTarget = 0.25f,
             transitionTarget = 0.5f,
-            animatorTarget = 2.0f,
+            animatorTarget = 2.0f
         )
         assertEquals(0.25f, win, 0.001f)
         assertEquals(0.5f, trans, 0.001f)
@@ -66,7 +66,7 @@ class PocketRigMviTest {
         assertTrue(defaultState.rig.isAutoLockEnabled)
         assertEquals(
             "adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SETTINGS",
-            RigState.ADB_GRANT_COMMAND,
+            RigState.ADB_GRANT_COMMAND
         )
     }
 }

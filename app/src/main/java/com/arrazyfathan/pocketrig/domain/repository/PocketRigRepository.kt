@@ -31,11 +31,7 @@ interface PocketRigRepository {
     fun cycleNextScale(): Float
     fun setAutoLockEnabled(enabled: Boolean)
     fun setPerChannelScaleEnabled(enabled: Boolean)
-    fun setChannelTargetScales(
-        windowScale: Float,
-        transitionScale: Float,
-        animatorScale: Float,
-    )
+    fun setChannelTargetScales(windowScale: Float, transitionScale: Float, animatorScale: Float)
     fun enforceAnimationScale(): Boolean
 
     fun setDarkTheme(enabled: Boolean)

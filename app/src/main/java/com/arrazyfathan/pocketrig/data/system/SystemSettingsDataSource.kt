@@ -10,11 +10,11 @@ import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import java.net.Inet4Address
+import kotlin.math.abs
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import java.net.Inet4Address
-import kotlin.math.abs
 
 class SystemSettingsDataSource(private val context: Context) {
 
@@ -24,8 +24,7 @@ class SystemSettingsDataSource(private val context: Context) {
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun hasWriteSettingsPermission(): Boolean =
-        runCatching { Settings.System.canWrite(context) }.getOrDefault(false)
+    fun hasWriteSettingsPermission(): Boolean = runCatching { Settings.System.canWrite(context) }.getOrDefault(false)
 
     fun observeSettingChanges(): Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -45,7 +44,7 @@ class SystemSettingsDataSource(private val context: Context) {
             Settings.Global.getInt(
                 contentResolver,
                 Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
-                0,
+                0
             ) == 1
         }.getOrDefault(false)
         set(value) {
@@ -54,7 +53,7 @@ class SystemSettingsDataSource(private val context: Context) {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
-                        if (value) 1 else 0,
+                        if (value) 1 else 0
                     )
                 }
             }
@@ -70,7 +69,7 @@ class SystemSettingsDataSource(private val context: Context) {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.ADB_ENABLED,
-                        if (value) 1 else 0,
+                        if (value) 1 else 0
                     )
                 }
             }
@@ -86,7 +85,7 @@ class SystemSettingsDataSource(private val context: Context) {
                     Settings.Global.putInt(
                         contentResolver,
                         ADB_WIFI_ENABLED,
-                        if (value) 1 else 0,
+                        if (value) 1 else 0
                     )
                 }
             }
@@ -97,7 +96,7 @@ class SystemSettingsDataSource(private val context: Context) {
             Settings.Global.getInt(
                 contentResolver,
                 Settings.Global.STAY_ON_WHILE_PLUGGED_IN,
-                0,
+                0
             ) != 0
         }.getOrDefault(false)
         set(value) {
@@ -106,7 +105,7 @@ class SystemSettingsDataSource(private val context: Context) {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.STAY_ON_WHILE_PLUGGED_IN,
-                        if (value) PLUGGED_USB_AC else 0,
+                        if (value) PLUGGED_USB_AC else 0
                     )
                 }
             }
@@ -144,11 +143,9 @@ class SystemSettingsDataSource(private val context: Context) {
             writeSystemFloat(Settings.System.FONT_SCALE, value)
         }
 
-    fun writeShowTaps(enabled: Boolean): Boolean =
-        writeSystemInt(KEY_SHOW_TOUCHES, if (enabled) 1 else 0)
+    fun writeShowTaps(enabled: Boolean): Boolean = writeSystemInt(KEY_SHOW_TOUCHES, if (enabled) 1 else 0)
 
-    fun writePointerLocation(enabled: Boolean): Boolean =
-        writeSystemInt(KEY_POINTER_LOCATION, if (enabled) 1 else 0)
+    fun writePointerLocation(enabled: Boolean): Boolean = writeSystemInt(KEY_POINTER_LOCATION, if (enabled) 1 else 0)
 
     fun writeForceRtl(enabled: Boolean): Boolean {
         val intVal = if (enabled) 1 else 0
@@ -163,15 +160,16 @@ class SystemSettingsDataSource(private val context: Context) {
         return written
     }
 
-    fun writeFontScale(scale: Float): Boolean =
-        writeSystemFloat(Settings.System.FONT_SCALE, scale)
+    fun writeFontScale(scale: Float): Boolean = writeSystemFloat(Settings.System.FONT_SCALE, scale)
 
     private fun writeSystemInt(key: String, value: Int): Boolean {
         if (hasWriteSettingsPermission()) {
             val wroteDirect = runCatching {
                 Settings.System.putInt(contentResolver, key, value)
             }.getOrDefault(false)
-            if (wroteDirect && runCatching { Settings.System.getInt(contentResolver, key, -1) == value }.getOrDefault(false)) {
+            if (wroteDirect &&
+                runCatching { Settings.System.getInt(contentResolver, key, -1) == value }.getOrDefault(false)
+            ) {
                 return true
             }
         }
@@ -192,20 +190,19 @@ class SystemSettingsDataSource(private val context: Context) {
         return runRootCommand("settings put system $key $value")
     }
 
-    private fun runRootCommand(command: String): Boolean =
-        runCatching {
-            val process = ProcessBuilder("su", "-c", command)
-                .redirectErrorStream(true)
-                .start()
-            process.waitFor() == 0
-        }.getOrDefault(false)
+    private fun runRootCommand(command: String): Boolean = runCatching {
+        val process = ProcessBuilder("su", "-c", command)
+            .redirectErrorStream(true)
+            .start()
+        process.waitFor() == 0
+    }.getOrDefault(false)
 
     val windowAnimationScale: Float
         get() = runCatching {
             Settings.Global.getFloat(
                 contentResolver,
                 Settings.Global.WINDOW_ANIMATION_SCALE,
-                1.0f,
+                1.0f
             )
         }.getOrDefault(1.0f)
 
@@ -214,7 +211,7 @@ class SystemSettingsDataSource(private val context: Context) {
             Settings.Global.getFloat(
                 contentResolver,
                 Settings.Global.TRANSITION_ANIMATION_SCALE,
-                1.0f,
+                1.0f
             )
         }.getOrDefault(1.0f)
 
@@ -223,20 +220,16 @@ class SystemSettingsDataSource(private val context: Context) {
             Settings.Global.getFloat(
                 contentResolver,
                 Settings.Global.ANIMATOR_DURATION_SCALE,
-                1.0f,
+                1.0f
             )
         }.getOrDefault(1.0f)
 
-    fun writeAnimationScales(
-        windowTarget: Float,
-        transitionTarget: Float,
-        animatorTarget: Float,
-    ): Boolean {
+    fun writeAnimationScales(windowTarget: Float, transitionTarget: Float, animatorTarget: Float): Boolean {
         if (!hasSecureSettingsPermission()) return false
         val desired = listOf(
             Settings.Global.WINDOW_ANIMATION_SCALE to windowTarget,
             Settings.Global.TRANSITION_ANIMATION_SCALE to transitionTarget,
-            Settings.Global.ANIMATOR_DURATION_SCALE to animatorTarget,
+            Settings.Global.ANIMATOR_DURATION_SCALE to animatorTarget
         )
         var changed = false
         for ((key, target) in desired) {
@@ -251,16 +244,15 @@ class SystemSettingsDataSource(private val context: Context) {
         return changed
     }
 
-    fun getLocalWifiIpAddress(): String? =
-        runCatching {
-            val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
-            val activeNetwork = cm.activeNetwork ?: return null
-            val linkProps = cm.getLinkProperties(activeNetwork) ?: return null
-            linkProps.linkAddresses
-                .map { it.address }
-                .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }
-                ?.hostAddress
-        }.getOrNull()
+    fun getLocalWifiIpAddress(): String? = runCatching {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
+        val activeNetwork = cm.activeNetwork ?: return null
+        val linkProps = cm.getLinkProperties(activeNetwork) ?: return null
+        linkProps.linkAddresses
+            .map { it.address }
+            .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }
+            ?.hostAddress
+    }.getOrNull()
 
     companion object {
         const val ADB_WIFI_ENABLED = "adb_wifi_enabled"

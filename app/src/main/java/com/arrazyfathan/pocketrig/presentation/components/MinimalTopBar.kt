@@ -53,7 +53,7 @@ fun MinimalTopBar(
     isDarkTheme: Boolean,
     onOpenThemePicker: () -> Unit,
     onToggleDarkTheme: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val statusDotColor by animateColorAsState(
@@ -63,7 +63,7 @@ fun MinimalTopBar(
             RigProfile.QA_INSPECTOR -> palette.tangerine
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "topBarStatusDot",
+        label = "topBarStatusDot"
     )
 
     val blurBase = palette.canvasTop
@@ -83,39 +83,39 @@ fun MinimalTopBar(
                 if (isScrolled) {
                     Modifier.hazeBlur(
                         input = HazeInput.Sources(hazeState),
-                        style = blurStyle,
+                        style = blurStyle
                     )
                 } else {
                     Modifier
-                },
+                }
             )
-            .statusBarsPadding(),
+            .statusBarsPadding()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 18.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PocketRigAppIconBadge(
                     statusDotColor = statusDotColor,
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(30.dp)
                 )
                 Text(
                     text = "Pocket Rig",
                     style = MaterialTheme.typography.headlineMediumEmphasized,
-                    color = palette.onCanvasPrimary,
+                    color = palette.onCanvasPrimary
                 )
             }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 // Appearance swatch button (opens App Theme & App Icon sheet)
                 Box(
@@ -123,7 +123,7 @@ fun MinimalTopBar(
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .clickable(onClick = onOpenThemePicker),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
@@ -131,25 +131,25 @@ fun MinimalTopBar(
                             .clip(RoundedCornerShape(7.dp))
                             .background(
                                 Brush.verticalGradient(
-                                    colors = listOf(palette.swatchTop, palette.swatchBottom),
-                                ),
+                                    colors = listOf(palette.swatchTop, palette.swatchBottom)
+                                )
                             )
                             .border(
                                 width = 1.5.dp,
                                 color = palette.onCanvasPrimary.copy(alpha = 0.85f),
-                                shape = RoundedCornerShape(7.dp),
-                            ),
+                                shape = RoundedCornerShape(7.dp)
+                            )
                     )
                 }
 
                 IconButton(
-                    onClick = { onToggleDarkTheme(!isDarkTheme) },
+                    onClick = { onToggleDarkTheme(!isDarkTheme) }
                 ) {
                     Icon(
                         imageVector = if (isDarkTheme) RigIcons.Sun else RigIcons.Moon,
                         contentDescription = if (isDarkTheme) "Switch to light theme" else "Switch to dark theme",
                         tint = palette.onCanvasPrimary,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -160,7 +160,7 @@ fun MinimalTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(palette.dividerColor),
+                    .background(palette.dividerColor)
             )
         }
     }
@@ -171,10 +171,7 @@ fun MinimalTopBar(
  * the stadium-cusp brand mark, and the live active-profile core status dot.
  */
 @Composable
-fun PocketRigAppIconBadge(
-    statusDotColor: Color,
-    modifier: Modifier = Modifier,
-) {
+fun PocketRigAppIconBadge(statusDotColor: Color, modifier: Modifier = Modifier) {
     val palette = LocalRigPalette.current
     val isDarkMark = palette.isLightCanvas
     val markColor = if (isDarkMark) Color(0xFF16181F) else Color.White
@@ -185,15 +182,15 @@ fun PocketRigAppIconBadge(
             .clip(badgeShape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(palette.swatchTop, palette.swatchBottom),
-                ),
+                    colors = listOf(palette.swatchTop, palette.swatchBottom)
+                )
             )
             .border(
                 width = 1.dp,
                 color = palette.onCanvasPrimary.copy(alpha = 0.24f),
-                shape = badgeShape,
+                shape = badgeShape
             ),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(26.dp)) {
             val sx = size.width / 108f
@@ -207,8 +204,8 @@ fun PocketRigAppIconBadge(
                         top = 29f * sy,
                         right = 94f * sx,
                         bottom = 79f * sy,
-                        cornerRadius = CornerRadius(25f * sx, 25f * sy),
-                    ),
+                        cornerRadius = CornerRadius(25f * sx, 25f * sy)
+                    )
                 )
                 moveTo(39f * sx, 43f * sy)
                 lineTo(69f * sx, 43f * sy)
@@ -223,7 +220,7 @@ fun PocketRigAppIconBadge(
             drawCircle(
                 color = statusDotColor,
                 radius = 5.2f * sx,
-                center = Offset(67.5f * sx, 52.5f * sy),
+                center = Offset(67.5f * sx, 52.5f * sy)
             )
         }
     }

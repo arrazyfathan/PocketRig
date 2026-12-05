@@ -69,13 +69,13 @@ fun GoFloatingWhiteNavBar(
     hazeState: HazeState,
     selectedTab: RigSectionTab,
     onSelectTab: (RigSectionTab) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val navShape = RoundedCornerShape(999.dp)
     val pillShape = RoundedCornerShape(999.dp)
     val barGlassStyle = GlassStyle.regular.material3(
-        tint = Color.White.copy(alpha = if (palette.isLightCanvas) 0.82f else 0.74f),
+        tint = Color.White.copy(alpha = if (palette.isLightCanvas) 0.82f else 0.74f)
     ).then {
         shape(navShape)
     }
@@ -89,20 +89,20 @@ fun GoFloatingWhiteNavBar(
                 elevation = 14.dp,
                 shape = navShape,
                 ambientColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.10f else 0.18f),
-                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.14f else 0.24f),
+                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.14f else 0.24f)
             )
             .clip(navShape)
             .hazeGlass(
                 input = HazeInput.Sources(hazeState),
-                style = barGlassStyle,
+                style = barGlassStyle
             )
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
                         Color.White.copy(alpha = 0.24f),
-                        Color.White.copy(alpha = 0.08f),
-                    ),
-                ),
+                        Color.White.copy(alpha = 0.08f)
+                    )
+                )
             )
             .border(
                 width = 1.dp,
@@ -110,24 +110,24 @@ fun GoFloatingWhiteNavBar(
                     colors = if (palette.isLightCanvas) {
                         listOf(
                             Color.White.copy(alpha = 0.95f),
-                            Color(0x260E1018),
+                            Color(0x260E1018)
                         )
                     } else {
                         listOf(
                             Color.White.copy(alpha = 0.78f),
-                            Color.White.copy(alpha = 0.26f),
+                            Color.White.copy(alpha = 0.26f)
                         )
-                    },
+                    }
                 ),
-                shape = navShape,
-            ),
+                shape = navShape
+            )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             RigSectionTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
@@ -143,7 +143,7 @@ fun GoFloatingWhiteNavBar(
                         Color(0xFF141624).copy(alpha = 0.74f)
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "whiteNavIconTint",
+                    label = "whiteNavIconTint"
                 )
 
                 val selectedPillModifier = if (selected) {
@@ -152,7 +152,7 @@ fun GoFloatingWhiteNavBar(
                             elevation = 6.dp,
                             shape = pillShape,
                             ambientColor = palette.primaryAccent.copy(alpha = 0.30f),
-                            spotColor = palette.primaryAccent.copy(alpha = 0.42f),
+                            spotColor = palette.primaryAccent.copy(alpha = 0.42f)
                         )
                         .clip(pillShape)
                         .background(palette.primaryAccent)
@@ -160,19 +160,19 @@ fun GoFloatingWhiteNavBar(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     Color.White.copy(alpha = 0.18f),
-                                    Color.Transparent,
-                                ),
-                            ),
+                                    Color.Transparent
+                                )
+                            )
                         )
                         .border(
                             width = 1.25.dp,
                             brush = Brush.verticalGradient(
                                 colors = listOf(
                                     Color.White.copy(alpha = 0.52f),
-                                    Color.White.copy(alpha = 0.14f),
-                                ),
+                                    Color.White.copy(alpha = 0.14f)
+                                )
                             ),
-                            shape = pillShape,
+                            shape = pillShape
                         )
                 } else {
                     Modifier.clip(pillShape)
@@ -185,23 +185,23 @@ fun GoFloatingWhiteNavBar(
                         .clickable { onSelectTab(tab) }
                         .padding(vertical = 11.dp, horizontal = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = tab.label,
                         tint = contentTint,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = tab.label,
                         style = MaterialTheme.typography.labelMediumEmphasized.copy(
                             fontSize = 10.5.sp,
-                            letterSpacing = 0.15.sp,
+                            letterSpacing = 0.15.sp
                         ),
                         color = contentTint,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -216,7 +216,7 @@ fun GoFloatingWhiteNavBar(
 fun GoOffWhiteDeckCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(32.dp),
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
     Box(
@@ -225,7 +225,7 @@ fun GoOffWhiteDeckCard(
                 elevation = if (palette.isLightCanvas) 6.dp else 10.dp,
                 shape = shape,
                 ambientColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.08f else 0.18f),
-                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.12f else 0.24f),
+                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.12f else 0.24f)
             )
             .clip(shape)
             .background(palette.sheetBg)
@@ -234,9 +234,9 @@ fun GoOffWhiteDeckCard(
                     Modifier.border(1.dp, Color(0xFFE2E4EE), shape)
                 } else {
                     Modifier
-                },
+                }
             ),
-        content = content,
+        content = content
     )
 }
 
@@ -247,22 +247,22 @@ fun GoOffWhiteDeckCard(
 fun GoCobaltGlassCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(24.dp),
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
     val borderBrush = Brush.verticalGradient(
-        colors = listOf(palette.glassCardBorderTop, palette.glassCardBorderBottom),
+        colors = listOf(palette.glassCardBorderTop, palette.glassCardBorderBottom)
     )
     Box(
         modifier = modifier
             .clip(shape)
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(palette.glassCardTop, palette.glassCardBottom),
-                ),
+                    colors = listOf(palette.glassCardTop, palette.glassCardBottom)
+                )
             )
             .border(width = 1.dp, brush = borderBrush, shape = shape),
-        content = content,
+        content = content
     )
 }
 
@@ -270,11 +270,7 @@ fun GoCobaltGlassCard(
  * Crisp white floating action pill button.
  */
 @Composable
-fun GoWhitePillButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
+fun GoWhitePillButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val palette = LocalRigPalette.current
     val shape = RoundedCornerShape(999.dp)
     Box(
@@ -283,14 +279,14 @@ fun GoWhitePillButton(
                 elevation = 4.dp,
                 shape = shape,
                 ambientColor = Color.Black.copy(alpha = 0.12f),
-                spotColor = Color.Black.copy(alpha = 0.16f),
+                spotColor = Color.Black.copy(alpha = 0.16f)
             )
             .clip(shape)
             .background(palette.sheetPillBg)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
-        content = content,
+        content = content
     )
 }
 
@@ -298,21 +294,18 @@ fun GoWhitePillButton(
  * Subtle horizontal dashed separator line matching the active theme.
  */
 @Composable
-fun GoDashedDivider(
-    modifier: Modifier = Modifier,
-    color: Color = LocalRigPalette.current.dividerColor,
-) {
+fun GoDashedDivider(modifier: Modifier = Modifier, color: Color = LocalRigPalette.current.dividerColor) {
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(1.dp),
+            .height(1.dp)
     ) {
         drawLine(
             color = color,
             start = Offset(0f, 0f),
             end = Offset(size.width, 0f),
             strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 10f), 0f),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 10f), 0f)
         )
     }
 }
@@ -327,24 +320,24 @@ fun GoClubSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     activeTrackColor: Color = LocalRigPalette.current.switchActiveTrack,
-    inactiveTrackColor: Color = LocalRigPalette.current.switchInactiveTrack,
+    inactiveTrackColor: Color = LocalRigPalette.current.switchInactiveTrack
 ) {
     val palette = LocalRigPalette.current
     val useDarkThumbWhenActive = activeTrackColor.luminance() > 0.52f
     val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 460f),
-        label = "goSwitchProgress",
+        label = "goSwitchProgress"
     )
     val trackColor by animateColorAsState(
         targetValue = if (checked) activeTrackColor else inactiveTrackColor,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "goSwitchTrack",
+        label = "goSwitchTrack"
     )
     val thumbColor by animateColorAsState(
         targetValue = if (checked && useDarkThumbWhenActive) Color(0xFF11131D) else Color.White,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "goSwitchThumb",
+        label = "goSwitchThumb"
     )
     val trackBorderColor by animateColorAsState(
         targetValue = when {
@@ -353,7 +346,7 @@ fun GoClubSwitch(
             else -> Color.White.copy(alpha = 0.28f)
         },
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "goSwitchBorder",
+        label = "goSwitchBorder"
     )
 
     val clickMod = if (onCheckedChange != null) {
@@ -365,7 +358,7 @@ fun GoClubSwitch(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { onCheckedChange(!checked) },
+                onClick = { onCheckedChange(!checked) }
             )
     } else {
         modifier
@@ -380,14 +373,14 @@ fun GoClubSwitch(
         drawRoundRect(
             color = trackColor,
             size = Size(w, h),
-            cornerRadius = corner,
+            cornerRadius = corner
         )
         drawRoundRect(
             color = trackBorderColor,
             topLeft = Offset(strokeW / 2f, strokeW / 2f),
             size = Size(w - strokeW, h - strokeW),
             cornerRadius = corner,
-            style = Stroke(width = strokeW),
+            style = Stroke(width = strokeW)
         )
 
         // Crisp ON "|" indicator on left side of track as switch activates
@@ -401,7 +394,7 @@ fun GoClubSwitch(
                 start = Offset(ix, h * 0.34f),
                 end = Offset(ix, h * 0.66f),
                 strokeWidth = 2.dp.toPx(),
-                cap = StrokeCap.Round,
+                cap = StrokeCap.Round
             )
         }
 
@@ -415,13 +408,13 @@ fun GoClubSwitch(
             color = Color.Black.copy(alpha = 0.26f),
             topLeft = Offset(leftX, pad + 1.2.dp.toPx()),
             size = Size(thumbW, thumbH),
-            cornerRadius = thumbCorner,
+            cornerRadius = thumbCorner
         )
         drawRoundRect(
             color = thumbColor,
             topLeft = Offset(leftX, pad),
             size = Size(thumbW, thumbH),
-            cornerRadius = thumbCorner,
+            cornerRadius = thumbCorner
         )
     }
 }
@@ -436,20 +429,20 @@ fun <T> GoSteppedBarGauge(
     labelOf: (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    activeColor: Color = LocalRigPalette.current.sheetInk,
+    activeColor: Color = LocalRigPalette.current.sheetInk
 ) {
     val palette = LocalRigPalette.current
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.Bottom
         ) {
             items.forEachIndexed { index, item ->
                 val isFilled = selectedIndex >= 0 && index <= selectedIndex
@@ -462,7 +455,7 @@ fun <T> GoSteppedBarGauge(
                         else -> palette.sheetTrack
                     },
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "stepBarColor_$index",
+                    label = "stepBarColor_$index"
                 )
 
                 Box(
@@ -471,14 +464,14 @@ fun <T> GoSteppedBarGauge(
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(8.dp))
                         .clickable { onSelect(item) },
-                    contentAlignment = Alignment.BottomCenter,
+                    contentAlignment = Alignment.BottomCenter
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.74f)
                             .fillMaxHeight(heightFraction)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(barColor),
+                            .background(barColor)
                     )
                 }
             }
@@ -486,7 +479,7 @@ fun <T> GoSteppedBarGauge(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items.forEachIndexed { index, item ->
                 val isCurrent = index == selectedIndex
@@ -494,7 +487,7 @@ fun <T> GoSteppedBarGauge(
                     text = labelOf(item),
                     style = MonoTelemetryStyle.copy(
                         fontSize = 11.sp,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
                     ),
                     color = if (isCurrent) activeColor else palette.sheetInkMuted,
                     textAlign = TextAlign.Center,
@@ -502,7 +495,7 @@ fun <T> GoSteppedBarGauge(
                     overflow = TextOverflow.Clip,
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { onSelect(item) },
+                        .clickable { onSelect(item) }
                 )
             }
         }

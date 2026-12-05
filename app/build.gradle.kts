@@ -1,10 +1,11 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
 }
 
 val versionPropertiesFile = rootProject.file("version.properties")
@@ -19,7 +20,9 @@ val versionOverride = providers.gradleProperty("versionName").orNull?.trim()?.ta
 
 val semVerMatch = versionOverride?.let { override ->
     semVerRegex.matchEntire(override)
-        ?: error("Invalid -PversionName='$override'. Expected Semantic Versioning format: MAJOR.MINOR.PATCH[-prerelease]")
+        ?: error(
+            "Invalid -PversionName='$override'. Expected Semantic Versioning format: MAJOR.MINOR.PATCH[-prerelease]"
+        )
 }
 
 val semMajor = semVerMatch?.groupValues?.get(1)?.toInt()
@@ -47,9 +50,8 @@ val keystoreProperties = Properties().apply {
     }
 }
 
-fun signingProp(key: String, envKey: String): String? =
-    keystoreProperties.getProperty(key)?.takeIf { it.isNotBlank() }
-        ?: providers.environmentVariable(envKey).orNull?.takeIf { it.isNotBlank() }
+fun signingProp(key: String, envKey: String): String? = keystoreProperties.getProperty(key)?.takeIf { it.isNotBlank() }
+    ?: providers.environmentVariable(envKey).orNull?.takeIf { it.isNotBlank() }
 
 val releaseStoreFile = signingProp("storeFile", "ANDROID_KEYSTORE_PATH")
 val releaseStorePassword = signingProp("storePassword", "ANDROID_KEYSTORE_PASSWORD")
@@ -59,7 +61,7 @@ val hasReleaseSigning = listOf(
     releaseStoreFile,
     releaseStorePassword,
     releaseKeyAlias,
-    releaseKeyPassword,
+    releaseKeyPassword
 ).all { !it.isNullOrBlank() }
 
 android {
@@ -104,7 +106,7 @@ android {
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                "proguard-rules.pro"
             )
         }
     }
@@ -124,6 +126,26 @@ android {
             isIncludeAndroidResources = true
         }
     }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = false
+        disable += setOf(
+            "GradleDependency",
+            "NewerVersionAvailable",
+            "AndroidGradlePluginVersion",
+            "ProtectedPermissions",
+            "IconLocation"
+        )
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    parallel = true
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    source.setFrom("src/main/java", "src/test/java")
 }
 
 androidComponents {
@@ -137,7 +159,7 @@ kotlin {
         jvmTarget = JvmTarget.JVM_17
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
         )
     }
 }
@@ -164,7 +186,15 @@ dependencies {
     implementation(libs.haze.glass)
     implementation(libs.haze.glass.material3)
 
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+
+    detektPlugins(libs.compose.rules.detekt)
+
     testImplementation(libs.junit)
+    testImplementation(libs.koin.test)
+    testImplementation(libs.koin.test.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

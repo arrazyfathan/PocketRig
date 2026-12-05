@@ -13,19 +13,17 @@ import androidx.compose.ui.unit.dp
  * Handcrafted, cohesive 24dp rounded-stroke vector icon set tailored to Pocket Rig's
  * developer, QA inspector, motion, widget, and Quick Settings controls.
  */
+@Suppress("LargeClass")
 object RigIcons {
 
     private val stroke = SolidColor(Color.Black)
 
-    private fun icon(
-        name: String,
-        block: ImageVector.Builder.() -> Unit,
-    ): ImageVector = ImageVector.Builder(
+    private fun icon(name: String, block: ImageVector.Builder.() -> Unit): ImageVector = ImageVector.Builder(
         name = name,
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
-        viewportHeight = 24f,
+        viewportHeight = 24f
     ).apply(block).build()
 
     /** Workstation tab: developer terminal window `>_` */
@@ -35,7 +33,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 // Rounded terminal box (3..21, 4..20, r=3)
                 moveTo(6f, 4f)
@@ -66,7 +64,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 3f)
                 lineTo(20.5f, 7.6f)
@@ -90,7 +88,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(4.8f, 18.2f)
                 arcTo(8.5f, 8.5f, 0f, true, true, 19.2f, 18.2f)
@@ -113,7 +111,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 2.8f)
                 lineTo(19.2f, 5.6f)
@@ -136,7 +134,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 2.8f)
                 lineTo(19.2f, 5.6f)
@@ -164,7 +162,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(8f, 7.8f)
                 lineTo(3.5f, 12f)
@@ -185,7 +183,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 // Main stem
                 moveTo(12f, 17.8f)
@@ -232,7 +230,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(3.2f, 9.2f)
                 curveTo(8.1f, 4.7f, 15.9f, 4.7f, 20.8f, 9.2f)
@@ -257,7 +255,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(13.2f, 2.8f)
                 lineTo(5.6f, 13.2f)
@@ -277,7 +275,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(4.5f, 12f)
                 arcTo(7.5f, 7.5f, 0f, true, true, 6.7f, 17.3f)
@@ -298,7 +296,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 // Top 4x2 pill switcher card
                 moveTo(5.5f, 4f)
@@ -344,7 +342,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 3.5f)
                 arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
@@ -380,7 +378,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(7.5f, 7f)
                 horizontalLineTo(16.5f)
@@ -405,7 +403,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(4.6f, 11f)
                 arcTo(7.5f, 7.5f, 0f, false, true, 18.2f, 7.5f)
@@ -428,7 +426,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(7.8f, 8.2f)
                 arcTo(3.8f, 3.8f, 0f, true, true, 7.8f, 15.8f)
@@ -451,7 +449,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 // Outer ripple
                 moveTo(12f, 3.8f)
@@ -481,7 +479,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 5.5f)
                 arcTo(6.5f, 6.5f, 0f, true, true, 12f, 18.5f)
@@ -512,7 +510,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(10f, 6f)
                 horizontalLineTo(20f)
@@ -534,7 +532,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 // Top track + knob at x=9
                 moveTo(3.5f, 6f)
@@ -574,7 +572,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(8f, 10.5f)
                 verticalLineTo(7.8f)
@@ -607,7 +605,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(20.2f, 14.4f)
                 arcTo(7.8f, 7.8f, 0f, true, true, 9.6f, 3.8f)
@@ -624,7 +622,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(12f, 8.2f)
                 arcTo(3.8f, 3.8f, 0f, true, true, 12f, 15.8f)
@@ -655,7 +653,7 @@ object RigIcons {
         icon("Play") {
             path(
                 fill = stroke,
-                pathFillType = PathFillType.NonZero,
+                pathFillType = PathFillType.NonZero
             ) {
                 moveTo(7.5f, 5.4f)
                 curveTo(7.5f, 4.4f, 8.6f, 3.8f, 9.5f, 4.3f)
@@ -673,7 +671,7 @@ object RigIcons {
         icon("GitHub") {
             path(
                 fill = stroke,
-                pathFillType = PathFillType.NonZero,
+                pathFillType = PathFillType.NonZero
             ) {
                 moveTo(12f, 2.2f)
                 curveTo(6.48f, 2.2f, 2f, 6.68f, 2f, 12.2f)
@@ -713,7 +711,7 @@ object RigIcons {
                 stroke = stroke,
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
+                strokeLineJoin = StrokeJoin.Round
             ) {
                 moveTo(7f, 17f)
                 lineTo(17f, 7f)

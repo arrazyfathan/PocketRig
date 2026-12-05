@@ -40,9 +40,10 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.arrazyfathan.pocketrig.MainActivity
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
@@ -60,7 +61,7 @@ class PocketRigCircleWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val repository = AppContainer.get(context).repository
+        val repository = PocketRigKoin.get<PocketRigRepository>(context)
         repository.refresh()
         val initial = repository.getCurrentState()
 
@@ -88,7 +89,7 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(4.dp),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = GlanceModifier
@@ -99,12 +100,12 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
                 .clickable(actionRunCallback<CycleProfileCircleWidgetAction>())
                 .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             // 3-Mode Indicator Dots (Pocket • Desk • QA)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 RigProfile.entries.forEachIndexed { index, profile ->
                     val isCurrent = state.hasPermission && state.activeProfile == profile
@@ -112,7 +113,7 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
                         modifier = GlanceModifier
                             .size(if (isCurrent) 9.dp else 6.dp)
                             .background(if (isCurrent) activeDotColor else dimDotColor)
-                            .cornerRadius(99.dp),
+                            .cornerRadius(99.dp)
                     ) {}
                     if (index < RigProfile.entries.lastIndex) {
                         Spacer(modifier = GlanceModifier.width(5.dp))
@@ -127,9 +128,9 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
                 style = TextStyle(
                     color = primaryText,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Bold
                 ),
-                maxLines = 1,
+                maxLines = 1
             )
 
             Spacer(modifier = GlanceModifier.height(2.dp))
@@ -147,28 +148,24 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
                 style = TextStyle(
                     color = secondaryText,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Bold
                 ),
-                maxLines = 1,
+                maxLines = 1
             )
         }
     }
 }
 
 class CycleProfileCircleWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val repo = AppContainer.get(context).repository
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val repo = PocketRigKoin.get<PocketRigRepository>(context)
         val state = repo.getCurrentState()
         if (!state.hasPermission) {
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(
                     context.applicationContext,
                     "Grant one-time ADB permission in Pocket Rig first",
-                    Toast.LENGTH_SHORT,
+                    Toast.LENGTH_SHORT
                 ).show()
             }
             val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -189,7 +186,7 @@ class CycleProfileCircleWidgetAction : ActionCallback {
             Toast.makeText(
                 context.applicationContext,
                 "Pocket Rig: ${next.title}",
-                Toast.LENGTH_SHORT,
+                Toast.LENGTH_SHORT
             ).show()
         }
     }
@@ -204,7 +201,7 @@ class PocketRigCircleWidgetReceiver : GlanceAppWidgetReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 try {
-                    AppContainer.get(context).repository.refresh()
+                    PocketRigKoin.get<PocketRigRepository>(context).refresh()
                     glanceAppWidget.updateAll(context)
                 } finally {
                     pendingResult.finish()

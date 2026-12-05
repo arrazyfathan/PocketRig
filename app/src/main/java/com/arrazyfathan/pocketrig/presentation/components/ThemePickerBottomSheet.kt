@@ -51,7 +51,7 @@ import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 
 private enum class AppearanceSheetTab(val label: String) {
     COLOR_THEME("App Theme"),
-    APP_ICON("App Icon"),
+    APP_ICON("App Icon")
 }
 
 /**
@@ -70,7 +70,7 @@ fun ThemePickerBottomSheet(
     onSelectAppIconTheme: (RigColorTheme) -> Unit,
     onSelectToastPosition: (RigToastPosition) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
-    onDismiss: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     val palette = LocalRigPalette.current
     var activeTab by remember { mutableStateOf(AppearanceSheetTab.COLOR_THEME) }
@@ -79,7 +79,7 @@ fun ThemePickerBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF10121C),
         contentColor = Color.White,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -88,13 +88,13 @@ fun ThemePickerBottomSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = "Appearance",
                     style = MaterialTheme.typography.headlineMediumEmphasized,
-                    color = Color.White,
+                    color = Color.White
                 )
                 Text(
                     text = if (activeTab == AppearanceSheetTab.COLOR_THEME) {
@@ -103,7 +103,7 @@ fun ThemePickerBottomSheet(
                         "Choose a matching home screen icon for Pocket Rig."
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.68f),
+                    color = Color.White.copy(alpha = 0.68f)
                 )
             }
 
@@ -114,7 +114,7 @@ fun ThemePickerBottomSheet(
                     .clip(RoundedCornerShape(999.dp))
                     .background(Color.White.copy(alpha = 0.08f))
                     .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 AppearanceSheetTab.entries.forEach { tab ->
                     val selected = tab == activeTab
@@ -125,12 +125,12 @@ fun ThemePickerBottomSheet(
                             .background(if (selected) Color.White else Color.Transparent)
                             .clickable { activeTab = tab }
                             .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = tab.label,
                             style = MaterialTheme.typography.labelLargeEmphasized,
-                            color = if (selected) Color(0xFF10121C) else Color.White.copy(alpha = 0.72f),
+                            color = if (selected) Color(0xFF10121C) else Color.White.copy(alpha = 0.72f)
                         )
                     }
                 }
@@ -146,28 +146,28 @@ fun ThemePickerBottomSheet(
                             .clickable { onToggleDynamicColor(!isDynamicColor) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
                             Text(
                                 text = "Use Wallpaper Colors",
                                 style = MaterialTheme.typography.titleMediumEmphasized,
-                                color = Color.White,
+                                color = Color.White
                             )
                             Text(
                                 text = "Automatically adapt to your Android wallpaper",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.62f),
+                                color = Color.White.copy(alpha = 0.62f)
                             )
                         }
                         GoClubSwitch(
                             checked = isDynamicColor,
                             onCheckedChange = null,
                             activeTrackColor = palette.switchActiveTrack,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.22f),
+                            inactiveTrackColor = Color.White.copy(alpha = 0.22f)
                         )
                     }
                 }
@@ -178,7 +178,7 @@ fun ThemePickerBottomSheet(
                     rows.forEach { rowThemes ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             rowThemes.forEach { theme ->
                                 val themePalette = paletteForTheme(theme)
@@ -190,7 +190,7 @@ fun ThemePickerBottomSheet(
                                         .weight(1f)
                                         .clickable { onSelectColorTheme(theme) },
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Box(
                                         modifier = Modifier
@@ -200,16 +200,16 @@ fun ThemePickerBottomSheet(
                                                 elevation = if (isSelected) 8.dp else 2.dp,
                                                 shape = tileShape,
                                                 ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
-                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f),
+                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
                                             )
                                             .clip(tileShape)
                                             .background(
                                                 Brush.verticalGradient(
                                                     colors = listOf(
                                                         themePalette.swatchTop,
-                                                        themePalette.swatchBottom,
-                                                    ),
-                                                ),
+                                                        themePalette.swatchBottom
+                                                    )
+                                                )
                                             )
                                             .border(
                                                 width = if (isSelected) 2.5.dp else 1.dp,
@@ -218,9 +218,9 @@ fun ThemePickerBottomSheet(
                                                 } else {
                                                     Color.White.copy(alpha = 0.16f)
                                                 },
-                                                shape = tileShape,
+                                                shape = tileShape
                                             ),
-                                        contentAlignment = Alignment.Center,
+                                        contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = "Aa",
@@ -229,8 +229,8 @@ fun ThemePickerBottomSheet(
                                             fontSize = 32.sp,
                                             letterSpacing = (-0.8).sp,
                                             color = themePalette.swatchAaColor.copy(
-                                                alpha = if (isSelected) 0.4f else 1f,
-                                            ),
+                                                alpha = if (isSelected) 0.4f else 1f
+                                            )
                                         )
 
                                         if (isSelected) {
@@ -241,7 +241,7 @@ fun ThemePickerBottomSheet(
                                     Text(
                                         text = theme.label,
                                         style = MaterialTheme.typography.labelLargeEmphasized,
-                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f),
+                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
                                     )
                                 }
                             }
@@ -257,21 +257,21 @@ fun ThemePickerBottomSheet(
                         .background(Color.White.copy(alpha = 0.08f))
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = "Toast Position",
                             style = MaterialTheme.typography.titleMediumEmphasized,
-                            color = Color.White,
+                            color = Color.White
                         )
                         Text(
                             text = "Show stacked notifications at top or bottom",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.62f),
+                            color = Color.White.copy(alpha = 0.62f)
                         )
                     }
 
@@ -280,7 +280,7 @@ fun ThemePickerBottomSheet(
                             .clip(RoundedCornerShape(999.dp))
                             .background(Color.White.copy(alpha = 0.08f))
                             .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         RigToastPosition.entries.forEach { pos ->
                             val isSelected = pos == selectedToastPosition
@@ -290,12 +290,12 @@ fun ThemePickerBottomSheet(
                                     .background(if (isSelected) palette.primaryAccent else Color.Transparent)
                                     .clickable { onSelectToastPosition(pos) }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center,
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = pos.label,
                                     style = MaterialTheme.typography.labelMediumEmphasized,
-                                    color = if (isSelected) palette.onPrimaryAccent else Color.White.copy(alpha = 0.7f),
+                                    color = if (isSelected) palette.onPrimaryAccent else Color.White.copy(alpha = 0.7f)
                                 )
                             }
                         }
@@ -311,22 +311,23 @@ fun ThemePickerBottomSheet(
                         .border(
                             width = 1.dp,
                             color = Color(0x66FFB020),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Info,
                         contentDescription = null,
                         tint = Color(0xFFFFCA61),
-                        modifier = Modifier.size(19.dp),
+                        modifier = Modifier.size(19.dp)
                     )
                     Text(
-                        text = "Note: Changing the home screen icon will briefly close Pocket Rig while Android updates your launcher.",
+                        text = "Note: Changing the home screen icon will briefly close " +
+                            "Pocket Rig while Android updates your launcher.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFFFE7B8),
+                        color = Color(0xFFFFE7B8)
                     )
                 }
 
@@ -336,7 +337,7 @@ fun ThemePickerBottomSheet(
                     rows.forEach { rowThemes ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             rowThemes.forEach { theme ->
                                 val themePalette = paletteForTheme(theme)
@@ -351,7 +352,7 @@ fun ThemePickerBottomSheet(
                                             onDismiss()
                                         },
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Box(
                                         modifier = Modifier
@@ -361,16 +362,16 @@ fun ThemePickerBottomSheet(
                                                 elevation = if (isSelected) 8.dp else 2.dp,
                                                 shape = tileShape,
                                                 ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
-                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f),
+                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
                                             )
                                             .clip(tileShape)
                                             .background(
                                                 Brush.verticalGradient(
                                                     colors = listOf(
                                                         themePalette.swatchTop,
-                                                        themePalette.swatchBottom,
-                                                    ),
-                                                ),
+                                                        themePalette.swatchBottom
+                                                    )
+                                                )
                                             )
                                             .border(
                                                 width = if (isSelected) 2.5.dp else 1.dp,
@@ -379,14 +380,14 @@ fun ThemePickerBottomSheet(
                                                 } else {
                                                     Color.White.copy(alpha = 0.16f)
                                                 },
-                                                shape = tileShape,
+                                                shape = tileShape
                                             ),
-                                        contentAlignment = Alignment.Center,
+                                        contentAlignment = Alignment.Center
                                     ) {
                                         PocketRigLogoMarkPreview(
                                             isDarkMark = theme.isLightCanvas,
                                             alpha = if (isSelected) 0.45f else 1f,
-                                            modifier = Modifier.size(44.dp),
+                                            modifier = Modifier.size(44.dp)
                                         )
 
                                         if (isSelected) {
@@ -397,7 +398,7 @@ fun ThemePickerBottomSheet(
                                     Text(
                                         text = theme.label,
                                         style = MaterialTheme.typography.labelLargeEmphasized,
-                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f),
+                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
                                     )
                                 }
                             }
@@ -419,23 +420,19 @@ private fun SelectedCheckBadge() {
             .shadow(4.dp, CircleShape)
             .clip(CircleShape)
             .background(Color.White),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = Icons.Filled.Check,
             contentDescription = "Selected",
             tint = Color(0xFF10121C),
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(18.dp)
         )
     }
 }
 
 @Composable
-private fun PocketRigLogoMarkPreview(
-    isDarkMark: Boolean,
-    alpha: Float,
-    modifier: Modifier = Modifier,
-) {
+private fun PocketRigLogoMarkPreview(isDarkMark: Boolean, alpha: Float, modifier: Modifier = Modifier) {
     val markColor = (if (isDarkMark) Color(0xFF16181F) else Color.White).copy(alpha = alpha)
     val dotColor = (if (isDarkMark) Color(0xFF272BFF) else Color(0xFF7CF7C4)).copy(alpha = alpha)
 
@@ -452,8 +449,8 @@ private fun PocketRigLogoMarkPreview(
                     top = 31f * sy,
                     right = 90f * sx,
                     bottom = 77f * sy,
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(23f * sx, 23f * sy),
-                ),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(23f * sx, 23f * sy)
+                )
             )
             // Inner window with downward cusp
             moveTo(41f * sx, 44f * sy)
@@ -469,7 +466,7 @@ private fun PocketRigLogoMarkPreview(
         drawCircle(
             color = dotColor,
             radius = 4.2f * sx,
-            center = Offset(66f * sx, 52.5f * sy),
+            center = Offset(66f * sx, 52.5f * sy)
         )
     }
 }

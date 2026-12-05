@@ -44,7 +44,7 @@ fun GoGlassControlRow(
     activeSwitchColor: Color = LocalRigPalette.current.switchActiveTrack,
     isMonospaceSubtitle: Boolean = false,
     secondaryActionLabel: String? = null,
-    onSecondaryActionClick: (() -> Unit)? = null,
+    onSecondaryActionClick: (() -> Unit)? = null
 ) {
     val palette = LocalRigPalette.current
     val iconTint = when {
@@ -59,23 +59,23 @@ fun GoGlassControlRow(
             .fillMaxWidth()
             .clickable(
                 role = Role.Switch,
-                onClick = { onCheckedChange(!checked) },
+                onClick = { onCheckedChange(!checked) }
             )
             .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
                 .background(if (checked) palette.controlIconBgActive else palette.controlIconBg),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(19.dp)
             )
         }
 
@@ -83,17 +83,17 @@ fun GoGlassControlRow(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                color = palette.onCanvasPrimary,
+                color = palette.onCanvasPrimary
             )
             Text(
                 text = subtitle,
                 style = if (isMonospaceSubtitle) MonoTelemetryStyle else MaterialTheme.typography.bodyMedium,
-                color = palette.onCanvasSecondary,
+                color = palette.onCanvasSecondary
             )
             if (secondaryActionLabel != null && onSecondaryActionClick != null) {
                 Box(
@@ -102,12 +102,12 @@ fun GoGlassControlRow(
                         .clip(RoundedCornerShape(999.dp))
                         .background(palette.controlIconBg)
                         .clickable(onClick = onSecondaryActionClick)
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text(
                         text = secondaryActionLabel,
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = palette.onCanvasPrimary,
+                        color = palette.onCanvasPrimary
                     )
                 }
             }
@@ -118,7 +118,7 @@ fun GoGlassControlRow(
         GoClubSwitch(
             checked = checked,
             onCheckedChange = null,
-            activeTrackColor = activeSwitchColor,
+            activeTrackColor = activeSwitchColor
         )
     }
 }
@@ -133,7 +133,7 @@ fun GoGlassActionRow(
     actionLabel: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     Row(
@@ -141,20 +141,20 @@ fun GoGlassActionRow(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
                 .background(palette.controlIconBg),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = palette.onCanvasPrimary,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(19.dp)
             )
         }
 
@@ -162,17 +162,17 @@ fun GoGlassActionRow(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                color = palette.onCanvasPrimary,
+                color = palette.onCanvasPrimary
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.onCanvasSecondary,
+                color = palette.onCanvasSecondary
             )
         }
 
@@ -182,12 +182,12 @@ fun GoGlassActionRow(
             modifier = Modifier
                 .clip(RoundedCornerShape(999.dp))
                 .background(if (palette.isLightCanvas) palette.primaryAccent else Color.White)
-                .padding(horizontal = 12.dp, vertical = 7.dp),
+                .padding(horizontal = 12.dp, vertical = 7.dp)
         ) {
             Text(
                 text = actionLabel,
                 style = MaterialTheme.typography.labelLargeEmphasized,
-                color = if (palette.isLightCanvas) Color.White else palette.sheetInk,
+                color = if (palette.isLightCanvas) Color.White else palette.sheetInk
             )
         }
     }
@@ -198,46 +198,46 @@ fun MinimalPermissionBanner(
     isShizukuInstalled: Boolean,
     onAttemptAutoGrant: () -> Unit,
     onCopyAdbCommand: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
 
     GoCobaltGlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(palette.tangerine),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Warning,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(19.dp),
+                        modifier = Modifier.size(19.dp)
                     )
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
                         text = "One-Time Setup Required",
                         style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = palette.onCanvasPrimary,
+                        color = palette.onCanvasPrimary
                     )
                     Text(
                         text = if (isShizukuInstalled) {
@@ -246,7 +246,7 @@ fun MinimalPermissionBanner(
                             "Pocket Rig needs system settings permission once so it can toggle Developer Options and animations. Connect your phone to a computer and run this command once."
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = palette.onCanvasSecondary,
+                        color = palette.onCanvasSecondary
                     )
                 }
             }
@@ -260,29 +260,29 @@ fun MinimalPermissionBanner(
                             Color(0xFFECEEF6)
                         } else {
                             Color.Black.copy(alpha = 0.28f)
-                        },
+                        }
                     )
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = RigState.ADB_GRANT_COMMAND,
                     style = MonoTelemetryStyle,
-                    color = palette.onCanvasPrimary,
+                    color = palette.onCanvasPrimary
                 )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 GoWhitePillButton(
                     onClick = onAttemptAutoGrant,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = "Auto-Grant (Root)",
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        color = palette.sheetInk,
+                        color = palette.sheetInk
                     )
                 }
                 Box(
@@ -292,12 +292,12 @@ fun MinimalPermissionBanner(
                         .background(palette.controlIconBg)
                         .clickable(onClick = onCopyAdbCommand)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "Copy Command",
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        color = palette.onCanvasPrimary,
+                        color = palette.onCanvasPrimary
                     )
                 }
             }

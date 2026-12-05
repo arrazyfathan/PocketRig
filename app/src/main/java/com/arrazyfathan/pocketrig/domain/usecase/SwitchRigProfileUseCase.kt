@@ -3,11 +3,8 @@ package com.arrazyfathan.pocketrig.domain.usecase
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 
-class SwitchRigProfileUseCase(
-    private val repository: PocketRigRepository,
-) {
-    operator fun invoke(profile: RigProfile): Boolean =
-        repository.applyProfile(profile)
+class SwitchRigProfileUseCase(private val repository: PocketRigRepository) {
+    operator fun invoke(profile: RigProfile): Boolean = repository.applyProfile(profile)
 
     fun togglePocketAndDesk(): RigProfile {
         val current = repository.getCurrentState()

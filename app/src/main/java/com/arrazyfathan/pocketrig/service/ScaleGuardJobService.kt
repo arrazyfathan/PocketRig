@@ -7,7 +7,8 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,7 +22,7 @@ class ScaleGuardJobService : JobService() {
     private var activeGuardJob: Job? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
-        val repo = AppContainer.get(this).repository
+        val repo = PocketRigKoin.get<PocketRigRepository>(this)
         if (!repo.getCurrentState().isAutoLockEnabled) {
             return false
         }
@@ -49,7 +50,7 @@ class ScaleGuardJobService : JobService() {
 
     override fun onStopJob(params: JobParameters): Boolean {
         activeGuardJob?.cancel()
-        if (AppContainer.get(this).repository.getCurrentState().isAutoLockEnabled) {
+        if (PocketRigKoin.get<PocketRigRepository>(this).getCurrentState().isAutoLockEnabled) {
             schedule(this)
         }
         return false
@@ -65,7 +66,7 @@ class ScaleGuardJobService : JobService() {
 
         @JvmStatic
         fun schedule(context: Context) {
-            val repo = AppContainer.get(context).repository
+            val repo = PocketRigKoin.get<PocketRigRepository>(context)
             if (!repo.getCurrentState().isAutoLockEnabled) {
                 return
             }
@@ -76,7 +77,7 @@ class ScaleGuardJobService : JobService() {
                 Settings.Global.getUriFor(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED),
                 Settings.Global.getUriFor(Settings.Global.WINDOW_ANIMATION_SCALE),
                 Settings.Global.getUriFor(Settings.Global.TRANSITION_ANIMATION_SCALE),
-                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)
             )
 
             val builder = JobInfo.Builder(JOB_ID, component)

@@ -82,8 +82,8 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Run formatting, static analysis & unit tests
+        run: ./gradlew spotlessCheck :app:detekt :app:testDebugUnitTest --stacktrace
 
       - name: Decode release keystore
         shell: bash

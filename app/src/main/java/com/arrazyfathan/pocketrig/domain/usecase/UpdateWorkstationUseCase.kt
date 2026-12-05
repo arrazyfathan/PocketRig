@@ -2,9 +2,7 @@ package com.arrazyfathan.pocketrig.domain.usecase
 
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 
-class UpdateWorkstationUseCase(
-    private val repository: PocketRigRepository,
-) {
+class UpdateWorkstationUseCase(private val repository: PocketRigRepository) {
     fun setDeveloperOptions(enabled: Boolean): Boolean = repository.setDevMode(enabled)
     fun setUsbDebugging(enabled: Boolean): Boolean = repository.setUsbDebugging(enabled)
     fun setWirelessDebugging(enabled: Boolean): Boolean = repository.setWirelessDebugging(enabled)

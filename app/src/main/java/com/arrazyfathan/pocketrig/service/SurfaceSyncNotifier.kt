@@ -12,11 +12,11 @@ object SurfaceSyncNotifier {
         runCatching {
             TileService.requestListeningState(
                 context,
-                ComponentName(context, DevModeTileService::class.java),
+                ComponentName(context, DevModeTileService::class.java)
             )
             TileService.requestListeningState(
                 context,
-                ComponentName(context, ProfileCycleTileService::class.java),
+                ComponentName(context, ProfileCycleTileService::class.java)
             )
             val switcherIntent = Intent(context, PocketRigWidgetReceiver::class.java).apply {
                 action = PocketRigWidgetReceiver.ACTION_REFRESH_WIDGET

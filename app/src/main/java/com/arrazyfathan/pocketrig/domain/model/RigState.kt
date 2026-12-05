@@ -33,7 +33,7 @@ data class RigState(
     val transitionAnimationScale: Float = 0.5f,
     val animatorDurationScale: Float = 0.5f,
     val autoRevertMinutes: Int = 0,
-    val isShizukuInstalled: Boolean = false,
+    val isShizukuInstalled: Boolean = false
 ) {
     companion object {
         const val ADB_GRANT_COMMAND =
@@ -43,10 +43,7 @@ data class RigState(
         val FONT_SCALE_PRESETS = listOf(0.85f, 1.0f, 1.15f, 1.3f, 1.5f)
         val AUTO_REVERT_OPTIONS_MINUTES = listOf(0, 15, 30, 60)
 
-        fun nextScaleInCycle(
-            current: Float,
-            scales: List<Float> = AVAILABLE_SCALES,
-        ): Float {
+        fun nextScaleInCycle(current: Float, scales: List<Float> = AVAILABLE_SCALES): Float {
             if (scales.isEmpty()) return 0.5f
             val currentIndex = scales.indexOfFirst { abs(it - current) < 0.001f }
             return if (currentIndex == -1 || currentIndex == scales.lastIndex) {
@@ -61,12 +58,11 @@ data class RigState(
             uniformTarget: Float,
             windowTarget: Float,
             transitionTarget: Float,
-            animatorTarget: Float,
-        ): Triple<Float, Float, Float> =
-            if (perChannelEnabled) {
-                Triple(windowTarget, transitionTarget, animatorTarget)
-            } else {
-                Triple(uniformTarget, uniformTarget, uniformTarget)
-            }
+            animatorTarget: Float
+        ): Triple<Float, Float, Float> = if (perChannelEnabled) {
+            Triple(windowTarget, transitionTarget, animatorTarget)
+        } else {
+            Triple(uniformTarget, uniformTarget, uniformTarget)
+        }
     }
 }

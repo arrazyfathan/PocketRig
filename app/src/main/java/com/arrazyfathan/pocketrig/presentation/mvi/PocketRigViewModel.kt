@@ -30,11 +30,10 @@ class PocketRigViewModel(
     private val updateWorkstation: UpdateWorkstationUseCase,
     private val updateQaInspector: UpdateQaInspectorUseCase,
     private val updateMotionScale: UpdateMotionScaleUseCase,
-    private val grantPermission: GrantPermissionUseCase,
+    private val grantPermission: GrantPermissionUseCase
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(
-        PocketRigUiState(rig = observeRigState.current()),
+        PocketRigUiState(rig = observeRigState.current())
     )
     val uiState: StateFlow<PocketRigUiState> = _uiState.asStateFlow()
 
@@ -68,255 +67,251 @@ class PocketRigViewModel(
                 _uiState.update { current -> current.copy(selectedTab = intent.tab) }
             }
 
-            is PocketRigIntent.SelectProfile -> {
-                if (!requirePermission()) return
-                switchRigProfile(intent.profile)
-                val (title, desc, tone) = when (intent.profile) {
-                    RigProfile.POCKET_SAFE -> Triple(
-                        "Pocket Safe Active",
-                        "Developer Options, ADB & QA overlays are hidden for banking apps.",
-                        RigToastTone.SUCCESS,
-                    )
-                    RigProfile.DESK_RIG -> Triple(
-                        "Desk Rig Active",
-                        "USB Debugging & Stay Awake are enabled for coding.",
-                        RigToastTone.INFO,
-                    )
-                    RigProfile.QA_INSPECTOR -> Triple(
-                        "QA Inspector Active",
-                        "Show Taps & 2.0x slow-motion transitions are on.",
-                        RigToastTone.WARNING,
-                    )
-                }
-                sendEffect(PocketRigEffect.ShowToast(title, desc, tone))
-            }
+            is PocketRigIntent.SelectProfile -> handleSelectProfile(intent.profile)
 
-            PocketRigIntent.TogglePrimaryMode -> {
-                if (!requirePermission()) return
-                val next = switchRigProfile.togglePocketAndDesk()
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = "${next.title} Active",
-                        description = if (next == RigProfile.DESK_RIG) {
-                            "USB Debugging & Stay Awake enabled."
-                        } else {
-                            "Developer Options turned off — banking ready."
-                        },
-                        tone = if (next == RigProfile.POCKET_SAFE) RigToastTone.SUCCESS else RigToastTone.INFO,
-                    ),
-                )
-            }
+            PocketRigIntent.TogglePrimaryMode -> handleTogglePrimaryMode()
 
-            PocketRigIntent.SafeExitToHome -> {
-                if (!requirePermission()) return
-                switchRigProfile(RigProfile.POCKET_SAFE)
-                sendEffect(PocketRigEffect.NavigateToHome)
-            }
+            PocketRigIntent.SafeExitToHome -> handleSafeExitToHome()
 
-            is PocketRigIntent.SetDeveloperOptions -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SetShowTaps -> handleShowTaps(intent.enabled)
+
+            is PocketRigIntent.SetPointerLocation -> handlePointerLocation(intent.enabled)
+
+            is PocketRigIntent.SetForceRtl -> handleForceRtl(intent.enabled)
+
+            is PocketRigIntent.SelectFontScale -> handleSelectFontScale(intent.scale)
+
+            PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays()
+
+            else -> if (!handleWorkstationAndMotionIntent(intent)) {
+                handleAppearanceAndSystemIntent(intent)
+            }
+        }
+    }
+
+    private fun handleWorkstationAndMotionIntent(intent: PocketRigIntent): Boolean {
+        when (intent) {
+            is PocketRigIntent.SetDeveloperOptions -> withSecurePermission {
                 updateWorkstation.setDeveloperOptions(intent.enabled)
             }
 
-            is PocketRigIntent.SetUsbDebugging -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SetUsbDebugging -> withSecurePermission {
                 updateWorkstation.setUsbDebugging(intent.enabled)
             }
 
-            is PocketRigIntent.SetWirelessDebugging -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SetWirelessDebugging -> withSecurePermission {
                 updateWorkstation.setWirelessDebugging(intent.enabled)
             }
 
-            is PocketRigIntent.SetStayAwake -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SetStayAwake -> withSecurePermission {
                 updateWorkstation.setStayAwake(intent.enabled)
             }
 
-            is PocketRigIntent.SetAutoStayAwake -> {
-                updateWorkstation.setAutoStayAwake(intent.enabled)
-            }
+            is PocketRigIntent.SetAutoStayAwake -> updateWorkstation.setAutoStayAwake(intent.enabled)
 
-            is PocketRigIntent.SetRevertOnUsbUnplug -> {
-                updateWorkstation.setRevertOnUsbUnplug(intent.enabled)
-                sendEffect(
-                    if (intent.enabled) {
-                        PocketRigEffect.ShowToast(
-                            title = "USB Unplug Protection On",
-                            description = "Unplugging USB automatically switches back to Pocket Safe.",
-                            tone = RigToastTone.SUCCESS,
-                        )
-                    } else {
-                        PocketRigEffect.ShowToast(
-                            title = "USB Unplug Protection Off",
-                            description = "Developer Options will stay as-is when you unplug USB.",
-                            tone = RigToastTone.INFO,
-                        )
-                    },
-                )
-            }
+            is PocketRigIntent.SetRevertOnUsbUnplug -> handleRevertOnUsbUnplug(intent.enabled)
 
-            is PocketRigIntent.SetRestoreAdb -> {
-                updateWorkstation.setRestoreAdb(intent.enabled)
-            }
+            is PocketRigIntent.SetRestoreAdb -> updateWorkstation.setRestoreAdb(intent.enabled)
 
-            is PocketRigIntent.SelectAutoRevertMinutes -> {
-                updateWorkstation.setAutoRevertMinutes(intent.minutes)
-                val (title, desc) = when {
-                    intent.minutes <= 0 -> "Auto-Return Turned Off" to "Pocket Rig will stay in your selected mode."
-                    intent.minutes == 1 -> "Auto-Return Set (1m)" to "Will switch back to Pocket Safe in 1 minute."
-                    intent.minutes < 60 -> "Auto-Return Set (${intent.minutes}m)" to "Will switch back to Pocket Safe in ${intent.minutes} minutes."
-                    intent.minutes % 60 == 0 -> {
-                        val h = intent.minutes / 60
-                        "Auto-Return Set (${h}h)" to "Will switch back to Pocket Safe in $h ${if (h == 1) "hour" else "hours"}."
-                    }
-                    else -> {
-                        val h = intent.minutes / 60
-                        val m = intent.minutes % 60
-                        "Auto-Return Set (${h}h ${m}m)" to "Will switch back to Pocket Safe in ${h}h ${m}m."
-                    }
-                }
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = title,
-                        description = desc,
-                        tone = if (intent.minutes > 0) RigToastTone.SUCCESS else RigToastTone.INFO,
-                    ),
-                )
-            }
+            is PocketRigIntent.SelectAutoRevertMinutes -> handleAutoRevertMinutes(intent.minutes)
 
-            is PocketRigIntent.SetShowTaps -> {
-                if (!observeRigState.current().hasWriteSettingsPermission) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Permission Required",
-                            description = "Allow 'Modify system settings' once to toggle Show Touch Taps.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                    sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-                    return
-                }
-                val ok = updateQaInspector.setShowTaps(intent.enabled)
-                if (!ok) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Restricted by Android",
-                            description = "Opening Developer Options to toggle Show Taps manually.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                    sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-                }
-            }
-
-            is PocketRigIntent.SetPointerLocation -> {
-                if (!observeRigState.current().hasWriteSettingsPermission) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Permission Required",
-                            description = "Allow 'Modify system settings' once to toggle Pointer Coordinates.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                    sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-                    return
-                }
-                val ok = updateQaInspector.setPointerLocation(intent.enabled)
-                if (!ok) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Restricted by Android",
-                            description = "Opening Developer Options to toggle Pointer Coordinates manually.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                    sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-                }
-            }
-
-            is PocketRigIntent.SetForceRtl -> {
-                if (!requirePermission()) return
-                val ok = updateQaInspector.setForceRtl(intent.enabled)
-                if (ok) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = if (intent.enabled) "Force RTL Enabled" else "Force RTL Disabled",
-                            description = if (intent.enabled) {
-                                "Switch or reopen apps to preview mirrored layouts."
-                            } else {
-                                "Screen layouts restored to Left-to-Right."
-                            },
-                            tone = if (intent.enabled) RigToastTone.WARNING else RigToastTone.SUCCESS,
-                        ),
-                    )
-                }
-            }
-
-            is PocketRigIntent.SelectFontScale -> {
-                if (!observeRigState.current().hasWriteSettingsPermission) {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Permission Required",
-                            description = "Allow 'Modify system settings' once to change system text size.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                    sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-                    return
-                }
-                updateQaInspector.setFontScale(intent.scale)
-            }
-
-            PocketRigIntent.ResetQaOverlays -> {
-                val current = observeRigState.current()
-                if (current.hasWriteSettingsPermission) {
-                    updateQaInspector.setShowTaps(false)
-                    updateQaInspector.setPointerLocation(false)
-                    updateQaInspector.setFontScale(1.0f)
-                }
-                if (current.hasPermission) {
-                    updateQaInspector.setForceRtl(false)
-                }
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = "QA Overlays Reset",
-                        description = "Touch taps, pointer coordinates, RTL & text size restored.",
-                        tone = RigToastTone.SUCCESS,
-                    ),
-                )
-            }
-
-            is PocketRigIntent.SelectAnimationScale -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SelectAnimationScale -> withSecurePermission {
                 updateMotionScale.setTargetScale(intent.scale)
             }
 
-            is PocketRigIntent.SetAutoLockScale -> {
-                updateMotionScale.setAutoLockEnabled(intent.enabled)
-            }
+            is PocketRigIntent.SetAutoLockScale -> updateMotionScale.setAutoLockEnabled(intent.enabled)
 
-            is PocketRigIntent.SetPerChannelScaleEnabled -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.SetPerChannelScaleEnabled -> withSecurePermission {
                 updateMotionScale.setPerChannelEnabled(intent.enabled)
             }
 
-            is PocketRigIntent.UpdateChannelScales -> {
-                if (!requirePermission()) return
+            is PocketRigIntent.UpdateChannelScales -> withSecurePermission {
                 updateMotionScale.setChannelScales(
                     window = intent.windowScale,
                     transition = intent.transitionScale,
-                    animator = intent.animatorScale,
+                    animator = intent.animatorScale
                 )
             }
 
-            is PocketRigIntent.SetDarkTheme -> {
-                repository.setDarkTheme(intent.enabled)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleSelectProfile(profile: RigProfile) {
+        withSecurePermission {
+            switchRigProfile(profile)
+            val (title, desc, tone) = when (profile) {
+                RigProfile.POCKET_SAFE -> Triple(
+                    "Pocket Safe Active",
+                    "Developer Options, ADB & QA overlays are hidden for banking apps.",
+                    RigToastTone.SUCCESS
+                )
+
+                RigProfile.DESK_RIG -> Triple(
+                    "Desk Rig Active",
+                    "USB Debugging & Stay Awake are enabled for coding.",
+                    RigToastTone.INFO
+                )
+
+                RigProfile.QA_INSPECTOR -> Triple(
+                    "QA Inspector Active",
+                    "Show Taps & 2.0x slow-motion transitions are on.",
+                    RigToastTone.WARNING
+                )
+            }
+            sendEffect(PocketRigEffect.ShowToast(title, desc, tone))
+        }
+    }
+
+    private fun handleTogglePrimaryMode() {
+        withSecurePermission {
+            val next = switchRigProfile.togglePocketAndDesk()
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = "${next.title} Active",
+                    description = if (next == RigProfile.DESK_RIG) {
+                        "USB Debugging & Stay Awake enabled."
+                    } else {
+                        "Developer Options turned off — banking ready."
+                    },
+                    tone = if (next == RigProfile.POCKET_SAFE) RigToastTone.SUCCESS else RigToastTone.INFO
+                )
+            )
+        }
+    }
+
+    private fun handleSafeExitToHome() {
+        withSecurePermission {
+            switchRigProfile(RigProfile.POCKET_SAFE)
+            sendEffect(PocketRigEffect.NavigateToHome)
+        }
+    }
+
+    private fun handleRevertOnUsbUnplug(enabled: Boolean) {
+        updateWorkstation.setRevertOnUsbUnplug(enabled)
+        sendEffect(
+            if (enabled) {
+                PocketRigEffect.ShowToast(
+                    title = "USB Unplug Protection On",
+                    description = "Unplugging USB automatically switches back to Pocket Safe.",
+                    tone = RigToastTone.SUCCESS
+                )
+            } else {
+                PocketRigEffect.ShowToast(
+                    title = "USB Unplug Protection Off",
+                    description = "Developer Options will stay as-is when you unplug USB.",
+                    tone = RigToastTone.INFO
+                )
+            }
+        )
+    }
+
+    private fun handleAutoRevertMinutes(minutes: Int) {
+        updateWorkstation.setAutoRevertMinutes(minutes)
+        val (title, desc) = when {
+            minutes <= 0 -> "Auto-Return Turned Off" to "Pocket Rig will stay in your selected mode."
+
+            minutes == 1 -> "Auto-Return Set (1m)" to "Will switch back to Pocket Safe in 1 minute."
+
+            minutes < 60 -> "Auto-Return Set (${minutes}m)" to "Will switch back to Pocket Safe in $minutes minutes."
+
+            minutes % 60 == 0 -> {
+                val h = minutes / 60
+                val unit = if (h == 1) "hour" else "hours"
+                "Auto-Return Set (${h}h)" to "Will switch back to Pocket Safe in $h $unit."
             }
 
-            is PocketRigIntent.SetDynamicColor -> {
-                repository.setDynamicColor(intent.enabled)
+            else -> {
+                val h = minutes / 60
+                val m = minutes % 60
+                "Auto-Return Set (${h}h ${m}m)" to "Will switch back to Pocket Safe in ${h}h ${m}m."
             }
+        }
+        sendEffect(
+            PocketRigEffect.ShowToast(
+                title = title,
+                description = desc,
+                tone = if (minutes > 0) RigToastTone.SUCCESS else RigToastTone.INFO
+            )
+        )
+    }
+
+    private fun handleShowTaps(enabled: Boolean) {
+        if (!requireWriteSettings("toggle Show Touch Taps")) return
+        if (!updateQaInspector.setShowTaps(enabled)) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = "Restricted by Android",
+                    description = "Opening Developer Options to toggle Show Taps manually.",
+                    tone = RigToastTone.WARNING
+                )
+            )
+            sendEffect(PocketRigEffect.LaunchDeveloperOptions)
+        }
+    }
+
+    private fun handlePointerLocation(enabled: Boolean) {
+        if (!requireWriteSettings("toggle Pointer Coordinates")) return
+        if (!updateQaInspector.setPointerLocation(enabled)) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = "Restricted by Android",
+                    description = "Opening Developer Options to toggle Pointer Coordinates manually.",
+                    tone = RigToastTone.WARNING
+                )
+            )
+            sendEffect(PocketRigEffect.LaunchDeveloperOptions)
+        }
+    }
+
+    private fun handleForceRtl(enabled: Boolean) {
+        withSecurePermission {
+            if (updateQaInspector.setForceRtl(enabled)) {
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = if (enabled) "Force RTL Enabled" else "Force RTL Disabled",
+                        description = if (enabled) {
+                            "Switch or reopen apps to preview mirrored layouts."
+                        } else {
+                            "Screen layouts restored to Left-to-Right."
+                        },
+                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
+                    )
+                )
+            }
+        }
+    }
+
+    private fun handleSelectFontScale(scale: Float) {
+        if (!requireWriteSettings("change system text size")) return
+        updateQaInspector.setFontScale(scale)
+    }
+
+    private fun handleResetQaOverlays() {
+        val current = observeRigState.current()
+        if (current.hasWriteSettingsPermission) {
+            updateQaInspector.setShowTaps(false)
+            updateQaInspector.setPointerLocation(false)
+            updateQaInspector.setFontScale(1.0f)
+        }
+        if (current.hasPermission) {
+            updateQaInspector.setForceRtl(false)
+        }
+        sendEffect(
+            PocketRigEffect.ShowToast(
+                title = "QA Overlays Reset",
+                description = "Touch taps, pointer coordinates, RTL & text size restored.",
+                tone = RigToastTone.SUCCESS
+            )
+        )
+    }
+
+    private fun handleAppearanceAndSystemIntent(intent: PocketRigIntent) {
+        when (intent) {
+            is PocketRigIntent.SetDarkTheme -> repository.setDarkTheme(intent.enabled)
+
+            is PocketRigIntent.SetDynamicColor -> repository.setDynamicColor(intent.enabled)
 
             is PocketRigIntent.SelectColorTheme -> {
                 repository.setColorTheme(intent.theme)
@@ -324,8 +319,8 @@ class PocketRigViewModel(
                     PocketRigEffect.ShowToast(
                         title = "${intent.theme.label} Theme Applied",
                         description = "Colors updated instantly without restarting Pocket Rig.",
-                        tone = RigToastTone.SUCCESS,
-                    ),
+                        tone = RigToastTone.SUCCESS
+                    )
                 )
             }
 
@@ -335,8 +330,8 @@ class PocketRigViewModel(
                     PocketRigEffect.ShowToast(
                         title = "Updating App Icon",
                         description = "Switching launcher icon to ${intent.theme.label}…",
-                        tone = RigToastTone.INFO,
-                    ),
+                        tone = RigToastTone.INFO
+                    )
                 )
             }
 
@@ -345,111 +340,122 @@ class PocketRigViewModel(
                 sendEffect(
                     PocketRigEffect.ShowToast(
                         title = "Toast Position: ${intent.position.label}",
-                        description = "Notifications now appear at the ${intent.position.label.lowercase()} of the screen. Swipe to dismiss.",
-                        tone = RigToastTone.INFO,
-                    ),
+                        description = "Notifications now appear at the ${intent.position.label.lowercase()} " +
+                            "of the screen. Swipe to dismiss.",
+                        tone = RigToastTone.INFO
+                    )
                 )
             }
 
-            PocketRigIntent.AttemptAutoGrant -> {
-                sendEffect(
-                    PocketRigEffect.CopyToClipboard(
-                        label = "ADB Command",
-                        text = RigState.ADB_GRANT_COMMAND,
-                    ),
-                )
-                viewModelScope.launch {
-                    val (granted, message) = grantPermission()
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = if (granted) "Permission Granted" else "Setup Command Copied",
-                            description = message,
-                            tone = if (granted) RigToastTone.SUCCESS else RigToastTone.WARNING,
-                        ),
-                    )
-                }
-            }
+            PocketRigIntent.AttemptAutoGrant -> handleAttemptAutoGrant()
 
-            PocketRigIntent.CopyAdbCommand -> {
-                sendEffect(
-                    PocketRigEffect.CopyToClipboard(
-                        label = "ADB Command",
-                        text = RigState.ADB_GRANT_COMMAND,
-                    ),
-                )
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = "ADB Command Copied",
-                        description = "Run it once in your computer's terminal or Shizuku.",
-                        tone = RigToastTone.SUCCESS,
-                    ),
-                )
-            }
+            PocketRigIntent.CopyAdbCommand -> handleCopyAdbCommand()
 
-            PocketRigIntent.CopyWirelessAdbCommand -> {
-                val ip = observeRigState.current().localIpAddress
-                if (ip != null) {
-                    val cmd = "adb connect $ip:"
-                    sendEffect(
-                        PocketRigEffect.CopyToClipboard(
-                            label = "Wireless ADB",
-                            text = cmd,
-                        ),
-                    )
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "Wireless ADB Copied",
-                            description = cmd,
-                            tone = RigToastTone.SUCCESS,
-                        ),
-                    )
-                } else {
-                    sendEffect(
-                        PocketRigEffect.ShowToast(
-                            title = "No Wi-Fi Connection",
-                            description = "Connect to Wi-Fi first to copy your wireless ADB address.",
-                            tone = RigToastTone.WARNING,
-                        ),
-                    )
-                }
-            }
+            PocketRigIntent.CopyWirelessAdbCommand -> handleCopyWirelessAdb()
 
-            is PocketRigIntent.RequestQuickTile -> {
-                sendEffect(PocketRigEffect.PromptAddQuickTile(intent.type))
-            }
+            is PocketRigIntent.RequestQuickTile -> sendEffect(PocketRigEffect.PromptAddQuickTile(intent.type))
 
-            is PocketRigIntent.RequestPinWidget -> {
-                sendEffect(PocketRigEffect.PromptPinWidget(intent.type))
-            }
+            is PocketRigIntent.RequestPinWidget -> sendEffect(PocketRigEffect.PromptPinWidget(intent.type))
 
-            PocketRigIntent.OpenWriteSettingsPermission -> {
-                sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-            }
+            PocketRigIntent.OpenWriteSettingsPermission -> sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
 
-            PocketRigIntent.OpenDeveloperOptions -> {
-                sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-            }
+            PocketRigIntent.OpenDeveloperOptions -> sendEffect(PocketRigEffect.LaunchDeveloperOptions)
 
-            PocketRigIntent.Refresh -> {
-                observeRigState.refresh()
-            }
+            PocketRigIntent.Refresh -> observeRigState.refresh()
+
+            else -> Unit
         }
     }
 
-    private fun requirePermission(): Boolean {
-        val current = observeRigState.current()
-        if (!current.hasPermission) {
+    private fun handleAttemptAutoGrant() {
+        sendEffect(
+            PocketRigEffect.CopyToClipboard(
+                label = "ADB Command",
+                text = RigState.ADB_GRANT_COMMAND
+            )
+        )
+        viewModelScope.launch {
+            val (granted, message) = grantPermission()
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = if (granted) "Permission Granted" else "Setup Command Copied",
+                    description = message,
+                    tone = if (granted) RigToastTone.SUCCESS else RigToastTone.WARNING
+                )
+            )
+        }
+    }
+
+    private fun handleCopyAdbCommand() {
+        sendEffect(
+            PocketRigEffect.CopyToClipboard(
+                label = "ADB Command",
+                text = RigState.ADB_GRANT_COMMAND
+            )
+        )
+        sendEffect(
+            PocketRigEffect.ShowToast(
+                title = "ADB Command Copied",
+                description = "Run it once in your computer's terminal or Shizuku.",
+                tone = RigToastTone.SUCCESS
+            )
+        )
+    }
+
+    private fun handleCopyWirelessAdb() {
+        val ip = observeRigState.current().localIpAddress
+        if (ip != null) {
+            val cmd = "adb connect $ip:"
+            sendEffect(
+                PocketRigEffect.CopyToClipboard(
+                    label = "Wireless ADB",
+                    text = cmd
+                )
+            )
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = "Wireless ADB Copied",
+                    description = cmd,
+                    tone = RigToastTone.SUCCESS
+                )
+            )
+        } else {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = "No Wi-Fi Connection",
+                    description = "Connect to Wi-Fi first to copy your wireless ADB address.",
+                    tone = RigToastTone.WARNING
+                )
+            )
+        }
+    }
+
+    private fun requireWriteSettings(actionDescription: String): Boolean {
+        if (observeRigState.current().hasWriteSettingsPermission) return true
+        sendEffect(
+            PocketRigEffect.ShowToast(
+                title = "Permission Required",
+                description = "Allow 'Modify system settings' once to $actionDescription.",
+                tone = RigToastTone.WARNING
+            )
+        )
+        sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
+        return false
+    }
+
+    private inline fun withSecurePermission(action: () -> Unit) {
+        if (!observeRigState.current().hasPermission) {
             observeRigState.refresh()
             sendEffect(
                 PocketRigEffect.ShowToast(
                     title = "ADB Permission Needed",
                     description = "Grant WRITE_SECURE_SETTINGS via ADB or Root first.",
-                    tone = RigToastTone.WARNING,
-                ),
+                    tone = RigToastTone.WARNING
+                )
             )
-            return false
+            return
         }
-        return true
+        action()
     }
 
     private fun sendEffect(effect: PocketRigEffect) {

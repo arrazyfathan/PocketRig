@@ -13,17 +13,17 @@ import com.arrazyfathan.pocketrig.service.AppIconManager
 import com.arrazyfathan.pocketrig.service.AutoRevertJobService
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.math.abs
 
 class PocketRigRepositoryImpl(
     private val context: Context,
     private val prefs: RigPreferencesDataSource,
     private val systemSettings: SystemSettingsDataSource,
-    private val permissionGranter: PermissionGranterDataSource,
+    private val permissionGranter: PermissionGranterDataSource
 ) : PocketRigRepository {
 
     private val _stateFlow = MutableStateFlow(readSnapshot())
@@ -198,11 +198,7 @@ class PocketRigRepositoryImpl(
         syncAndRefresh()
     }
 
-    override fun setChannelTargetScales(
-        windowScale: Float,
-        transitionScale: Float,
-        animatorScale: Float,
-    ) {
+    override fun setChannelTargetScales(windowScale: Float, transitionScale: Float, animatorScale: Float) {
         prefs.setChannelScales(windowScale, transitionScale, animatorScale)
         enforceAnimationScale()
         syncAndRefresh()
@@ -214,7 +210,7 @@ class PocketRigRepositoryImpl(
             uniformTarget = prefs.targetScale,
             windowTarget = prefs.targetWindowScale,
             transitionTarget = prefs.targetTransitionScale,
-            animatorTarget = prefs.targetAnimatorScale,
+            animatorTarget = prefs.targetAnimatorScale
         )
         return systemSettings.writeAnimationScales(winTarget, transTarget, animTarget)
     }
@@ -278,7 +274,7 @@ class PocketRigRepositoryImpl(
         pointerLocation: Boolean,
         forceRtl: Boolean,
         targetScale: Float,
-        fontScale: Float,
+        fontScale: Float
     ): RigProfile {
         if (!devEnabled) return RigProfile.POCKET_SAFE
         val isQaActive =
@@ -308,7 +304,7 @@ class PocketRigRepositoryImpl(
                 pointerLocation = pointerLocation,
                 forceRtl = forceRtl,
                 targetScale = targetScale,
-                fontScale = fontScale,
+                fontScale = fontScale
             ),
             isDevOptionsEnabled = devEnabled,
             isUsbDebuggingEnabled = systemSettings.isUsbDebuggingEnabled,
@@ -332,7 +328,7 @@ class PocketRigRepositoryImpl(
             transitionAnimationScale = systemSettings.transitionAnimationScale,
             animatorDurationScale = systemSettings.animatorDurationScale,
             autoRevertMinutes = prefs.autoRevertMinutes,
-            isShizukuInstalled = permissionGranter.isShizukuInstalled(),
+            isShizukuInstalled = permissionGranter.isShizukuInstalled()
         )
     }
 

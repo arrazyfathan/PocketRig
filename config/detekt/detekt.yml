@@ -1,0 +1,120 @@
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  LongMethod:
+    active: true
+    ignoreAnnotated:
+      - Composable
+      - Preview
+    allowedLines: 80
+  LongParameterList:
+    active: true
+    ignoreAnnotated:
+      - Composable
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreDefaultParameters: true
+  CyclomaticComplexMethod:
+    active: true
+    ignoreAnnotated:
+      - Composable
+    allowedComplexity: 18
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 35
+    allowedFunctionsPerClass: 35
+    allowedFunctionsPerInterface: 35
+    allowedFunctionsPerObject: 35
+    ignoreAnnotatedFunctions:
+      - Composable
+      - Preview
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 5
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 130
+    excludeCommentStatements: true
+    excludeRawStrings: true
+  ReturnCount:
+    active: true
+    max: 4
+    excludeGuardClauses: true
+  WildcardImport:
+    active: false
+  UnusedPrivateFunction:
+    active: true
+    ignoreAnnotated:
+      - Preview
+  DestructuringDeclarationWithTooManyEntries:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated:
+      - Composable
+      - Preview
+  TopLevelPropertyNaming:
+    active: true
+    constantPattern: "[A-Z][_A-Za-z0-9]*"
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+
+Compose:
+  ComposableNaming:
+    active: true
+  ComposableParamOrder:
+    active: true
+  CompositionLocalAllowlist:
+    active: false
+  ContentEmitterReturningValues:
+    active: true
+  DefaultsVisibility:
+    active: false
+  ModifierClickableOrder:
+    active: true
+  ModifierComposable:
+    active: true
+  ModifierMissing:
+    active: false
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: false
+  ModifierReused:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  MultipleEmitters:
+    active: false
+  MutableParams:
+    active: true
+  ParameterNaming:
+    active: false
+  PreviewAnnotationNaming:
+    active: true
+  PreviewPublic:
+    active: true
+  RememberMissing:
+    active: true
+  RememberContentMissing:
+    active: true
+  UnstableCollections:
+    active: false
+  ViewModelForwarding:
+    active: false
+  ViewModelInjection:
+    active: false

@@ -61,18 +61,18 @@ import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class RigToastTone {
     SUCCESS,
     INFO,
-    WARNING,
+    WARNING
 }
 
 @Immutable
@@ -81,7 +81,7 @@ data class RigToastMessage(
     val title: String,
     val description: String,
     val tone: RigToastTone = RigToastTone.INFO,
-    val durationMs: Long = 3800L,
+    val durationMs: Long = 3800L
 )
 
 @Stable
@@ -90,18 +90,13 @@ class RigToastController {
     private val _toasts = mutableStateListOf<RigToastMessage>()
     val toasts: List<RigToastMessage> get() = _toasts
 
-    fun show(
-        title: String,
-        description: String,
-        tone: RigToastTone = RigToastTone.INFO,
-        durationMs: Long = 3800L,
-    ) {
+    fun show(title: String, description: String, tone: RigToastTone = RigToastTone.INFO, durationMs: Long = 3800L) {
         val toast = RigToastMessage(
             id = nextId++,
             title = title,
             description = description,
             tone = tone,
-            durationMs = durationMs,
+            durationMs = durationMs
         )
         _toasts.add(0, toast)
         while (_toasts.size > MAX_STACK_HISTORY) {
@@ -130,11 +125,7 @@ fun rememberRigToastController(): RigToastController = remember { RigToastContro
  * tap-to-expand, momentum-based swipe-to-dismiss, and Top / Bottom screen anchoring.
  */
 @Composable
-fun RigToastStackHost(
-    controller: RigToastController,
-    position: RigToastPosition,
-    modifier: Modifier = Modifier,
-) {
+fun RigToastStackHost(controller: RigToastController, position: RigToastPosition, modifier: Modifier = Modifier) {
     val visibleToasts = controller.toasts.take(3)
     var isExpanded by remember { mutableStateOf(false) }
     val itemHeightsPx = remember { mutableStateMapOf<Long, Int>() }
@@ -170,16 +161,16 @@ fun RigToastStackHost(
         targetValue = targetHeightDp,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow,
+            stiffness = Spring.StiffnessMediumLow
         ),
-        label = "toastHostHeight",
+        label = "toastHostHeight"
     )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = animatedContainerHeightDp.coerceAtLeast(0.dp)),
-        contentAlignment = stackAlignment,
+        contentAlignment = stackAlignment
     ) {
         // Render oldest -> newest so index 0 (front toast) sits visually and interactively on top
         visibleToasts.asReversed().forEach { toast ->
@@ -210,7 +201,7 @@ fun RigToastStackHost(
                             isExpanded = !isExpanded
                         }
                     },
-                    onDismiss = { controller.dismiss(toast.id) },
+                    onDismiss = { controller.dismiss(toast.id) }
                 )
             }
         }
@@ -227,7 +218,7 @@ private fun RigToastCard(
     position: RigToastPosition,
     onHeightMeasured: (Int) -> Unit,
     onToggleExpand: () -> Unit,
-    onDismiss: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     val palette = LocalRigPalette.current
     val density = LocalDensity.current
@@ -254,8 +245,8 @@ private fun RigToastCard(
             targetValue = 1f,
             animationSpec = spring(
                 dampingRatio = 0.84f,
-                stiffness = 460f,
-            ),
+                stiffness = 460f
+            )
         )
     }
 
@@ -268,7 +259,7 @@ private fun RigToastCard(
                 isDismissing = true
                 enterProgress.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
                 )
                 latestOnDismiss()
             }
@@ -282,17 +273,17 @@ private fun RigToastCard(
     val animatedScale by animateFloatAsState(
         targetValue = targetScale,
         animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
-        label = "toastStackScale",
+        label = "toastStackScale"
     )
     val animatedStackOffsetDp by animateDpAsState(
         targetValue = targetStackOffsetDp,
         animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow),
-        label = "toastStackOffset",
+        label = "toastStackOffset"
     )
     val animatedStackAlpha by animateFloatAsState(
         targetValue = targetStackAlpha,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "toastStackAlpha",
+        label = "toastStackAlpha"
     )
 
     val horizontalDismissThresholdPx = with(density) { 80.dp.toPx() }
@@ -326,7 +317,7 @@ private fun RigToastCard(
         (abs(dragX.value) / (horizontalDismissThresholdPx * 2.2f))
             .coerceAtLeast(
                 ((if (isTop) -dragY.value else dragY.value) / (verticalDismissThresholdPx * 2.2f))
-                    .coerceAtLeast(0f),
+                    .coerceAtLeast(0f)
             )
         ).coerceIn(0f, 0.85f)
 
@@ -350,7 +341,7 @@ private fun RigToastCard(
                 elevation = if (stackIndex == 0) 14.dp else 6.dp,
                 shape = cardShape,
                 ambientColor = Color.Black.copy(alpha = 0.24f),
-                spotColor = Color.Black.copy(alpha = 0.30f),
+                spotColor = Color.Black.copy(alpha = 0.30f)
             )
             .clip(cardShape)
             .background(cardBg)
@@ -368,13 +359,13 @@ private fun RigToastCard(
                             launch {
                                 dragX.animateTo(
                                     0f,
-                                    spring(dampingRatio = 0.78f, stiffness = 480f),
+                                    spring(dampingRatio = 0.78f, stiffness = 480f)
                                 )
                             }
                             launch {
                                 dragY.animateTo(
                                     0f,
-                                    spring(dampingRatio = 0.78f, stiffness = 480f),
+                                    spring(dampingRatio = 0.78f, stiffness = 480f)
                                 )
                             }
                         }
@@ -405,24 +396,24 @@ private fun RigToastCard(
                                     launch {
                                         dragX.animateTo(
                                             targetValue = dir * flingOutX,
-                                            animationSpec = tween(190, easing = FastOutSlowInEasing),
+                                            animationSpec = tween(190, easing = FastOutSlowInEasing)
                                         )
                                     }
                                     enterProgress.animateTo(
                                         targetValue = 0f,
-                                        animationSpec = tween(190, easing = FastOutSlowInEasing),
+                                        animationSpec = tween(190, easing = FastOutSlowInEasing)
                                     )
                                 } else {
                                     val dirY = if (isTop) -1f else 1f
                                     launch {
                                         dragY.animateTo(
                                             targetValue = dirY * flingOutY,
-                                            animationSpec = tween(190, easing = FastOutSlowInEasing),
+                                            animationSpec = tween(190, easing = FastOutSlowInEasing)
                                         )
                                     }
                                     enterProgress.animateTo(
                                         targetValue = 0f,
-                                        animationSpec = tween(190, easing = FastOutSlowInEasing),
+                                        animationSpec = tween(190, easing = FastOutSlowInEasing)
                                     )
                                 }
                                 latestOnDismiss()
@@ -432,13 +423,13 @@ private fun RigToastCard(
                                 launch {
                                     dragX.animateTo(
                                         0f,
-                                        spring(dampingRatio = 0.78f, stiffness = 480f),
+                                        spring(dampingRatio = 0.78f, stiffness = 480f)
                                     )
                                 }
                                 launch {
                                     dragY.animateTo(
                                         0f,
-                                        spring(dampingRatio = 0.78f, stiffness = 480f),
+                                        spring(dampingRatio = 0.78f, stiffness = 480f)
                                     )
                                 }
                             }
@@ -458,32 +449,32 @@ private fun RigToastCard(
                             }
                             dragY.snapTo(dampedY)
                         }
-                    },
+                    }
                 )
             }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { latestOnToggleExpand() },
+                onClick = { latestOnToggleExpand() }
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(toneBg),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = toneIcon,
                     contentDescription = null,
                     tint = toneIconTint,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
@@ -491,21 +482,21 @@ private fun RigToastCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = toast.title,
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     color = titleColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = toast.description,
                     style = MaterialTheme.typography.bodyMedium,
                     color = descColor,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -515,14 +506,14 @@ private fun RigToastCard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .background(
-                            if (useLightCard) Color(0x140E1018) else Color.White.copy(alpha = 0.12f),
+                            if (useLightCard) Color(0x140E1018) else Color.White.copy(alpha = 0.12f)
                         )
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "+${totalVisible - 1}",
                         style = MonoTelemetryStyle,
-                        color = descColor,
+                        color = descColor
                     )
                 }
             }

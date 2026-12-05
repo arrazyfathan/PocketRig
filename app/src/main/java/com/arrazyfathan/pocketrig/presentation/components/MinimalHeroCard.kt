@@ -52,33 +52,33 @@ fun MinimalHeroCard(
     onCopyWirelessIp: () -> Unit,
     onSelectAutoRevertMinutes: (Int) -> Unit,
     onOpenCustomAutoRevert: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val activeProfile = rig.activeProfile
 
     GoOffWhiteDeckCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(32.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Active Profile Header + 1-Tap Lock & Go Home Pill
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.Top
             ) {
                 val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                 AnimatedContent(
                     targetState = activeProfile,
                     transitionSpec = { fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec) },
                     modifier = Modifier.weight(1f),
-                    label = "heroProfileTitle",
+                    label = "heroProfileTitle"
                 ) { profile ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
@@ -86,19 +86,21 @@ fun MinimalHeroCard(
                             style = MaterialTheme.typography.headlineLargeEmphasized,
                             color = palette.sheetInk,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = when (profile) {
                                 RigProfile.POCKET_SAFE ->
                                     "Safe for banking and payment apps. Developer Options and USB debugging are off."
+
                                 RigProfile.DESK_RIG ->
                                     "Ready for coding at your desk. USB debugging is on and your screen stays awake while charging."
+
                                 RigProfile.QA_INSPECTOR ->
                                     "Ready for UI review. Touch taps are visible and animations run at ${rig.targetScale}x slow motion."
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = palette.sheetInkMuted,
+                            color = palette.sheetInkMuted
                         )
                     }
                 }
@@ -108,18 +110,18 @@ fun MinimalHeroCard(
                 GoWhitePillButton(onClick = onSafeExitToHome) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = RigIcons.ShieldCheck,
                             contentDescription = "Lock to Pocket Safe and go Home",
                             tint = palette.sheetInk,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(15.dp)
                         )
                         Text(
                             text = "Safe & Home",
                             style = MaterialTheme.typography.labelLargeEmphasized,
-                            color = palette.sheetInk,
+                            color = palette.sheetInk
                         )
                     }
                 }
@@ -131,11 +133,11 @@ fun MinimalHeroCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(999.dp))
                     .background(palette.sheetTrack.copy(alpha = 0.65f))
-                    .padding(4.dp),
+                    .padding(4.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     RigProfile.entries.forEach { profile ->
                         val selected = profile == activeProfile
@@ -147,12 +149,12 @@ fun MinimalHeroCard(
                         val bgColor by animateColorAsState(
                             targetValue = if (selected) palette.primaryAccent else Color.Transparent,
                             animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "profileSwitchBg",
+                            label = "profileSwitchBg"
                         )
                         val textColor by animateColorAsState(
                             targetValue = if (selected) palette.onPrimaryAccent else palette.sheetInk,
                             animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "profileSwitchText",
+                            label = "profileSwitchText"
                         )
                         val pillShape = RoundedCornerShape(999.dp)
 
@@ -165,30 +167,30 @@ fun MinimalHeroCard(
                                             elevation = 4.dp,
                                             shape = pillShape,
                                             ambientColor = palette.primaryAccent.copy(alpha = 0.35f),
-                                            spotColor = palette.primaryAccent.copy(alpha = 0.45f),
+                                            spotColor = palette.primaryAccent.copy(alpha = 0.45f)
                                         )
                                     } else {
                                         Modifier
-                                    },
+                                    }
                                 )
                                 .clip(pillShape)
                                 .background(bgColor)
                                 .clickable { onSelectProfile(profile) }
                                 .padding(vertical = 11.dp, horizontal = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(if (selected) dotColor else palette.sheetInkMuted.copy(alpha = 0.4f)),
+                                    .background(if (selected) dotColor else palette.sheetInkMuted.copy(alpha = 0.4f))
                             )
                             Text(
                                 text = profile.shortLabel,
                                 style = MaterialTheme.typography.labelLargeEmphasized,
                                 color = textColor,
-                                maxLines = 1,
+                                maxLines = 1
                             )
                         }
                     }
@@ -198,14 +200,14 @@ fun MinimalHeroCard(
             // 3. Tappable Live Quick-Status Chips
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 QuickActionChip(
                     label = "USB ADB",
                     value = if (rig.isUsbDebuggingEnabled) "On" else "Off",
                     highlighted = rig.isUsbDebuggingEnabled,
                     onClick = { onToggleUsbAdb(!rig.isUsbDebuggingEnabled) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
 
                 QuickActionChip(
@@ -213,7 +215,7 @@ fun MinimalHeroCard(
                     value = "${rig.targetScale}x",
                     highlighted = rig.targetScale != 1.0f,
                     onClick = onOpenMotionTab,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
 
                 if (rig.localIpAddress != null) {
@@ -222,7 +224,7 @@ fun MinimalHeroCard(
                         value = rig.localIpAddress.substringAfterLast('.').let { ".$it" },
                         highlighted = rig.isWirelessDebuggingEnabled,
                         onClick = onCopyWirelessIp,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 } else {
                     QuickActionChip(
@@ -230,7 +232,7 @@ fun MinimalHeroCard(
                         value = "${rig.fontScale}x",
                         highlighted = rig.fontScale != 1.0f,
                         onClick = onOpenInspectorTab,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -239,18 +241,18 @@ fun MinimalHeroCard(
             val isCustomActive = rig.autoRevertMinutes > 0 && rig.autoRevertMinutes !in autoRevertOptions
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Auto-return to Pocket Safe",
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.sheetInkMuted,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -263,11 +265,11 @@ fun MinimalHeroCard(
                                     palette.primaryAccent
                                 } else {
                                     palette.sheetPillBg
-                                },
+                                }
                             )
                             .clickable(onClick = onOpenCustomAutoRevert)
                             .padding(horizontal = 11.dp, vertical = 5.dp),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (isCustomActive) {
@@ -275,9 +277,13 @@ fun MinimalHeroCard(
                             } else {
                                 "Custom"
                             },
-                            style = if (isCustomActive) MonoTelemetryStyle else MaterialTheme.typography.labelMediumEmphasized,
+                            style = if (isCustomActive) {
+                                MonoTelemetryStyle
+                            } else {
+                                MaterialTheme.typography.labelMediumEmphasized
+                            },
                             color = if (isCustomActive) palette.onPrimaryAccent else palette.sheetInk,
-                            maxLines = 1,
+                            maxLines = 1
                         )
                     }
                 }
@@ -285,7 +291,7 @@ fun MinimalHeroCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     autoRevertOptions.forEach { mins ->
                         val selected = rig.autoRevertMinutes == mins
@@ -295,18 +301,18 @@ fun MinimalHeroCard(
                                 .weight(1f)
                                 .clip(chipShape)
                                 .background(
-                                    if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f),
+                                    if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f)
                                 )
                                 .clickable { onSelectAutoRevertMinutes(mins) }
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (mins == 0) "Off" else "${mins}m",
                                 style = MonoTelemetryStyle,
                                 color = if (selected) palette.sheetPillBg else palette.sheetInk,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -322,7 +328,7 @@ private fun QuickActionChip(
     value: String,
     highlighted: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val shape = RoundedCornerShape(16.dp)
@@ -333,21 +339,21 @@ private fun QuickActionChip(
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleMediumEmphasized,
             color = if (highlighted) palette.primaryAccent else palette.sheetInk,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = palette.sheetInkMuted,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

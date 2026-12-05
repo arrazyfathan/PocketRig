@@ -132,10 +132,12 @@ adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SE
   - Single-consumer one-shot effects: `Channel<PocketRigEffect>(Channel.BUFFERED).receiveAsFlow()`
 - **Core Stack**:
   - **Kotlin** `2.4.21` · **Coroutines** `1.11.0`
+  - **Koin** `4.2.2` (Kotlin DSL DI: `koin-android`, `koin-androidx-compose`, `koin-test` graph verification)
   - **Jetpack Compose** (`Compose BOM 2026.09.00`) · **Material 3 Expressive** (`1.5.0-alpha22`)
   - **Haze** `2.1.0` (`haze`, `haze-blur`, `haze-glass`, `haze-glass-material3`)
   - **Jetpack Glance AppWidget** `1.2.0`
   - **AndroidX Core SplashScreen** `1.2.0`
+  - **Code Quality**: **Spotless** `8.12.0` (ktlint + `.editorconfig`), **Detekt** `2.0.0-alpha.6` + **Compose Rules** `0.6.8`, and **Android Lint**
   - **AGP** `9.5.1` · **Gradle** `9.9.1` · `minSdk = 26` · `compileSdk / targetSdk = 37`
 
 ```mermaid
@@ -163,10 +165,11 @@ Pocket Rig follows [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINO
 - `versionCode` = `MAJOR * 10000 + MINOR * 100 + PATCH` (e.g. `1.0.0 → 10000`, `1.2.3 → 10203`)
 - CI builds override the version cleanly via `-PversionName=<semver>` (derived from the Git tag).
 
-### Automated GitHub Release Workflow (`.github/workflows/release.yml`)
-Pushing any SemVer tag matching `v*.*.*` triggers the release pipeline:
+### Automated CI & GitHub Release Workflows
+- **CI Quality & Tests (`.github/workflows/ci.yml`)**: Runs `./gradlew qualityCheck` (Spotless ktlint check, Detekt + Compose rules, Android Lint, and Unit Tests including Koin DI graph verification) on every push and PR to `main`.
+- **Release Signed APK (`.github/workflows/release.yml`)**: Pushing any SemVer tag matching `v*.*.*` triggers the release pipeline:
 1. Validates the SemVer tag (`vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-prerelease`).
-2. Runs `./gradlew testDebugUnitTest`.
+2. Runs `./gradlew spotlessCheck :app:detekt :app:testDebugUnitTest`.
 3. Decodes the release keystore, builds a signed R8-optimized APK (`./gradlew assembleRelease`), and verifies the signature with `apksigner`.
 4. Publishes a GitHub Release using `release-notes/vX.Y.Z.md` as the description (with GitHub's auto-generated changelog appended below, or falling back to auto-generated notes if the file is absent), attaching `PocketRig-vX.Y.Z.apk` and `PocketRig-vX.Y.Z.apk.sha256` (tags containing `-` are automatically marked as Pre-release).
 
@@ -204,10 +207,14 @@ git push origin v1.0.0
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 2. Run Unit Tests
+### 2. Format Code & Run Full Quality Checks
 
 ```bash
-./gradlew testDebugUnitTest
+# Auto-format Kotlin & Gradle files (Spotless / ktlint)
+./gradlew formatCode
+
+# Run Spotless check, Detekt + Compose rules, Android Lint & Unit Tests
+./gradlew qualityCheck
 ```
 
 ### 3. Build Signed Release APK (R8 Optimized)
@@ -238,9 +245,14 @@ adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SE
 
 ```text
 pocket-rig/
+├── .editorconfig                                    # ktlint / IDE formatting rules
 ├── .github/
 │   └── workflows/
+│       ├── ci.yml                                   # Push/PR qualityCheck CI (Spotless, Detekt, Lint, Tests)
 │       └── release.yml                              # Tag-triggered signed APK GitHub Release CI/CD
+├── config/
+│   └── detekt/
+│       └── detekt.yml                               # Compose-tuned Detekt static analysis config
 ├── LICENSE                                          # MIT License
 ├── README.md
 ├── release-notes/
@@ -260,7 +272,7 @@ pocket-rig/
         │   │   ├── PocketRigApp.kt                  # Application entrypoint
         │   │   ├── MainActivity.kt                  # Edge-to-edge host, splash theme & pin intents
         │   │   ├── di/
-        │   │   │   └── AppContainer.kt              # Manual DI container & ViewModel factory
+        │   │   │   └── KoinModules.kt               # Koin 4 DSL modules (data, domain, presentation)
         │   │   ├── domain/
         │   │   │   ├── model/
         │   │   │   │   ├── RigColorTheme.kt         # 9 selectable UI & launcher icon themes

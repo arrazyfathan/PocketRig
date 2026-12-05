@@ -18,7 +18,7 @@ object AppIconManager {
                 pm.setComponentEnabledSetting(
                     targetAlias,
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    PackageManager.DONT_KILL_APP,
+                    PackageManager.DONT_KILL_APP
                 )
             }
         }
@@ -33,7 +33,7 @@ object AppIconManager {
                     pm.setComponentEnabledSetting(
                         alias,
                         PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                        PackageManager.DONT_KILL_APP,
+                        PackageManager.DONT_KILL_APP
                     )
                 }
             }

@@ -43,9 +43,11 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.arrazyfathan.pocketrig.MainActivity
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import kotlinx.coroutines.CoroutineScope
@@ -60,7 +62,7 @@ class PocketRigAppWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val repository = AppContainer.get(context).repository
+        val repository = PocketRigKoin.get<PocketRigRepository>(context)
         repository.refresh()
         val initial = repository.getCurrentState()
 
@@ -99,26 +101,26 @@ private fun PocketRigWidgetContent(state: RigState) {
             .appWidgetBackground()
             .background(outerCanvasBg)
             .cornerRadius(28.dp)
-            .padding(10.dp),
+            .padding(10.dp)
     ) {
         // 1. Top Header Bar on Active Theme Canvas (Tapping title opens Pocket Rig)
         Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
                 modifier = GlanceModifier
                     .defaultWeight()
                     .clickable(actionStartActivity<MainActivity>()),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = GlanceModifier
                         .size(8.dp)
                         .background(statusDotColor)
-                        .cornerRadius(4.dp),
+                        .cornerRadius(4.dp)
                 ) {}
                 Spacer(modifier = GlanceModifier.width(7.dp))
                 Text(
@@ -126,8 +128,8 @@ private fun PocketRigWidgetContent(state: RigState) {
                     style = TextStyle(
                         color = onCanvasColor,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
+                        fontWeight = FontWeight.Bold
+                    )
                 )
             }
 
@@ -138,15 +140,15 @@ private fun PocketRigWidgetContent(state: RigState) {
                     .cornerRadius(99.dp)
                     .padding(horizontal = 10.dp, vertical = 5.dp)
                     .clickable(actionRunCallback<CycleScaleWidgetAction>()),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "${state.targetScale}x",
                     style = TextStyle(
                         color = onCanvasColor,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
+                        fontWeight = FontWeight.Bold
+                    )
                 )
             }
         }
@@ -161,7 +163,7 @@ private fun PocketRigWidgetContent(state: RigState) {
                 .background(deckBg)
                 .cornerRadius(20.dp)
                 .padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             // Active Mode Summary Line (Tap opens Pocket Rig)
             Text(
@@ -170,22 +172,24 @@ private fun PocketRigWidgetContent(state: RigState) {
                 } else {
                     when (state.activeProfile) {
                         RigProfile.POCKET_SAFE -> "Pocket Safe • Dev Options OFF"
+
                         RigProfile.DESK_RIG ->
                             "Desk Rig • ADB ${if (state.isUsbDebuggingEnabled) "ON" else "OFF"}" +
                                 if (state.isStayAwakeEnabled) " • Stay Awake" else ""
+
                         RigProfile.QA_INSPECTOR -> "QA Inspector • Taps ON • ${state.targetScale}x"
                     }
                 },
                 style = TextStyle(
                     color = deckMutedColor,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Medium
                 ),
                 maxLines = 1,
                 modifier = GlanceModifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp)
-                    .clickable(actionStartActivity<MainActivity>()),
+                    .clickable(actionStartActivity<MainActivity>())
             )
 
             Spacer(modifier = GlanceModifier.height(8.dp))
@@ -197,7 +201,7 @@ private fun PocketRigWidgetContent(state: RigState) {
                     .background(switcherTrackBg)
                     .cornerRadius(99.dp)
                     .padding(3.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 RigProfile.entries.forEachIndexed { index, profile ->
                     val selected = state.hasPermission && state.activeProfile == profile
@@ -209,25 +213,25 @@ private fun PocketRigWidgetContent(state: RigState) {
                                     GlanceModifier.background(activePillBg)
                                 } else {
                                     GlanceModifier
-                                },
+                                }
                             )
                             .cornerRadius(99.dp)
                             .padding(vertical = 8.dp, horizontal = 4.dp)
                             .clickable(
                                 actionRunCallback<SelectProfileWidgetAction>(
-                                    actionParametersOf(KEY_TARGET_PROFILE to profile.name),
-                                ),
+                                    actionParametersOf(KEY_TARGET_PROFILE to profile.name)
+                                )
                             ),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = profile.shortLabel,
                             style = TextStyle(
                                 color = if (selected) onActivePillColor else deckInkColor,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.Bold
                             ),
-                            maxLines = 1,
+                            maxLines = 1
                         )
                     }
                     if (index < RigProfile.entries.lastIndex) {
@@ -240,12 +244,8 @@ private fun PocketRigWidgetContent(state: RigState) {
 }
 
 class SelectProfileWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val repo = AppContainer.get(context).repository
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val repo = PocketRigKoin.get<PocketRigRepository>(context)
         val state = repo.getCurrentState()
         if (!state.hasPermission) {
             openAppForPermission(context)
@@ -262,17 +262,14 @@ class SelectProfileWidgetAction : ActionCallback {
 }
 
 class ToggleModeWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val container = AppContainer.get(context)
-        if (!container.repository.getCurrentState().hasPermission) {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val repo = PocketRigKoin.get<PocketRigRepository>(context)
+        if (!repo.getCurrentState().hasPermission) {
             openAppForPermission(context)
             return
         }
-        val next = container.switchRigProfileUseCase.togglePocketAndDesk()
+        val switchRigProfile = PocketRigKoin.get<SwitchRigProfileUseCase>(context)
+        val next = switchRigProfile.togglePocketAndDesk()
         ScaleGuardJobService.schedule(context)
         PocketRigAppWidget().updateAll(context)
         showToast(context, "Pocket Rig: ${next.title}")
@@ -280,12 +277,8 @@ class ToggleModeWidgetAction : ActionCallback {
 }
 
 class ToggleQaWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val repo = AppContainer.get(context).repository
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val repo = PocketRigKoin.get<PocketRigRepository>(context)
         val state = repo.getCurrentState()
         if (!state.hasPermission) {
             openAppForPermission(context)
@@ -304,12 +297,8 @@ class ToggleQaWidgetAction : ActionCallback {
 }
 
 class CycleScaleWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        val repo = AppContainer.get(context).repository
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val repo = PocketRigKoin.get<PocketRigRepository>(context)
         if (!repo.getCurrentState().hasPermission) {
             openAppForPermission(context)
             return
@@ -344,7 +333,7 @@ class PocketRigWidgetReceiver : GlanceAppWidgetReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 try {
-                    AppContainer.get(context).repository.refresh()
+                    PocketRigKoin.get<PocketRigRepository>(context).refresh()
                     glanceAppWidget.updateAll(context)
                 } finally {
                     pendingResult.finish()

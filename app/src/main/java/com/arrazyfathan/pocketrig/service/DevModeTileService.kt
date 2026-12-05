@@ -4,8 +4,10 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 
 class DevModeTileService : TileService() {
 
@@ -16,7 +18,7 @@ class DevModeTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        val repo = AppContainer.get(this).repository
+        val repo = PocketRigKoin.get<PocketRigRepository>(this)
         if (repo.getCurrentState().isAutoLockEnabled) {
             repo.enforceAnimationScale()
             ScaleGuardJobService.schedule(this)
@@ -26,18 +28,19 @@ class DevModeTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val container = AppContainer.get(this)
-        val state = container.repository.getCurrentState()
+        val repo = PocketRigKoin.get<PocketRigRepository>(this)
+        val state = repo.getCurrentState()
         if (!state.hasPermission) {
             Toast.makeText(
                 this,
                 "Grant WRITE_SECURE_SETTINGS via ADB first",
-                Toast.LENGTH_LONG,
+                Toast.LENGTH_LONG
             ).show()
             return
         }
 
-        val nextProfile = container.switchRigProfileUseCase.togglePocketAndDesk()
+        val switchRigProfile = PocketRigKoin.get<SwitchRigProfileUseCase>(this)
+        val nextProfile = switchRigProfile.togglePocketAndDesk()
         ScaleGuardJobService.schedule(this)
         updateTileState()
 
@@ -51,7 +54,7 @@ class DevModeTileService : TileService() {
 
     private fun updateTileState() {
         val tile = qsTile ?: return
-        val state = AppContainer.get(this).repository.getCurrentState()
+        val state = PocketRigKoin.get<PocketRigRepository>(this).getCurrentState()
 
         if (!state.hasPermission) {
             tile.state = Tile.STATE_UNAVAILABLE
@@ -79,6 +82,7 @@ class DevModeTileService : TileService() {
                 }
                 tile.contentDescription = "Pocket Rig, currently Pocket Safe"
             }
+
             RigProfile.DESK_RIG -> {
                 tile.state = Tile.STATE_ACTIVE
                 tile.label = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "Pocket Rig" else "Desk Rig"
@@ -90,6 +94,7 @@ class DevModeTileService : TileService() {
                 }
                 tile.contentDescription = "Pocket Rig, currently Desk Rig"
             }
+
             RigProfile.QA_INSPECTOR -> {
                 tile.state = Tile.STATE_ACTIVE
                 tile.label = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "Pocket Rig" else "QA Inspector"

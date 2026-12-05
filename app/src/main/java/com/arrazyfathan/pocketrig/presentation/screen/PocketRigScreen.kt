@@ -48,6 +48,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,11 +110,16 @@ fun PocketRigRoute(
     onOpenWriteSettings: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     onNavigateToHome: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toastController = rememberRigToastController()
     val context = LocalContext.current
+    val latestOnRequestQuickTile by rememberUpdatedState(onRequestQuickTile)
+    val latestOnRequestPinWidget by rememberUpdatedState(onRequestPinWidget)
+    val latestOnOpenWriteSettings by rememberUpdatedState(onOpenWriteSettings)
+    val latestOnOpenDeveloperOptions by rememberUpdatedState(onOpenDeveloperOptions)
+    val latestOnNavigateToHome by rememberUpdatedState(onNavigateToHome)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -122,7 +128,7 @@ fun PocketRigRoute(
                     toastController.show(
                         title = effect.title,
                         description = effect.description,
-                        tone = effect.tone,
+                        tone = effect.tone
                     )
                 }
 
@@ -132,23 +138,23 @@ fun PocketRigRoute(
                 }
 
                 PocketRigEffect.NavigateToHome -> {
-                    onNavigateToHome()
+                    latestOnNavigateToHome()
                 }
 
                 is PocketRigEffect.PromptAddQuickTile -> {
-                    onRequestQuickTile(effect.type)
+                    latestOnRequestQuickTile(effect.type)
                 }
 
                 is PocketRigEffect.PromptPinWidget -> {
-                    onRequestPinWidget(effect.type)
+                    latestOnRequestPinWidget(effect.type)
                 }
 
                 PocketRigEffect.LaunchWriteSettingsScreen -> {
-                    onOpenWriteSettings()
+                    latestOnOpenWriteSettings()
                 }
 
                 PocketRigEffect.LaunchDeveloperOptions -> {
-                    onOpenDeveloperOptions()
+                    latestOnOpenDeveloperOptions()
                 }
             }
         }
@@ -158,7 +164,7 @@ fun PocketRigRoute(
         state = state,
         onIntent = viewModel::onIntent,
         toastController = toastController,
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -167,7 +173,7 @@ fun PocketRigScreen(
     state: PocketRigUiState,
     onIntent: (PocketRigIntent) -> Unit,
     modifier: Modifier = Modifier,
-    toastController: RigToastController = rememberRigToastController(),
+    toastController: RigToastController = rememberRigToastController()
 ) {
     val palette = LocalRigPalette.current
     val haptics = LocalHapticFeedback.current
@@ -183,12 +189,9 @@ fun PocketRigScreen(
         }
     }
 
-    fun dispatch(
-        intent: PocketRigIntent,
-        strongHaptic: Boolean = false,
-    ) {
+    fun dispatch(intent: PocketRigIntent, strongHaptic: Boolean = false) {
         haptics.performHapticFeedback(
-            if (strongHaptic) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
+            if (strongHaptic) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
         )
         onIntent(intent)
     }
@@ -199,8 +202,8 @@ fun PocketRigScreen(
                 arrayOf(
                     0.0f to palette.canvasTop,
                     0.48f to palette.canvasMid,
-                    1.0f to palette.canvasBottom,
-                ),
+                    1.0f to palette.canvasBottom
+                )
         )
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -213,7 +216,7 @@ fun PocketRigScreen(
                 Modifier
                     .fillMaxSize()
                     .hazeSource(hazeState)
-                    .background(canvasBrush),
+                    .background(canvasBrush)
         ) {
             LazyColumn(
                 state = listState,
@@ -223,16 +226,16 @@ fun PocketRigScreen(
                         start = 18.dp,
                         top = statusBarTop + 66.dp,
                         end = 18.dp,
-                        bottom = navBarBottom + 116.dp,
+                        bottom = navBarBottom + 116.dp
                     ),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (!rig.hasPermission) {
                     item(key = "permission_banner") {
                         MinimalPermissionBanner(
                             isShizukuInstalled = rig.isShizukuInstalled,
                             onAttemptAutoGrant = { dispatch(PocketRigIntent.AttemptAutoGrant, true) },
-                            onCopyAdbCommand = { dispatch(PocketRigIntent.CopyAdbCommand) },
+                            onCopyAdbCommand = { dispatch(PocketRigIntent.CopyAdbCommand) }
                         )
                     }
                 }
@@ -252,7 +255,7 @@ fun PocketRigScreen(
                         onSelectAutoRevertMinutes = {
                             dispatch(PocketRigIntent.SelectAutoRevertMinutes(it))
                         },
-                        onOpenCustomAutoRevert = { showCustomAutoRevertSheet = true },
+                        onOpenCustomAutoRevert = { showCustomAutoRevertSheet = true }
                     )
                 }
 
@@ -263,14 +266,14 @@ fun PocketRigScreen(
                         transitionSpec = {
                             fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec)
                         },
-                        label = "sectionContent",
+                        label = "sectionContent"
                     ) { tab ->
                         when (tab) {
                             RigSectionTab.WORKSTATION -> {
                                 WorkstationTabContent(
                                     rig = rig,
                                     canRequestTiles = state.canRequestQuickSettingsTile,
-                                    onIntent = { dispatch(it) },
+                                    onIntent = { dispatch(it) }
                                 )
                             }
 
@@ -278,7 +281,7 @@ fun PocketRigScreen(
                                 InspectorTabContent(
                                     rig = rig,
                                     fontScalePresets = state.fontScalePresets,
-                                    onIntent = { dispatch(it) },
+                                    onIntent = { dispatch(it) }
                                 )
                             }
 
@@ -286,7 +289,7 @@ fun PocketRigScreen(
                                 MotionTabContent(
                                     rig = rig,
                                     availableScales = state.availableScales,
-                                    onIntent = { dispatch(it) },
+                                    onIntent = { dispatch(it) }
                                 )
                             }
                         }
@@ -297,7 +300,7 @@ fun PocketRigScreen(
                     Spacer(modifier = Modifier.height(54.dp))
                     HomeAttributionFooter(
                         versionName = BuildConfig.VERSION_NAME,
-                        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)
                     )
                 }
             }
@@ -311,7 +314,7 @@ fun PocketRigScreen(
             isDarkTheme = rig.isDarkTheme,
             onOpenThemePicker = { showThemePicker = true },
             onToggleDarkTheme = { dispatch(PocketRigIntent.SetDarkTheme(it), true) },
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.align(Alignment.TopCenter)
         )
 
         // 3. Balanced Solid White Floating Bottom Navigation Bar with Glass Selected Pill
@@ -323,7 +326,7 @@ fun PocketRigScreen(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = 14.dp),
+                    .padding(bottom = 14.dp)
         )
 
         // 4. Custom Stacked Swipe-to-Dismiss Toast Notifications (Top or Bottom)
@@ -333,6 +336,7 @@ fun PocketRigScreen(
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
                     .padding(top = 24.dp, start = 18.dp, end = 18.dp)
+
             RigToastPosition.BOTTOM ->
                 Modifier
                     .align(Alignment.BottomCenter)
@@ -342,7 +346,7 @@ fun PocketRigScreen(
         RigToastStackHost(
             controller = toastController,
             position = rig.toastPosition,
-            modifier = toastModifier,
+            modifier = toastModifier
         )
 
         // 5. Appearance Sheet (Separate App Theme, Toast Position & App Icon)
@@ -365,7 +369,7 @@ fun PocketRigScreen(
                 onToggleDynamicColor = { enabled ->
                     dispatch(PocketRigIntent.SetDynamicColor(enabled), true)
                 },
-                onDismiss = { showThemePicker = false },
+                onDismiss = { showThemePicker = false }
             )
         }
 
@@ -377,7 +381,7 @@ fun PocketRigScreen(
                     dispatch(PocketRigIntent.SelectAutoRevertMinutes(minutes), true)
                     showCustomAutoRevertSheet = false
                 },
-                onDismiss = { showCustomAutoRevertSheet = false },
+                onDismiss = { showCustomAutoRevertSheet = false }
             )
         }
     }
@@ -388,23 +392,23 @@ private fun WorkstationTabContent(
     rig: RigState,
     canRequestTiles: Boolean,
     onIntent: (PocketRigIntent) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             text = "Developer & USB Controls",
             style = MaterialTheme.typography.titleLargeEmphasized,
-            color = palette.onCanvasPrimary,
+            color = palette.onCanvasPrimary
         )
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -412,7 +416,7 @@ private fun WorkstationTabContent(
                     subtitle = "Turn this off before opening banking, payment, or work apps",
                     checked = rig.isDevOptionsEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetDeveloperOptions(it)) },
-                    icon = RigIcons.Code,
+                    icon = RigIcons.Code
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -421,7 +425,7 @@ private fun WorkstationTabContent(
                     subtitle = "Allow Android Studio to install builds and read Logcat over USB",
                     checked = rig.isUsbDebuggingEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetUsbDebugging(it)) },
-                    icon = RigIcons.Usb,
+                    icon = RigIcons.Usb
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -443,7 +447,7 @@ private fun WorkstationTabContent(
                             { onIntent(PocketRigIntent.CopyWirelessAdbCommand) }
                         } else {
                             null
-                        },
+                        }
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -452,7 +456,7 @@ private fun WorkstationTabContent(
                     subtitle = "Stops your screen from sleeping at your desk. Turns off in Pocket Safe.",
                     checked = rig.isStayAwakeEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetStayAwake(it)) },
-                    icon = RigIcons.Bolt,
+                    icon = RigIcons.Bolt
                 )
             }
         }
@@ -460,12 +464,12 @@ private fun WorkstationTabContent(
         Text(
             text = "Automatic Safeguards",
             style = MaterialTheme.typography.titleLargeEmphasized,
-            color = palette.onCanvasPrimary,
+            color = palette.onCanvasPrimary
         )
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -473,7 +477,7 @@ private fun WorkstationTabContent(
                     subtitle = "Automatically hides Developer Options when you unplug your phone",
                     checked = rig.isRevertOnUsbUnplugEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetRevertOnUsbUnplug(it)) },
-                    icon = RigIcons.ShieldLock,
+                    icon = RigIcons.ShieldLock
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -485,7 +489,7 @@ private fun WorkstationTabContent(
                         onIntent(PocketRigIntent.SetRestoreAdb(it))
                         onIntent(PocketRigIntent.SetAutoStayAwake(it))
                     },
-                    icon = RigIcons.AutoRestore,
+                    icon = RigIcons.AutoRestore
                 )
             }
         }
@@ -494,12 +498,12 @@ private fun WorkstationTabContent(
         Text(
             text = "Home Screen & Quick Settings",
             style = MaterialTheme.typography.titleLargeEmphasized,
-            color = palette.onCanvasPrimary,
+            color = palette.onCanvasPrimary
         )
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassActionRow(
@@ -507,7 +511,7 @@ private fun WorkstationTabContent(
                     subtitle = "3-mode pill switcher and animation speed button on your home screen",
                     actionLabel = "Add",
                     icon = RigIcons.WidgetGrid,
-                    onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.SWITCHER)) },
+                    onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.SWITCHER)) }
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -516,7 +520,7 @@ private fun WorkstationTabContent(
                     subtitle = "Compact circular button — tap to cycle Pocket Safe, Desk Rig & QA",
                     actionLabel = "Add",
                     icon = RigIcons.CircleWidget,
-                    onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.CIRCLE)) },
+                    onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.CIRCLE)) }
                 )
 
                 if (canRequestTiles) {
@@ -529,7 +533,7 @@ private fun WorkstationTabContent(
                         icon = RigIcons.QuickTileToggle,
                         onClick = {
                             onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.MODE_SWITCH))
-                        },
+                        }
                     )
                     GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -540,7 +544,7 @@ private fun WorkstationTabContent(
                         icon = RigIcons.CycleModes,
                         onClick = {
                             onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.PROFILE_CYCLE))
-                        },
+                        }
                     )
                 }
             }
@@ -553,7 +557,7 @@ private fun InspectorTabContent(
     rig: RigState,
     fontScalePresets: List<Float>,
     onIntent: (PocketRigIntent) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val hasActiveQaFlags =
@@ -564,19 +568,20 @@ private fun InspectorTabContent(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (!rig.hasWriteSettingsPermission) {
             GoCobaltGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(26.dp)
             ) {
                 GoGlassActionRow(
                     title = "Allow Modify System Settings",
-                    subtitle = "Required once by Android for Touch Taps, Pointer Coordinates & Text Size (no PC needed)",
+                    subtitle = "Required once by Android for Touch Taps, Pointer Coordinates " +
+                        "& Text Size (no PC needed)",
                     actionLabel = "Allow",
                     icon = RigIcons.PermissionKey,
-                    onClick = { onIntent(PocketRigIntent.OpenWriteSettingsPermission) },
+                    onClick = { onIntent(PocketRigIntent.OpenWriteSettingsPermission) }
                 )
             }
         }
@@ -584,12 +589,12 @@ private fun InspectorTabContent(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Visual Debug Overlays",
                 style = MaterialTheme.typography.titleLargeEmphasized,
-                color = palette.onCanvasPrimary,
+                color = palette.onCanvasPrimary
             )
 
             if (hasActiveQaFlags) {
@@ -599,12 +604,12 @@ private fun InspectorTabContent(
                             .clip(RoundedCornerShape(999.dp))
                             .background(palette.controlIconBg)
                             .clickable { onIntent(PocketRigIntent.ResetQaOverlays) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = "Reset All",
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        color = palette.onCanvasPrimary,
+                        color = palette.onCanvasPrimary
                     )
                 }
             }
@@ -612,7 +617,7 @@ private fun InspectorTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -621,7 +626,7 @@ private fun InspectorTabContent(
                     checked = rig.isShowTapsEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetShowTaps(it)) },
                     icon = RigIcons.TouchTap,
-                    activeSwitchColor = palette.tangerine,
+                    activeSwitchColor = palette.tangerine
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -631,7 +636,7 @@ private fun InspectorTabContent(
                     checked = rig.isPointerLocationEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetPointerLocation(it)) },
                     icon = RigIcons.Crosshair,
-                    activeSwitchColor = palette.tangerine,
+                    activeSwitchColor = palette.tangerine
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -641,50 +646,50 @@ private fun InspectorTabContent(
                     checked = rig.isForceRtlEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetForceRtl(it)) },
                     icon = RigIcons.RtlMirror,
-                    activeSwitchColor = palette.tangerine,
+                    activeSwitchColor = palette.tangerine
                 )
             }
         }
 
         GoOffWhiteDeckCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(30.dp)
         ) {
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = "${rig.fontScale}x",
                             style = MaterialTheme.typography.displayLargeEmphasized,
-                            color = palette.sheetInk,
+                            color = palette.sheetInk
                         )
                         Text(
                             text = "Test how apps adapt to larger or smaller system text sizes",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = palette.sheetInkMuted,
+                            color = palette.sheetInkMuted
                         )
                     }
 
                     GoWhitePillButton(
-                        onClick = { onIntent(PocketRigIntent.SelectFontScale(1.0f)) },
+                        onClick = { onIntent(PocketRigIntent.SelectFontScale(1.0f)) }
                     ) {
                         Text(
                             text = "Reset 1.0x",
                             style = MaterialTheme.typography.labelLargeEmphasized,
-                            color = palette.sheetInk,
+                            color = palette.sheetInk
                         )
                     }
                 }
@@ -699,7 +704,7 @@ private fun InspectorTabContent(
                     selectedIndex = selectedIndex,
                     labelOf = { "${it}x" },
                     onSelect = { onIntent(PocketRigIntent.SelectFontScale(it)) },
-                    activeColor = palette.sheetInk,
+                    activeColor = palette.sheetInk
                 )
             }
         }
@@ -711,7 +716,7 @@ private fun MotionTabContent(
     rig: RigState,
     availableScales: List<Float>,
     onIntent: (PocketRigIntent) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     val isSlowMo = rig.targetScale > 1.0f
@@ -728,47 +733,47 @@ private fun MotionTabContent(
     val previewProgress by animateFloatAsState(
         targetValue = if (previewToggled) 1f else 0f,
         animationSpec = tween(durationMillis = previewDurationMs, easing = FastOutSlowInEasing),
-        label = "goMotionPreview",
+        label = "goMotionPreview"
     )
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             text = "System Animation Speed",
             style = MaterialTheme.typography.titleLargeEmphasized,
-            color = palette.onCanvasPrimary,
+            color = palette.onCanvasPrimary
         )
 
         GoOffWhiteDeckCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(30.dp)
         ) {
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
+                    verticalAlignment = Alignment.Top
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
                                 text = "${rig.targetScale}x",
                                 style = MaterialTheme.typography.displayLargeEmphasized,
-                                color = if (isSlowMo) palette.tangerine else palette.sheetInk,
+                                color = if (isSlowMo) palette.tangerine else palette.sheetInk
                             )
                             Box(
                                 modifier =
@@ -779,40 +784,40 @@ private fun MotionTabContent(
                                                 palette.tangerine.copy(alpha = 0.16f)
                                             } else {
                                                 palette.sheetTrack.copy(alpha = 0.7f)
-                                            },
-                                        ).padding(horizontal = 9.dp, vertical = 4.dp),
+                                            }
+                                        ).padding(horizontal = 9.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = speedTag,
                                     style = MaterialTheme.typography.labelMediumEmphasized,
-                                    color = if (isSlowMo) palette.tangerine else palette.sheetInk,
+                                    color = if (isSlowMo) palette.tangerine else palette.sheetInk
                                 )
                             }
                         }
                         Text(
                             text = "Tap any bar below: 0.5x feels snappier, 2x–5x slows transitions down for QA",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = palette.sheetInkMuted,
+                            color = palette.sheetInkMuted
                         )
                     }
 
                     GoWhitePillButton(
-                        onClick = { previewToggled = !previewToggled },
+                        onClick = { previewToggled = !previewToggled }
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
                                 imageVector = RigIcons.Play,
                                 contentDescription = "Test animation speed",
                                 tint = palette.sheetInk,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "Test (${previewDurationMs}ms)",
                                 style = MonoTelemetryStyle,
-                                color = palette.sheetInk,
+                                color = palette.sheetInk
                             )
                         }
                     }
@@ -840,14 +845,14 @@ private fun MotionTabContent(
                         }
                     },
                     onSelect = { onIntent(PocketRigIntent.SelectAnimationScale(it)) },
-                    activeColor = if (isSlowMo) palette.tangerine else palette.sheetInk,
+                    activeColor = if (isSlowMo) palette.tangerine else palette.sheetInk
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = "Tap the bar below to preview current speed",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = palette.sheetInkMuted,
+                        color = palette.sheetInkMuted
                     )
                     Canvas(
                         modifier =
@@ -855,14 +860,14 @@ private fun MotionTabContent(
                                 .fillMaxWidth()
                                 .height(18.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .clickable { previewToggled = !previewToggled },
+                                .clickable { previewToggled = !previewToggled }
                     ) {
                         val h = size.height
                         val corner = CornerRadius(h / 2f, h / 2f)
                         drawRoundRect(
                             color = palette.sheetTrack,
                             size = Size(size.width, h),
-                            cornerRadius = corner,
+                            cornerRadius = corner
                         )
                         val knobW = 54.dp.toPx()
                         val leftX = (size.width - knobW) * previewProgress
@@ -870,7 +875,7 @@ private fun MotionTabContent(
                             color = if (isSlowMo) palette.tangerine else palette.primaryAccent,
                             topLeft = Offset(leftX, 0f),
                             size = Size(knobW, h),
-                            cornerRadius = corner,
+                            cornerRadius = corner
                         )
                     }
                 }
@@ -879,15 +884,16 @@ private fun MotionTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
                     title = "Keep Speed Locked in Pocket Safe",
-                    subtitle = "Prevents Android from resetting your preferred animation speed back to 1.0x when Developer Options turns off",
+                    subtitle = "Prevents Android from resetting your preferred animation speed " +
+                        "back to 1.0x when Developer Options turns off",
                     checked = rig.isAutoLockEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetAutoLockScale(it)) },
-                    icon = RigIcons.Lock,
+                    icon = RigIcons.Lock
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -896,7 +902,7 @@ private fun MotionTabContent(
                     subtitle = "Set Window, Transition, and Animator animation speeds separately",
                     checked = rig.isPerChannelScaleEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetPerChannelScaleEnabled(it)) },
-                    icon = RigIcons.Sliders,
+                    icon = RigIcons.Sliders
                 )
             }
         }
@@ -905,15 +911,15 @@ private fun MotionTabContent(
         AnimatedVisibility(
             visible = rig.isPerChannelScaleEnabled,
             enter = expandVertically(fastSpatial),
-            exit = shrinkVertically(fastSpatial),
+            exit = shrinkVertically(fastSpatial)
         ) {
             GoCobaltGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(26.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MinimalChannelSlider(
                         label = "Window Animation Scale",
@@ -923,10 +929,10 @@ private fun MotionTabContent(
                                 PocketRigIntent.UpdateChannelScales(
                                     windowScale = win,
                                     transitionScale = rig.targetTransitionScale,
-                                    animatorScale = rig.targetAnimatorScale,
-                                ),
+                                    animatorScale = rig.targetAnimatorScale
+                                )
                             )
-                        },
+                        }
                     )
                     MinimalChannelSlider(
                         label = "Transition Animation Scale",
@@ -936,10 +942,10 @@ private fun MotionTabContent(
                                 PocketRigIntent.UpdateChannelScales(
                                     windowScale = rig.targetWindowScale,
                                     transitionScale = trans,
-                                    animatorScale = rig.targetAnimatorScale,
-                                ),
+                                    animatorScale = rig.targetAnimatorScale
+                                )
                             )
-                        },
+                        }
                     )
                     MinimalChannelSlider(
                         label = "Animator Duration Scale",
@@ -949,10 +955,10 @@ private fun MotionTabContent(
                                 PocketRigIntent.UpdateChannelScales(
                                     windowScale = rig.targetWindowScale,
                                     transitionScale = rig.targetTransitionScale,
-                                    animatorScale = anim,
-                                ),
+                                    animatorScale = anim
+                                )
                             )
-                        },
+                        }
                     )
                 }
             }
@@ -965,24 +971,24 @@ private fun MinimalChannelSlider(
     label: String,
     value: Float,
     onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLargeEmphasized,
-                color = palette.onCanvasSecondary,
+                color = palette.onCanvasSecondary
             )
             Text(
                 text = "${value}x",
                 style = MonoTelemetryStyle,
-                color = palette.onCanvasPrimary,
+                color = palette.onCanvasPrimary
             )
         }
         Slider(
@@ -997,8 +1003,8 @@ private fun MinimalChannelSlider(
                 SliderDefaults.colors(
                     thumbColor = palette.onCanvasPrimary,
                     activeTrackColor = palette.acidLime,
-                    inactiveTrackColor = palette.switchInactiveTrack,
-                ),
+                    inactiveTrackColor = palette.switchInactiveTrack
+                )
         )
     }
 }
@@ -1006,28 +1012,25 @@ private fun MinimalChannelSlider(
 private const val GITHUB_REPO_URL = "https://github.com/arrazyfathan/PocketRig"
 
 @Composable
-private fun HomeAttributionFooter(
-    versionName: String,
-    modifier: Modifier = Modifier,
-) {
+private fun HomeAttributionFooter(versionName: String, modifier: Modifier = Modifier) {
     val palette = LocalRigPalette.current
     val context = LocalContext.current
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = "Pocket Rig v$versionName",
             style = MonoTelemetryStyle,
-            color = palette.onCanvasSecondary,
+            color = palette.onCanvasSecondary
         )
 
         Text(
             text = "Built by Ar Razy Fathan Rabbani",
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.onCanvasSecondary.copy(alpha = 0.88f),
+            color = palette.onCanvasSecondary.copy(alpha = 0.88f)
         )
 
         Row(
@@ -1045,24 +1048,24 @@ private fun HomeAttributionFooter(
                         }
                     }.padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
                 imageVector = RigIcons.GitHub,
                 contentDescription = "GitHub repository",
                 tint = palette.onCanvasPrimary,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(15.dp)
             )
             Text(
                 text = "GitHub",
                 style = MaterialTheme.typography.labelLargeEmphasized,
-                color = palette.onCanvasPrimary,
+                color = palette.onCanvasPrimary
             )
             Icon(
                 imageVector = RigIcons.ArrowUpRight,
                 contentDescription = null,
                 tint = palette.onCanvasSecondary,
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(13.dp)
             )
         }
     }
@@ -1079,11 +1082,11 @@ private fun PocketRigCobaltPreview() {
                         RigState(
                             hasPermission = true,
                             colorTheme = RigColorTheme.COBALT,
-                            activeProfile = RigProfile.POCKET_SAFE,
+                            activeProfile = RigProfile.POCKET_SAFE
                         ),
-                    selectedTab = RigSectionTab.WORKSTATION,
+                    selectedTab = RigSectionTab.WORKSTATION
                 ),
-            onIntent = {},
+            onIntent = {}
         )
     }
 }
@@ -1103,11 +1106,11 @@ private fun PocketRigEmeraldPreview() {
                             isDevOptionsEnabled = true,
                             isUsbDebuggingEnabled = true,
                             isStayAwakeEnabled = true,
-                            localIpAddress = "192.168.1.42",
+                            localIpAddress = "192.168.1.42"
                         ),
-                    selectedTab = RigSectionTab.MOTION,
+                    selectedTab = RigSectionTab.MOTION
                 ),
-            onIntent = {},
+            onIntent = {}
         )
     }
 }

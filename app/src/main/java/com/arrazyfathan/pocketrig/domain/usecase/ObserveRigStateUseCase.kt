@@ -4,9 +4,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import kotlinx.coroutines.flow.Flow
 
-class ObserveRigStateUseCase(
-    private val repository: PocketRigRepository,
-) {
+class ObserveRigStateUseCase(private val repository: PocketRigRepository) {
     operator fun invoke(): Flow<RigState> = repository.stateFlow
 
     fun current(): RigState = repository.getCurrentState()

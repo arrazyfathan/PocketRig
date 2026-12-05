@@ -61,11 +61,7 @@ fun formatDurationLabel(minutes: Int): String {
  * Modal Bottom Sheet for picking a custom Auto-Return to Pocket Safe timer duration (1m–8h).
  */
 @Composable
-fun CustomAutoRevertBottomSheet(
-    currentMinutes: Int,
-    onConfirmMinutes: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> Unit, onDismiss: () -> Unit) {
     val palette = LocalRigPalette.current
     val initialMinutes = if (currentMinutes in MIN_CUSTOM_MINUTES..MAX_CUSTOM_MINUTES) {
         currentMinutes
@@ -88,7 +84,7 @@ fun CustomAutoRevertBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF10121C),
         contentColor = Color.White,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -96,18 +92,19 @@ fun CustomAutoRevertBottomSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = "Custom Auto-Return",
                     style = MaterialTheme.typography.headlineMediumEmphasized,
-                    color = Color.White,
+                    color = Color.White
                 )
                 Text(
-                    text = "Set how long Pocket Rig waits before automatically returning to Pocket Safe (1 min – 8 hours).",
+                    text = "Set how long Pocket Rig waits before automatically " +
+                        "returning to Pocket Safe (1 min – 8 hours).",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.68f),
+                    color = Color.White.copy(alpha = 0.68f)
                 )
             }
 
@@ -120,36 +117,36 @@ fun CustomAutoRevertBottomSheet(
                     .border(
                         width = 1.dp,
                         color = Color.White.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(22.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 StepButton(
                     label = "-5m",
-                    onClick = { updateMinutes(selectedMinutes - 5) },
+                    onClick = { updateMinutes(selectedMinutes - 5) }
                 )
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
                         text = formatDurationLabel(selectedMinutes),
                         style = MaterialTheme.typography.displayLargeEmphasized,
-                        color = Color.White,
+                        color = Color.White
                     )
                     Text(
                         text = if (selectedMinutes == 1) "1 minute" else "$selectedMinutes minutes",
                         style = MonoTelemetryStyle,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = Color.White.copy(alpha = 0.6f)
                     )
                 }
 
                 StepButton(
                     label = "+5m",
-                    onClick = { updateMinutes(selectedMinutes + 5) },
+                    onClick = { updateMinutes(selectedMinutes + 5) }
                 )
             }
 
@@ -162,22 +159,22 @@ fun CustomAutoRevertBottomSheet(
                     colors = SliderDefaults.colors(
                         thumbColor = Color.White,
                         activeTrackColor = palette.primaryAccent,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.18f),
-                    ),
+                        inactiveTrackColor = Color.White.copy(alpha = 0.18f)
+                    )
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = "1m",
                         style = MonoTelemetryStyle,
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = Color.White.copy(alpha = 0.5f)
                     )
                     Text(
                         text = "3h",
                         style = MonoTelemetryStyle,
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = Color.White.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -187,11 +184,11 @@ fun CustomAutoRevertBottomSheet(
                 Text(
                     text = "Quick picks",
                     style = MaterialTheme.typography.labelLargeEmphasized,
-                    color = Color.White.copy(alpha = 0.72f),
+                    color = Color.White.copy(alpha = 0.72f)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     QUICK_CUSTOM_PRESETS.forEach { preset ->
                         val isSelected = selectedMinutes == preset
@@ -201,17 +198,17 @@ fun CustomAutoRevertBottomSheet(
                                 .weight(1f)
                                 .clip(shape)
                                 .background(
-                                    if (isSelected) palette.primaryAccent else Color.White.copy(alpha = 0.08f),
+                                    if (isSelected) palette.primaryAccent else Color.White.copy(alpha = 0.08f)
                                 )
                                 .clickable { updateMinutes(preset) }
                                 .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = formatDurationLabel(preset),
                                 style = MonoTelemetryStyle,
                                 color = Color.White,
-                                maxLines = 1,
+                                maxLines = 1
                             )
                         }
                     }
@@ -251,14 +248,14 @@ fun CustomAutoRevertBottomSheet(
                     unfocusedLabelColor = Color.White.copy(alpha = 0.6f),
                     focusedSuffixColor = Color.White.copy(alpha = 0.7f),
                     unfocusedSuffixColor = Color.White.copy(alpha = 0.5f),
-                    cursorColor = Color.White,
-                ),
+                    cursorColor = Color.White
+                )
             )
 
             // Cancel & Confirm Action Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -267,12 +264,12 @@ fun CustomAutoRevertBottomSheet(
                         .background(Color.White.copy(alpha = 0.1f))
                         .clickable(onClick = onDismiss)
                         .padding(vertical = 13.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "Cancel",
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        color = Color.White,
+                        color = Color.White
                     )
                 }
 
@@ -286,16 +283,14 @@ fun CustomAutoRevertBottomSheet(
                             parsedInput?.let { onConfirmMinutes(it) }
                         }
                         .padding(vertical = 13.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (isValid) {
-                            "Set ${formatDurationLabel(parsedInput!!)}"
-                        } else {
-                            "Set Timer"
-                        },
+                        text = parsedInput?.takeIf { isValid }?.let {
+                            "Set ${formatDurationLabel(it)}"
+                        } ?: "Set Timer",
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        color = if (isValid) palette.onPrimaryAccent else Color.White.copy(alpha = 0.45f),
+                        color = if (isValid) palette.onPrimaryAccent else Color.White.copy(alpha = 0.45f)
                     )
                 }
             }
@@ -306,10 +301,7 @@ fun CustomAutoRevertBottomSheet(
 }
 
 @Composable
-private fun StepButton(
-    label: String,
-    onClick: () -> Unit,
-) {
+private fun StepButton(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .width(56.dp)
@@ -317,13 +309,13 @@ private fun StepButton(
             .background(Color.White.copy(alpha = 0.12f))
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             style = MonoTelemetryStyle,
             color = Color.White,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
     }
 }

@@ -18,7 +18,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
@@ -26,9 +25,9 @@ import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.arrazyfathan.pocketrig.di.AppContainer
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigIntent
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigViewModel
 import com.arrazyfathan.pocketrig.presentation.mvi.QuickTileType
@@ -44,20 +43,16 @@ import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
 import com.arrazyfathan.pocketrig.service.UsbDisconnectReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigCircleWidgetReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: PocketRigViewModel by viewModels {
-        AppContainer.get(this).viewModelFactory
-    }
+    private val viewModel: PocketRigViewModel by viewModel()
+    private val repository: PocketRigRepository by inject()
     private val usbDisconnectReceiver = UsbDisconnectReceiver()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val initialTheme =
-            AppContainer
-                .get(this)
-                .repository
-                .getCurrentState()
-                .colorTheme
+        val initialTheme = repository.getCurrentState().colorTheme
         setTheme(initialTheme.splashThemeRes())
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -96,7 +91,7 @@ class MainActivity : ComponentActivity() {
             PocketRigTheme(
                 colorTheme = uiState.rig.colorTheme,
                 darkTheme = uiState.rig.isDarkTheme,
-                dynamicColor = uiState.rig.isDynamicColor,
+                dynamicColor = uiState.rig.isDynamicColor
             ) {
                 PocketRigRoute(
                     viewModel = viewModel,
@@ -104,7 +99,7 @@ class MainActivity : ComponentActivity() {
                     onRequestPinWidget = ::handlePinHomeWidget,
                     onOpenWriteSettings = ::openWriteSettingsScreen,
                     onOpenDeveloperOptions = ::openDeveloperOptionsScreen,
-                    onNavigateToHome = ::navigateToHomeScreen,
+                    onNavigateToHome = ::navigateToHomeScreen
                 )
             }
         }
@@ -130,7 +125,7 @@ class MainActivity : ComponentActivity() {
             this,
             usbDisconnectReceiver,
             IntentFilter(Intent.ACTION_POWER_DISCONNECTED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
+            ContextCompat.RECEIVER_NOT_EXPORTED
         )
     }
 
@@ -141,8 +136,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShortcutIntent(intent: Intent?) {
         val action = intent?.action ?: return
-        val repo = AppContainer.get(this).repository
-        if (!repo.getCurrentState().hasPermission) return
+        if (!repository.getCurrentState().hasPermission) return
 
         val targetProfile =
             when (action) {
@@ -152,14 +146,14 @@ class MainActivity : ComponentActivity() {
                 else -> null
             } ?: return
 
-        repo.applyProfile(targetProfile)
+        repository.applyProfile(targetProfile)
         ScaleGuardJobService.schedule(this)
         viewModel.onIntent(PocketRigIntent.Refresh)
         Toast
             .makeText(
                 this,
                 "Pocket Rig switched to ${targetProfile.title}",
-                Toast.LENGTH_SHORT,
+                Toast.LENGTH_SHORT
             ).show()
     }
 
@@ -168,7 +162,7 @@ class MainActivity : ComponentActivity() {
             .makeText(
                 this,
                 "Pocket Safe is on — ready for banking & payment apps",
-                Toast.LENGTH_SHORT,
+                Toast.LENGTH_SHORT
             ).show()
         val homeIntent =
             Intent(Intent.ACTION_MAIN).apply {
@@ -193,7 +187,7 @@ class MainActivity : ComponentActivity() {
                 .makeText(
                     this,
                     "Long-press your home screen and open Widgets to add Pocket Rig",
-                    Toast.LENGTH_LONG,
+                    Toast.LENGTH_LONG
                 ).show()
         }
     }
@@ -203,7 +197,7 @@ class MainActivity : ComponentActivity() {
             val intent =
                 Intent(
                     Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                    Uri.parse("package:$packageName"),
+                    Uri.parse("package:$packageName")
                 )
             startActivity(intent)
         }
@@ -222,30 +216,27 @@ class MainActivity : ComponentActivity() {
             QuickTileType.MODE_SWITCH -> {
                 requestQuickSettingsTile(
                     serviceClass = DevModeTileService::class.java,
-                    label = "Pocket Rig",
+                    label = "Pocket Rig"
                 )
             }
 
             QuickTileType.PROFILE_CYCLE -> {
                 requestQuickSettingsTile(
                     serviceClass = ProfileCycleTileService::class.java,
-                    label = "Rig Mode",
+                    label = "Rig Mode"
                 )
             }
         }
     }
 
-    private fun requestQuickSettingsTile(
-        serviceClass: Class<*>,
-        label: String,
-    ) {
+    private fun requestQuickSettingsTile(serviceClass: Class<*>, label: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val statusBarManager = getSystemService(StatusBarManager::class.java) ?: return
             statusBarManager.requestAddTileService(
                 ComponentName(this, serviceClass),
                 label,
                 Icon.createWithResource(this, R.drawable.ic_tile),
-                ContextCompat.getMainExecutor(this),
+                ContextCompat.getMainExecutor(this)
             ) { resultCode ->
                 if (resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
                     resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
@@ -265,7 +256,7 @@ class MainActivity : ComponentActivity() {
                 .makeText(
                     this,
                     "Swipe down twice and tap Edit in Quick Settings to add $label",
-                    Toast.LENGTH_LONG,
+                    Toast.LENGTH_LONG
                 ).show()
         }
     }

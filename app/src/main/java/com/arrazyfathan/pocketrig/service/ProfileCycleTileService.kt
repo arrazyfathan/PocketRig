@@ -4,8 +4,9 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import com.arrazyfathan.pocketrig.di.AppContainer
+import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 
 class ProfileCycleTileService : TileService() {
 
@@ -21,13 +22,13 @@ class ProfileCycleTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val repo = AppContainer.get(this).repository
+        val repo = PocketRigKoin.get<PocketRigRepository>(this)
         val state = repo.getCurrentState()
         if (!state.hasPermission) {
             Toast.makeText(
                 this,
                 "Grant WRITE_SECURE_SETTINGS via ADB first",
-                Toast.LENGTH_LONG,
+                Toast.LENGTH_LONG
             ).show()
             return
         }
@@ -40,13 +41,13 @@ class ProfileCycleTileService : TileService() {
         Toast.makeText(
             this,
             "Pocket Rig: ${nextProfile.title}",
-            Toast.LENGTH_SHORT,
+            Toast.LENGTH_SHORT
         ).show()
     }
 
     private fun updateTileState() {
         val tile = qsTile ?: return
-        val state = AppContainer.get(this).repository.getCurrentState()
+        val state = PocketRigKoin.get<PocketRigRepository>(this).getCurrentState()
         if (!state.hasPermission) {
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = "Rig Mode"
@@ -65,17 +66,19 @@ class ProfileCycleTileService : TileService() {
             RigProfile.POCKET_SAFE -> Triple(
                 "Rig Mode (1/3)",
                 "Pocket Safe",
-                "Pocket Safe, mode 1 of 3",
+                "Pocket Safe, mode 1 of 3"
             )
+
             RigProfile.DESK_RIG -> Triple(
                 "Rig Mode (2/3)",
                 "Desk Rig",
-                "Desk Rig, mode 2 of 3",
+                "Desk Rig, mode 2 of 3"
             )
+
             RigProfile.QA_INSPECTOR -> Triple(
                 "Rig Mode (3/3)",
                 "QA Inspector",
-                "QA Inspector, mode 3 of 3",
+                "QA Inspector, mode 3 of 3"
             )
         }
 

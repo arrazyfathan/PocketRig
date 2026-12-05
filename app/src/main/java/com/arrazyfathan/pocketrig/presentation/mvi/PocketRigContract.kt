@@ -11,12 +11,12 @@ import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 
 enum class QuickTileType {
     MODE_SWITCH,
-    PROFILE_CYCLE,
+    PROFILE_CYCLE
 }
 
 enum class WidgetPinType {
     SWITCHER,
-    CIRCLE,
+    CIRCLE
 }
 
 @Immutable
@@ -29,7 +29,7 @@ data class PocketRigUiState(
     val canRequestQuickSettingsTile: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
     val supportsDynamicColor: Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 )
 
 sealed interface PocketRigIntent {
@@ -59,11 +59,8 @@ sealed interface PocketRigIntent {
     data class SelectAnimationScale(val scale: Float) : PocketRigIntent
     data class SetAutoLockScale(val enabled: Boolean) : PocketRigIntent
     data class SetPerChannelScaleEnabled(val enabled: Boolean) : PocketRigIntent
-    data class UpdateChannelScales(
-        val windowScale: Float,
-        val transitionScale: Float,
-        val animatorScale: Float,
-    ) : PocketRigIntent
+    data class UpdateChannelScales(val windowScale: Float, val transitionScale: Float, val animatorScale: Float) :
+        PocketRigIntent
 
     // Theme & System Intents
     data class SetDarkTheme(val enabled: Boolean) : PocketRigIntent
@@ -82,11 +79,8 @@ sealed interface PocketRigIntent {
 }
 
 sealed interface PocketRigEffect {
-    data class ShowToast(
-        val title: String,
-        val description: String,
-        val tone: RigToastTone = RigToastTone.INFO,
-    ) : PocketRigEffect
+    data class ShowToast(val title: String, val description: String, val tone: RigToastTone = RigToastTone.INFO) :
+        PocketRigEffect
     data class CopyToClipboard(val label: String, val text: String) : PocketRigEffect
     data object NavigateToHome : PocketRigEffect
     data class PromptAddQuickTile(val type: QuickTileType) : PocketRigEffect
