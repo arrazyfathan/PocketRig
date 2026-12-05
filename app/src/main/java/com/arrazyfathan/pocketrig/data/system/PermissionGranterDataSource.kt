@@ -19,7 +19,7 @@ class PermissionGranterDataSource(private val context: Context, private val syst
         val grantCmd = "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS"
 
         // 1. Try Root (su -c)
-        runCatching {
+        try {
             val process = ProcessBuilder("su", "-c", grantCmd)
                 .redirectErrorStream(true)
                 .start()
@@ -27,10 +27,12 @@ class PermissionGranterDataSource(private val context: Context, private val syst
             if (exitCode == 0 && systemSettings.hasSecureSettingsPermission()) {
                 return@withContext PermissionGrantResult.GRANTED_VIA_ROOT
             }
+        } catch (_: Exception) {
+            // Root binary unavailable or denied
         }
 
         // 2. Try local shell
-        runCatching {
+        try {
             val process = ProcessBuilder("sh", "-c", grantCmd)
                 .redirectErrorStream(true)
                 .start()
@@ -38,6 +40,8 @@ class PermissionGranterDataSource(private val context: Context, private val syst
             if (exitCode == 0 && systemSettings.hasSecureSettingsPermission()) {
                 return@withContext PermissionGrantResult.GRANTED_VIA_SHELL
             }
+        } catch (_: Exception) {
+            // Local shell lacks grant privilege
         }
 
         if (isShizukuInstalled()) {

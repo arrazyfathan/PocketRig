@@ -108,8 +108,10 @@ class MainActivity : ComponentActivity() {
 
     private fun applyNativeSplashTheme(theme: RigColorTheme) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching {
+            try {
                 splashScreen.setSplashScreenTheme(theme.splashThemeRes())
+            } catch (_: Exception) {
+                // Ignore OEM splash theme hook failures
             }
         }
     }
@@ -131,7 +133,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        runCatching { unregisterReceiver(usbDisconnectReceiver) }
+        try {
+            unregisterReceiver(usbDisconnectReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Receiver already unregistered
+        }
         super.onPause()
     }
 
@@ -194,21 +200,27 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openWriteSettingsScreen() {
-        runCatching {
+        try {
             val intent =
                 Intent(
                     Settings.ACTION_MANAGE_WRITE_SETTINGS,
                     Uri.parse("package:$packageName")
                 )
             startActivity(intent)
+        } catch (_: Exception) {
+            // Ignore when no Settings activity handles the intent
         }
     }
 
     private fun openDeveloperOptionsScreen() {
-        runCatching {
+        try {
             startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-        }.onFailure {
-            runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+                // Ignore when Settings cannot be opened
+            }
         }
     }
 

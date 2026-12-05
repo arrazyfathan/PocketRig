@@ -9,7 +9,7 @@ import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
 
 object SurfaceSyncNotifier {
     fun notifyAll(context: Context) {
-        runCatching {
+        try {
             TileService.requestListeningState(
                 context,
                 ComponentName(context, DevModeTileService::class.java)
@@ -27,6 +27,8 @@ object SurfaceSyncNotifier {
                 action = PocketRigWidgetReceiver.ACTION_REFRESH_WIDGET
             }
             context.sendBroadcast(circleIntent)
+        } catch (_: Exception) {
+            // Ignore tile/widget refresh broadcast failures in restricted contexts
         }
     }
 }

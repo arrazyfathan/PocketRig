@@ -13,7 +13,7 @@ object AppIconManager {
         val targetAlias = ComponentName(packageName, selectedTheme.aliasClassName)
 
         // Enable target alias first so launcher always sees an active entry
-        runCatching {
+        try {
             if (pm.getComponentEnabledSetting(targetAlias) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
                 pm.setComponentEnabledSetting(
                     targetAlias,
@@ -21,13 +21,15 @@ object AppIconManager {
                     PackageManager.DONT_KILL_APP
                 )
             }
+        } catch (_: Exception) {
+            // Ignore PackageManager errors on unsupported OEM launchers
         }
 
         // Disable all other theme aliases
         RigColorTheme.entries.forEach { theme ->
             if (theme == selectedTheme) return@forEach
             val alias = ComponentName(packageName, theme.aliasClassName)
-            runCatching {
+            try {
                 val current = pm.getComponentEnabledSetting(alias)
                 if (current != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
                     pm.setComponentEnabledSetting(
@@ -36,6 +38,8 @@ object AppIconManager {
                         PackageManager.DONT_KILL_APP
                     )
                 }
+            } catch (_: Exception) {
+                // Ignore PackageManager errors on unsupported OEM launchers
             }
         }
     }

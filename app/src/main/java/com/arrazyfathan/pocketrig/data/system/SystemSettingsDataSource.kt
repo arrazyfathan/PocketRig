@@ -49,12 +49,14 @@ class SystemSettingsDataSource(private val context: Context) {
         }.getOrDefault(false)
         set(value) {
             if (hasSecureSettingsPermission()) {
-                runCatching {
+                try {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
                         if (value) 1 else 0
                     )
+                } catch (_: Exception) {
+                    // Ignore security/platform write failures
                 }
             }
         }
@@ -65,12 +67,14 @@ class SystemSettingsDataSource(private val context: Context) {
         }.getOrDefault(false)
         set(value) {
             if (hasSecureSettingsPermission()) {
-                runCatching {
+                try {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.ADB_ENABLED,
                         if (value) 1 else 0
                     )
+                } catch (_: Exception) {
+                    // Ignore security/platform write failures
                 }
             }
         }
@@ -81,12 +85,14 @@ class SystemSettingsDataSource(private val context: Context) {
         }.getOrDefault(false)
         set(value) {
             if (hasSecureSettingsPermission()) {
-                runCatching {
+                try {
                     Settings.Global.putInt(
                         contentResolver,
                         ADB_WIFI_ENABLED,
                         if (value) 1 else 0
                     )
+                } catch (_: Exception) {
+                    // Ignore security/platform write failures
                 }
             }
         }
@@ -101,12 +107,14 @@ class SystemSettingsDataSource(private val context: Context) {
         }.getOrDefault(false)
         set(value) {
             if (hasSecureSettingsPermission()) {
-                runCatching {
+                try {
                     Settings.Global.putInt(
                         contentResolver,
                         Settings.Global.STAY_ON_WHILE_PLUGGED_IN,
                         if (value) PLUGGED_USB_AC else 0
                     )
+                } catch (_: Exception) {
+                    // Ignore security/platform write failures
                 }
             }
         }
@@ -233,12 +241,14 @@ class SystemSettingsDataSource(private val context: Context) {
         )
         var changed = false
         for ((key, target) in desired) {
-            runCatching {
+            try {
                 val current = Settings.Global.getFloat(contentResolver, key, -1f)
                 if (abs(current - target) > 0.001f) {
                     Settings.Global.putFloat(contentResolver, key, target)
                     changed = true
                 }
+            } catch (_: Exception) {
+                // Ignore individual channel write failures
             }
         }
         return changed

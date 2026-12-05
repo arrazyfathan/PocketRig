@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -997,14 +998,23 @@ private fun MinimalChannelSlider(
                 color = palette.onCanvasPrimary
             )
         }
-        Slider(
+        val sliderState = rememberSliderState(
             value = value,
+            steps = 39,
+            trackRange = 0f..2.0f
+        )
+        LaunchedEffect(value) {
+            if (sliderState.value != value) {
+                sliderState.value = value
+            }
+        }
+        Slider(
+            state = sliderState,
             onValueChange = { raw ->
+                sliderState.value = raw
                 val snapped = ((raw * 20f).roundToInt() / 20f).coerceIn(0f, 2.0f)
                 onValueChange(snapped)
             },
-            valueRange = 0f..2.0f,
-            steps = 39,
             colors =
                 SliderDefaults.colors(
                     thumbColor = palette.onCanvasPrimary,
@@ -1045,12 +1055,14 @@ private fun HomeAttributionFooter(versionName: String, modifier: Modifier = Modi
                     .clip(RoundedCornerShape(999.dp))
                     .background(palette.controlIconBg)
                     .clickable {
-                        runCatching {
+                        try {
                             val intent =
                                 Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }
                             context.startActivity(intent)
+                        } catch (_: Exception) {
+                            // Ignore if no browser handles the repository URL
                         }
                     }.padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,

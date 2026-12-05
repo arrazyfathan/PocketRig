@@ -22,7 +22,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -150,11 +152,23 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
             }
 
             // Smooth Slider (1m..180m)
+            val clampedSliderValue = selectedMinutes.coerceIn(MIN_CUSTOM_MINUTES, 180).toFloat()
+            val sliderState = rememberSliderState(
+                value = clampedSliderValue,
+                trackRange = MIN_CUSTOM_MINUTES.toFloat()..180f
+            )
+            LaunchedEffect(clampedSliderValue) {
+                if (sliderState.value != clampedSliderValue) {
+                    sliderState.value = clampedSliderValue
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Slider(
-                    value = selectedMinutes.coerceIn(MIN_CUSTOM_MINUTES, 180).toFloat(),
-                    onValueChange = { raw -> updateMinutes(raw.roundToInt()) },
-                    valueRange = MIN_CUSTOM_MINUTES.toFloat()..180f,
+                    state = sliderState,
+                    onValueChange = { raw ->
+                        sliderState.value = raw
+                        updateMinutes(raw.roundToInt())
+                    },
                     colors = SliderDefaults.colors(
                         thumbColor = Color.White,
                         activeTrackColor = palette.primaryAccent,
