@@ -58,11 +58,12 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 - Verify contrast across **both** light canvases (`Ceramic`, `palette.isLightCanvas == true`) and dark canvases (`Obsidian`, `Midnight`, `Emerald`, `Cyber Cyan`, `palette.isDark == true`).
 - **App Theme vs. App Icon Separation:** Switching `colorTheme` must apply instantaneously without restarting the app. Only `appIconTheme` triggers `AppIconManager` (`<activity-alias>` toggles), which carries a clear restart notice in `ThemePickerBottomSheet.kt`.
 
-### Typography
+### Typography & String Resources
 - Bundled variable TTFs in `app/src/main/res/font/`:
   - **Gabarito** (`gabarito_variable.ttf`): headings, display metrics, emphasized titles/labels.
   - **Geist** (`geist_variable.ttf`): regular/medium UI body copy.
   - **Geist Mono** (`geist_mono_variable.ttf` / `MonoTelemetryStyle`): telemetry chips, animation scales, version labels, ADB commands, and timer chips.
+- **No Hardcoded User-Facing Strings:** Put all UI copy, accessibility labels, toast messages, widget/tile labels, and `<plurals>` in `app/src/main/res/values/strings.xml`. Use `stringResource(...)` / `pluralStringResource(...)` in Compose, `UiText` + `RigStringMappers.kt` in `PocketRigViewModel` (keeping `domain/` and ViewModels free of `Context`), and `androidx.glance.LocalContext.current.getString(...)` in Glance widgets.
 
 ### Icons
 - Add new UI icons to the handcrafted 24dp vector catalog in `presentation/components/RigIcons.kt` (`2f` rounded stroke, `StrokeCap.Round`, `StrokeJoin.Round`).
@@ -122,3 +123,87 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 - `versionCode` is deterministically derived in `app/build.gradle.kts` as `MAJOR * 10000 + MINOR * 100 + PATCH`.
 - Every release tag (`vMAJOR.MINOR.PATCH[-prerelease]`) should have a matching handcrafted markdown file at `release-notes/vX.Y.Z.md`, which `.github/workflows/release.yml` automatically uses as the GitHub Release description alongside the signed `PocketRig-vX.Y.Z.apk` and `.sha256` checksum.
 - `.github/workflows/ci.yml` runs `./gradlew qualityCheck` on every push and pull request to `main`.
+
+---
+
+## 7. Conventional Commit Messages
+
+The following rules adapt the [Conventional Commit Messages cheatsheet by Bengt Brodersen](https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13) (MIT licensed) and follow the [Conventional Commits specification](https://www.conventionalcommits.org/).
+
+### Format
+
+```text
+<type>(<optional scope>)<optional !>: <description>
+
+<optional body>
+
+<optional footer>
+```
+
+```sh
+git commit -m "<type>(<optional scope>): <description>" \
+    -m "<optional body>" \
+    -m "<optional footer>"
+```
+
+Separate subject, body, and footer with blank lines. Initial commit: `chore: init`. Preserve default Git merge subjects (`Merge branch '<branch name>'`) and revert subjects (`Revert "<reverted commit subject line>"`).
+
+### Types
+
+| Type | Use for |
+| --- | --- |
+| `feat` | Add, adjust, or remove API/UI features. |
+| `fix` | Fix an API/UI bug introduced by a preceding feature. |
+| `refactor` | Rewrite or restructure code without changing API/UI behavior. |
+| `perf` | A refactor specifically improving performance. |
+| `style` | Whitespace, formatting, or other code-style changes without behavior changes. |
+| `test` | Add missing tests or correct existing tests. |
+| `docs` | Documentation-only changes. |
+| `build` | Build tools, dependencies, project versions, or other build components. |
+| `ops` | Infrastructure, deployment, CI/CD, backups, monitoring, or recovery. |
+| `chore` | Maintenance such as initialization or `.gitignore` changes. |
+
+### Scope, Description, and Body
+
+- **Scope** is optional and provides context. Prefer the affected layer or feature: `workstation`, `inspector`, `motion`, `widgets`, `tiles`, `theme`, `di`, `i18n`, `ci`, or `release`. These are examples, not an enforced allowlist. Do not use issue identifiers as scopes.
+- **Description** is mandatory. Use imperative present tense: `add`, `change`, or `fix`; not `added` or `changes`. Think "this commit will …". Start with a lowercase letter and do not end with a period.
+- **Body** is optional. Explain the motivation and how behavior changes from the previous implementation. Use imperative present tense for change instructions.
+- **Footer** is optional except for breaking changes. Issue references belong here, for example `Closes #123` or `Fixes #456`.
+
+### Breaking Changes
+
+A breaking change must include `!` immediately before the subject colon, for example `feat(prefs)!: replace legacy preference schema`. Include a footer beginning with `BREAKING CHANGE:` and explain the impact and required migration. For one line, put a space after the marker; for a multiline explanation, put two newlines after it.
+
+```text
+feat(prefs)!: replace saved theme key format
+
+Store canonical RigColorTheme keys instead of legacy integer indices
+
+BREAKING CHANGE: reset saved theme preferences or migrate existing keys on startup
+```
+
+Apply the major/minor/patch release rules in the Semantic Versioning section above.
+
+### Examples
+
+```text
+feat(widgets): add minimal circular profile cycle widget
+feat(motion): add custom auto-return duration sheet
+fix(toasts): prevent negative padding during stack spring animation
+fix(tiles): update quick settings state description on tile added
+perf(theme): avoid redundant haze blur style allocations
+build: update Gradle and Kotlin dependencies
+build(release): bump version to 1.2.0
+refactor(i18n): migrate hardcoded strings to XML resources
+style: format Kotlin sources with Spotless
+test(di): verify Koin application module graph
+docs: add Pocket Rig development guidelines
+ops(ci): run qualityCheck workflow on main pull requests
+chore: update gitignore
+```
+
+### Optional Hook Enforcement
+
+[git-conventional-commits](https://github.com/qoomon/git-conventional-commits) can validate messages through a local `commit-msg` hook and help determine versions/changelogs. A server-side `pre-receive` hook can reject invalid incoming commits on a server you control; it does not enforce local commits merely by being placed in this checkout.
+
+Hooks are not installed by this document. Any validator added later must accept every type listed above, optional scopes, the `!` breaking-change marker, and the default merge/revert formats. The abbreviated regex in the cheatsheet omits some of those valid cases and should not be copied unchanged.
