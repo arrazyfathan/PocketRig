@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,8 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +69,8 @@ import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.components.CustomAutoRevertBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.GoCobaltGlassCard
 import com.arrazyfathan.pocketrig.presentation.components.GoDashedDivider
 import com.arrazyfathan.pocketrig.presentation.components.GoFloatingWhiteNavBar
@@ -82,7 +83,10 @@ import com.arrazyfathan.pocketrig.presentation.components.MinimalHeroCard
 import com.arrazyfathan.pocketrig.presentation.components.MinimalPermissionBanner
 import com.arrazyfathan.pocketrig.presentation.components.MinimalTopBar
 import com.arrazyfathan.pocketrig.presentation.components.RigIcons
+import com.arrazyfathan.pocketrig.presentation.components.RigToastController
+import com.arrazyfathan.pocketrig.presentation.components.RigToastStackHost
 import com.arrazyfathan.pocketrig.presentation.components.ThemePickerBottomSheet
+import com.arrazyfathan.pocketrig.presentation.components.rememberRigToastController
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigEffect
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigIntent
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigUiState
@@ -108,31 +112,41 @@ fun PocketRigRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val toastController = rememberRigToastController()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is PocketRigEffect.ShowSnackbar -> {
-                    snackbarHostState.showSnackbar(effect.message)
+                is PocketRigEffect.ShowToast -> {
+                    toastController.show(
+                        title = effect.title,
+                        description = effect.description,
+                        tone = effect.tone,
+                    )
                 }
+
                 is PocketRigEffect.CopyToClipboard -> {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(ClipData.newPlainText(effect.label, effect.text))
                 }
+
                 PocketRigEffect.NavigateToHome -> {
                     onNavigateToHome()
                 }
+
                 is PocketRigEffect.PromptAddQuickTile -> {
                     onRequestQuickTile(effect.type)
                 }
+
                 is PocketRigEffect.PromptPinWidget -> {
                     onRequestPinWidget(effect.type)
                 }
+
                 PocketRigEffect.LaunchWriteSettingsScreen -> {
                     onOpenWriteSettings()
                 }
+
                 PocketRigEffect.LaunchDeveloperOptions -> {
                     onOpenDeveloperOptions()
                 }
@@ -143,7 +157,7 @@ fun PocketRigRoute(
     PocketRigScreen(
         state = state,
         onIntent = viewModel::onIntent,
-        snackbarHostState = snackbarHostState,
+        toastController = toastController,
         modifier = modifier,
     )
 }
@@ -153,13 +167,14 @@ fun PocketRigScreen(
     state: PocketRigUiState,
     onIntent: (PocketRigIntent) -> Unit,
     modifier: Modifier = Modifier,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    toastController: RigToastController = rememberRigToastController(),
 ) {
     val palette = LocalRigPalette.current
     val haptics = LocalHapticFeedback.current
     val hazeState = rememberHazeState()
     val listState = rememberLazyListState()
     var showThemePicker by remember { mutableStateOf(false) }
+    var showCustomAutoRevertSheet by remember { mutableStateOf(false) }
     val rig = state.rig
 
     val isScrolled by remember {
@@ -168,20 +183,25 @@ fun PocketRigScreen(
         }
     }
 
-    fun dispatch(intent: PocketRigIntent, strongHaptic: Boolean = false) {
+    fun dispatch(
+        intent: PocketRigIntent,
+        strongHaptic: Boolean = false,
+    ) {
         haptics.performHapticFeedback(
             if (strongHaptic) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
         )
         onIntent(intent)
     }
 
-    val canvasBrush = Brush.verticalGradient(
-        colorStops = arrayOf(
-            0.0f to palette.canvasTop,
-            0.48f to palette.canvasMid,
-            1.0f to palette.canvasBottom,
-        ),
-    )
+    val canvasBrush =
+        Brush.verticalGradient(
+            colorStops =
+                arrayOf(
+                    0.0f to palette.canvasTop,
+                    0.48f to palette.canvasMid,
+                    1.0f to palette.canvasBottom,
+                ),
+        )
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -189,20 +209,22 @@ fun PocketRigScreen(
     Box(modifier = modifier.fillMaxSize()) {
         // 1. Edge-to-Edge Live Haze Source Layer
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(hazeState)
-                .background(canvasBrush),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .hazeSource(hazeState)
+                    .background(canvasBrush),
         ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 18.dp,
-                    top = statusBarTop + 66.dp,
-                    end = 18.dp,
-                    bottom = navBarBottom + 116.dp,
-                ),
+                contentPadding =
+                    PaddingValues(
+                        start = 18.dp,
+                        top = statusBarTop + 66.dp,
+                        end = 18.dp,
+                        bottom = navBarBottom + 116.dp,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (!rig.hasPermission) {
@@ -230,6 +252,7 @@ fun PocketRigScreen(
                         onSelectAutoRevertMinutes = {
                             dispatch(PocketRigIntent.SelectAutoRevertMinutes(it))
                         },
+                        onOpenCustomAutoRevert = { showCustomAutoRevertSheet = true },
                     )
                 }
 
@@ -250,6 +273,7 @@ fun PocketRigScreen(
                                     onIntent = { dispatch(it) },
                                 )
                             }
+
                             RigSectionTab.INSPECTOR -> {
                                 InspectorTabContent(
                                     rig = rig,
@@ -257,6 +281,7 @@ fun PocketRigScreen(
                                     onIntent = { dispatch(it) },
                                 )
                             }
+
                             RigSectionTab.MOTION -> {
                                 MotionTabContent(
                                     rig = rig,
@@ -289,31 +314,43 @@ fun PocketRigScreen(
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
-        // 3. Snackbar Host cleanly positioned above Floating White Nav Bar
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 90.dp, start = 16.dp, end = 16.dp),
-        )
-
-        // 4. Balanced Solid White Floating Bottom Navigation Bar with Glass Selected Pill
+        // 3. Balanced Solid White Floating Bottom Navigation Bar with Glass Selected Pill
         GoFloatingWhiteNavBar(
             hazeState = hazeState,
             selectedTab = state.selectedTab,
             onSelectTab = { dispatch(PocketRigIntent.SelectTab(it)) },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 14.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 14.dp),
         )
 
-        // 5. Appearance Sheet (Separate App Theme vs App Icon with Warning)
+        // 4. Custom Stacked Swipe-to-Dismiss Toast Notifications (Top or Bottom)
+        val toastModifier = when (rig.toastPosition) {
+            RigToastPosition.TOP ->
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 24.dp, start = 18.dp, end = 18.dp)
+            RigToastPosition.BOTTOM ->
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 96.dp, start = 18.dp, end = 18.dp)
+        }
+        RigToastStackHost(
+            controller = toastController,
+            position = rig.toastPosition,
+            modifier = toastModifier,
+        )
+
+        // 5. Appearance Sheet (Separate App Theme, Toast Position & App Icon)
         if (showThemePicker) {
             ThemePickerBottomSheet(
                 selectedColorTheme = rig.colorTheme,
                 selectedAppIconTheme = rig.appIconTheme,
+                selectedToastPosition = rig.toastPosition,
                 isDynamicColor = rig.isDynamicColor,
                 supportsDynamicColor = state.supportsDynamicColor,
                 onSelectColorTheme = { theme ->
@@ -322,10 +359,25 @@ fun PocketRigScreen(
                 onSelectAppIconTheme = { theme ->
                     dispatch(PocketRigIntent.SelectAppIconTheme(theme), true)
                 },
+                onSelectToastPosition = { position ->
+                    dispatch(PocketRigIntent.SelectToastPosition(position), true)
+                },
                 onToggleDynamicColor = { enabled ->
                     dispatch(PocketRigIntent.SetDynamicColor(enabled), true)
                 },
                 onDismiss = { showThemePicker = false },
+            )
+        }
+
+        // 6. Custom Auto-Return Timer Bottom Sheet
+        if (showCustomAutoRevertSheet) {
+            CustomAutoRevertBottomSheet(
+                currentMinutes = rig.autoRevertMinutes,
+                onConfirmMinutes = { minutes ->
+                    dispatch(PocketRigIntent.SelectAutoRevertMinutes(minutes), true)
+                    showCustomAutoRevertSheet = false
+                },
+                onDismiss = { showCustomAutoRevertSheet = false },
             )
         }
     }
@@ -375,21 +427,23 @@ private fun WorkstationTabContent(
 
                 GoGlassControlRow(
                     title = "Wireless Debugging",
-                    subtitle = if (rig.localIpAddress != null) {
-                        "Connected on Wi-Fi: adb connect ${rig.localIpAddress}:<port>"
-                    } else {
-                        "Deploy and debug over Wi-Fi without plugging in a USB cable"
-                    },
+                    subtitle =
+                        if (rig.localIpAddress != null) {
+                            "Connected on Wi-Fi: adb connect ${rig.localIpAddress}:<port>"
+                        } else {
+                            "Deploy and debug over Wi-Fi without plugging in a USB cable"
+                        },
                     checked = rig.isWirelessDebuggingEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetWirelessDebugging(it)) },
                     icon = RigIcons.Wifi,
                     isMonospaceSubtitle = rig.localIpAddress != null,
                     secondaryActionLabel = if (rig.localIpAddress != null) "Copy ADB IP" else null,
-                    onSecondaryActionClick = if (rig.localIpAddress != null) {
-                        { onIntent(PocketRigIntent.CopyWirelessAdbCommand) }
-                    } else {
-                        null
-                    },
+                    onSecondaryActionClick =
+                        if (rig.localIpAddress != null) {
+                            { onIntent(PocketRigIntent.CopyWirelessAdbCommand) }
+                        } else {
+                            null
+                        },
                 )
                 GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
 
@@ -502,10 +556,11 @@ private fun InspectorTabContent(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalRigPalette.current
-    val hasActiveQaFlags = rig.isShowTapsEnabled ||
-        rig.isPointerLocationEnabled ||
-        rig.isForceRtlEnabled ||
-        abs(rig.fontScale - 1.0f) >= 0.03f
+    val hasActiveQaFlags =
+        rig.isShowTapsEnabled ||
+            rig.isPointerLocationEnabled ||
+            rig.isForceRtlEnabled ||
+            abs(rig.fontScale - 1.0f) >= 0.03f
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -539,11 +594,12 @@ private fun InspectorTabContent(
 
             if (hasActiveQaFlags) {
                 Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(palette.controlIconBg)
-                        .clickable { onIntent(PocketRigIntent.ResetQaOverlays) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.controlIconBg)
+                            .clickable { onIntent(PocketRigIntent.ResetQaOverlays) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
                         text = "Reset All",
@@ -595,9 +651,10 @@ private fun InspectorTabContent(
             shape = RoundedCornerShape(30.dp),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
@@ -632,8 +689,10 @@ private fun InspectorTabContent(
                     }
                 }
 
-                val selectedIndex = fontScalePresets.indexOfFirst { abs(it - rig.fontScale) < 0.03f }
-                    .let { if (it >= 0) it else 1 }
+                val selectedIndex =
+                    fontScalePresets
+                        .indexOfFirst { abs(it - rig.fontScale) < 0.03f }
+                        .let { if (it >= 0) it else 1 }
 
                 GoSteppedBarGauge(
                     items = fontScalePresets,
@@ -656,12 +715,13 @@ private fun MotionTabContent(
 ) {
     val palette = LocalRigPalette.current
     val isSlowMo = rig.targetScale > 1.0f
-    val speedTag = when {
-        rig.targetScale == 0.0f -> "Instant"
-        rig.targetScale < 1.0f -> "Snappy"
-        rig.targetScale == 1.0f -> "Default"
-        else -> "Slow-Mo"
-    }
+    val speedTag =
+        when {
+            rig.targetScale == 0.0f -> "Instant"
+            rig.targetScale < 1.0f -> "Snappy"
+            rig.targetScale == 1.0f -> "Default"
+            else -> "Slow-Mo"
+        }
 
     var previewToggled by remember { mutableStateOf(false) }
     val previewDurationMs = (420 * rig.targetScale).roundToInt().coerceIn(1, 3000)
@@ -686,9 +746,10 @@ private fun MotionTabContent(
             shape = RoundedCornerShape(30.dp),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
@@ -710,16 +771,16 @@ private fun MotionTabContent(
                                 color = if (isSlowMo) palette.tangerine else palette.sheetInk,
                             )
                             Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(
-                                        if (isSlowMo) {
-                                            palette.tangerine.copy(alpha = 0.16f)
-                                        } else {
-                                            palette.sheetTrack.copy(alpha = 0.7f)
-                                        },
-                                    )
-                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(
+                                            if (isSlowMo) {
+                                                palette.tangerine.copy(alpha = 0.16f)
+                                            } else {
+                                                palette.sheetTrack.copy(alpha = 0.7f)
+                                            },
+                                        ).padding(horizontal = 9.dp, vertical = 4.dp),
                             ) {
                                 Text(
                                     text = speedTag,
@@ -757,11 +818,12 @@ private fun MotionTabContent(
                     }
                 }
 
-                val selectedIdx = if (rig.isPerChannelScaleEnabled) {
-                    -1
-                } else {
-                    availableScales.indexOfFirst { abs(it - rig.targetScale) < 0.001f }
-                }
+                val selectedIdx =
+                    if (rig.isPerChannelScaleEnabled) {
+                        -1
+                    } else {
+                        availableScales.indexOfFirst { abs(it - rig.targetScale) < 0.001f }
+                    }
 
                 GoSteppedBarGauge(
                     items = availableScales,
@@ -788,11 +850,12 @@ private fun MotionTabContent(
                         color = palette.sheetInkMuted,
                     )
                     Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(18.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .clickable { previewToggled = !previewToggled },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable { previewToggled = !previewToggled },
                     ) {
                         val h = size.height
                         val corner = CornerRadius(h / 2f, h / 2f)
@@ -930,11 +993,12 @@ private fun MinimalChannelSlider(
             },
             valueRange = 0f..2.0f,
             steps = 39,
-            colors = SliderDefaults.colors(
-                thumbColor = palette.onCanvasPrimary,
-                activeTrackColor = palette.acidLime,
-                inactiveTrackColor = palette.switchInactiveTrack,
-            ),
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = palette.onCanvasPrimary,
+                    activeTrackColor = palette.acidLime,
+                    inactiveTrackColor = palette.switchInactiveTrack,
+                ),
         )
     }
 }
@@ -961,24 +1025,25 @@ private fun HomeAttributionFooter(
         )
 
         Text(
-            text = "Authored by Arrazy Fathan Rabbani",
+            text = "Built by Ar Razy Fathan Rabbani",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onCanvasSecondary.copy(alpha = 0.88f),
         )
 
         Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(palette.controlIconBg)
-                .clickable {
-                    runCatching {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.controlIconBg)
+                    .clickable {
+                        runCatching {
+                            val intent =
+                                Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            context.startActivity(intent)
                         }
-                        context.startActivity(intent)
-                    }
-                }
-                .padding(horizontal = 14.dp, vertical = 7.dp),
+                    }.padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -1008,14 +1073,16 @@ private fun HomeAttributionFooter(
 private fun PocketRigCobaltPreview() {
     PocketRigTheme(colorTheme = RigColorTheme.COBALT) {
         PocketRigScreen(
-            state = PocketRigUiState(
-                rig = RigState(
-                    hasPermission = true,
-                    colorTheme = RigColorTheme.COBALT,
-                    activeProfile = RigProfile.POCKET_SAFE,
+            state =
+                PocketRigUiState(
+                    rig =
+                        RigState(
+                            hasPermission = true,
+                            colorTheme = RigColorTheme.COBALT,
+                            activeProfile = RigProfile.POCKET_SAFE,
+                        ),
+                    selectedTab = RigSectionTab.WORKSTATION,
                 ),
-                selectedTab = RigSectionTab.WORKSTATION,
-            ),
             onIntent = {},
         )
     }
@@ -1026,18 +1093,20 @@ private fun PocketRigCobaltPreview() {
 private fun PocketRigEmeraldPreview() {
     PocketRigTheme(colorTheme = RigColorTheme.EMERALD) {
         PocketRigScreen(
-            state = PocketRigUiState(
-                rig = RigState(
-                    hasPermission = true,
-                    colorTheme = RigColorTheme.EMERALD,
-                    activeProfile = RigProfile.DESK_RIG,
-                    isDevOptionsEnabled = true,
-                    isUsbDebuggingEnabled = true,
-                    isStayAwakeEnabled = true,
-                    localIpAddress = "192.168.1.42",
+            state =
+                PocketRigUiState(
+                    rig =
+                        RigState(
+                            hasPermission = true,
+                            colorTheme = RigColorTheme.EMERALD,
+                            activeProfile = RigProfile.DESK_RIG,
+                            isDevOptionsEnabled = true,
+                            isUsbDebuggingEnabled = true,
+                            isStayAwakeEnabled = true,
+                            localIpAddress = "192.168.1.42",
+                        ),
+                    selectedTab = RigSectionTab.MOTION,
                 ),
-                selectedTab = RigSectionTab.MOTION,
-            ),
             onIntent = {},
         )
     }

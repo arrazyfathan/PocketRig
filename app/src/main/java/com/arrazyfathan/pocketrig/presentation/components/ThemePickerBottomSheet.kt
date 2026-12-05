@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
@@ -62,10 +63,12 @@ private enum class AppearanceSheetTab(val label: String) {
 fun ThemePickerBottomSheet(
     selectedColorTheme: RigColorTheme,
     selectedAppIconTheme: RigColorTheme,
+    selectedToastPosition: RigToastPosition,
     isDynamicColor: Boolean,
     supportsDynamicColor: Boolean,
     onSelectColorTheme: (RigColorTheme) -> Unit,
     onSelectAppIconTheme: (RigColorTheme) -> Unit,
+    onSelectToastPosition: (RigToastPosition) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -163,7 +166,7 @@ fun ThemePickerBottomSheet(
                         GoClubSwitch(
                             checked = isDynamicColor,
                             onCheckedChange = null,
-                            activeTrackColor = palette.acidLime,
+                            activeTrackColor = palette.switchActiveTrack,
                             inactiveTrackColor = Color.White.copy(alpha = 0.22f),
                         )
                     }
@@ -241,6 +244,59 @@ fun ThemePickerBottomSheet(
                                         color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f),
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // Stacked Toast Notification Position (Top vs Bottom)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "Toast Position",
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            color = Color.White,
+                        )
+                        Text(
+                            text = "Show stacked notifications at top or bottom",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.62f),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        RigToastPosition.entries.forEach { pos ->
+                            val isSelected = pos == selectedToastPosition
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (isSelected) palette.primaryAccent else Color.Transparent)
+                                    .clickable { onSelectToastPosition(pos) }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = pos.label,
+                                    style = MaterialTheme.typography.labelMediumEmphasized,
+                                    color = if (isSelected) palette.onPrimaryAccent else Color.White.copy(alpha = 0.7f),
+                                )
                             }
                         }
                     }

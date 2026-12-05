@@ -46,14 +46,18 @@ import com.arrazyfathan.pocketrig.widget.PocketRigCircleWidgetReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
 
 class MainActivity : ComponentActivity() {
-
     private val viewModel: PocketRigViewModel by viewModels {
         AppContainer.get(this).viewModelFactory
     }
     private val usbDisconnectReceiver = UsbDisconnectReceiver()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val initialTheme = AppContainer.get(this).repository.getCurrentState().colorTheme
+        val initialTheme =
+            AppContainer
+                .get(this)
+                .repository
+                .getCurrentState()
+                .colorTheme
         setTheme(initialTheme.splashThemeRes())
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -65,11 +69,12 @@ class MainActivity : ComponentActivity() {
 
         splashScreen.setOnExitAnimationListener { splashViewProvider ->
             splashViewProvider.view.setBackgroundColor(initialPalette.canvasMid.toArgb())
-            val fadeOut = ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f).apply {
-                duration = 240L
-                interpolator = DecelerateInterpolator()
-                doOnEnd { splashViewProvider.remove() }
-            }
+            val fadeOut =
+                ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f).apply {
+                    duration = 240L
+                    interpolator = DecelerateInterpolator()
+                    doOnEnd { splashViewProvider.remove() }
+                }
             fadeOut.start()
         }
 
@@ -139,60 +144,67 @@ class MainActivity : ComponentActivity() {
         val repo = AppContainer.get(this).repository
         if (!repo.getCurrentState().hasPermission) return
 
-        val targetProfile = when (action) {
-            ACTION_SWITCH_POCKET_MODE -> RigProfile.POCKET_SAFE
-            ACTION_SWITCH_DESK_MODE -> RigProfile.DESK_RIG
-            ACTION_SWITCH_QA_MODE -> RigProfile.QA_INSPECTOR
-            else -> null
-        } ?: return
+        val targetProfile =
+            when (action) {
+                ACTION_SWITCH_POCKET_MODE -> RigProfile.POCKET_SAFE
+                ACTION_SWITCH_DESK_MODE -> RigProfile.DESK_RIG
+                ACTION_SWITCH_QA_MODE -> RigProfile.QA_INSPECTOR
+                else -> null
+            } ?: return
 
         repo.applyProfile(targetProfile)
         ScaleGuardJobService.schedule(this)
         viewModel.onIntent(PocketRigIntent.Refresh)
-        Toast.makeText(
-            this,
-            "Pocket Rig switched to ${targetProfile.title}",
-            Toast.LENGTH_SHORT,
-        ).show()
+        Toast
+            .makeText(
+                this,
+                "Pocket Rig switched to ${targetProfile.title}",
+                Toast.LENGTH_SHORT,
+            ).show()
     }
 
     private fun navigateToHomeScreen() {
-        Toast.makeText(
-            this,
-            "Pocket Safe is on — ready for banking & payment apps",
-            Toast.LENGTH_SHORT,
-        ).show()
-        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_HOME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
+        Toast
+            .makeText(
+                this,
+                "Pocket Safe is on — ready for banking & payment apps",
+                Toast.LENGTH_SHORT,
+            ).show()
+        val homeIntent =
+            Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
         startActivity(homeIntent)
     }
 
     private fun handlePinHomeWidget(type: WidgetPinType) {
         val appWidgetManager = AppWidgetManager.getInstance(this)
-        val receiverClass = when (type) {
-            WidgetPinType.SWITCHER -> PocketRigWidgetReceiver::class.java
-            WidgetPinType.CIRCLE -> PocketRigCircleWidgetReceiver::class.java
-        }
+        val receiverClass =
+            when (type) {
+                WidgetPinType.SWITCHER -> PocketRigWidgetReceiver::class.java
+                WidgetPinType.CIRCLE -> PocketRigCircleWidgetReceiver::class.java
+            }
         val provider = ComponentName(this, receiverClass)
         if (appWidgetManager.isRequestPinAppWidgetSupported) {
             appWidgetManager.requestPinAppWidget(provider, null, null)
         } else {
-            Toast.makeText(
-                this,
-                "Long-press your home screen and open Widgets to add Pocket Rig",
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast
+                .makeText(
+                    this,
+                    "Long-press your home screen and open Widgets to add Pocket Rig",
+                    Toast.LENGTH_LONG,
+                ).show()
         }
     }
 
     private fun openWriteSettingsScreen() {
         runCatching {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                Uri.parse("package:$packageName"),
-            )
+            val intent =
+                Intent(
+                    Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                    Uri.parse("package:$packageName"),
+                )
             startActivity(intent)
         }
     }
@@ -207,18 +219,26 @@ class MainActivity : ComponentActivity() {
 
     private fun handleRequestQuickTile(type: QuickTileType) {
         when (type) {
-            QuickTileType.MODE_SWITCH -> requestQuickSettingsTile(
-                serviceClass = DevModeTileService::class.java,
-                label = "Pocket Rig",
-            )
-            QuickTileType.PROFILE_CYCLE -> requestQuickSettingsTile(
-                serviceClass = ProfileCycleTileService::class.java,
-                label = "Rig Mode",
-            )
+            QuickTileType.MODE_SWITCH -> {
+                requestQuickSettingsTile(
+                    serviceClass = DevModeTileService::class.java,
+                    label = "Pocket Rig",
+                )
+            }
+
+            QuickTileType.PROFILE_CYCLE -> {
+                requestQuickSettingsTile(
+                    serviceClass = ProfileCycleTileService::class.java,
+                    label = "Rig Mode",
+                )
+            }
         }
     }
 
-    private fun requestQuickSettingsTile(serviceClass: Class<*>, label: String) {
+    private fun requestQuickSettingsTile(
+        serviceClass: Class<*>,
+        label: String,
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val statusBarManager = getSystemService(StatusBarManager::class.java) ?: return
             statusBarManager.requestAddTileService(
@@ -231,20 +251,22 @@ class MainActivity : ComponentActivity() {
                     resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
                 ) {
                     SurfaceSyncNotifier.notifyAll(this)
-                    val msg = if (resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-                        "$label is already in your Quick Settings panel"
-                    } else {
-                        "$label added to your Quick Settings panel"
-                    }
+                    val msg =
+                        if (resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                            "$label is already in your Quick Settings panel"
+                        } else {
+                            "$label added to your Quick Settings panel"
+                        }
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 }
             }
         } else {
-            Toast.makeText(
-                this,
-                "Swipe down twice and tap Edit in Quick Settings to add $label",
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast
+                .makeText(
+                    this,
+                    "Swipe down twice and tap Edit in Quick Settings to add $label",
+                    Toast.LENGTH_LONG,
+                ).show()
         }
     }
 

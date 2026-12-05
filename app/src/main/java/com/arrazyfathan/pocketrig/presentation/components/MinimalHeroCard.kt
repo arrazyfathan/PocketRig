@@ -51,6 +51,7 @@ fun MinimalHeroCard(
     onOpenInspectorTab: () -> Unit,
     onCopyWirelessIp: () -> Unit,
     onSelectAutoRevertMinutes: (Int) -> Unit,
+    onOpenCustomAutoRevert: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalRigPalette.current
@@ -234,8 +235,12 @@ fun MinimalHeroCard(
                 }
             }
 
-            // 4. Plain-English Auto-Return Timer Strip
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 4. Plain-English Auto-Return Timer Strip (Label + Custom trigger above full-width equal chips)
+            val isCustomActive = rig.autoRevertMinutes > 0 && rig.autoRevertMinutes !in autoRevertOptions
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -245,30 +250,64 @@ fun MinimalHeroCard(
                         text = "Auto-return to Pocket Safe",
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.sheetInkMuted,
+                        modifier = Modifier.weight(1f),
                     )
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(
+                                if (isCustomActive) {
+                                    palette.primaryAccent
+                                } else {
+                                    palette.sheetPillBg
+                                },
+                            )
+                            .clickable(onClick = onOpenCustomAutoRevert)
+                            .padding(horizontal = 11.dp, vertical = 5.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        autoRevertOptions.forEach { mins ->
-                            val selected = rig.autoRevertMinutes == mins
-                            val chipShape = RoundedCornerShape(999.dp)
-                            Box(
-                                modifier = Modifier
-                                    .clip(chipShape)
-                                    .background(
-                                        if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f),
-                                    )
-                                    .clickable { onSelectAutoRevertMinutes(mins) }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                            ) {
-                                Text(
-                                    text = if (mins == 0) "Off" else "${mins}m",
-                                    style = MonoTelemetryStyle,
-                                    color = if (selected) palette.sheetPillBg else palette.sheetInk,
+                        Text(
+                            text = if (isCustomActive) {
+                                "Custom • ${formatDurationLabel(rig.autoRevertMinutes)}"
+                            } else {
+                                "Custom"
+                            },
+                            style = if (isCustomActive) MonoTelemetryStyle else MaterialTheme.typography.labelMediumEmphasized,
+                            color = if (isCustomActive) palette.onPrimaryAccent else palette.sheetInk,
+                            maxLines = 1,
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    autoRevertOptions.forEach { mins ->
+                        val selected = rig.autoRevertMinutes == mins
+                        val chipShape = RoundedCornerShape(999.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(chipShape)
+                                .background(
+                                    if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f),
                                 )
-                            }
+                                .clickable { onSelectAutoRevertMinutes(mins) }
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = if (mins == 0) "Off" else "${mins}m",
+                                style = MonoTelemetryStyle,
+                                color = if (selected) palette.sheetPillBg else palette.sheetInk,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }

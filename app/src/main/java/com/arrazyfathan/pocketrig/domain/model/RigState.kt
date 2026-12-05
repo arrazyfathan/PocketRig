@@ -9,6 +9,7 @@ data class RigState(
     val isDynamicColor: Boolean = false,
     val colorTheme: RigColorTheme = RigColorTheme.COBALT,
     val appIconTheme: RigColorTheme = RigColorTheme.COBALT,
+    val toastPosition: RigToastPosition = RigToastPosition.TOP,
     val activeProfile: RigProfile = RigProfile.POCKET_SAFE,
     val isDevOptionsEnabled: Boolean = false,
     val isUsbDebuggingEnabled: Boolean = false,

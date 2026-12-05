@@ -3,6 +3,7 @@ package com.arrazyfathan.pocketrig.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 
 class RigPreferencesDataSource(context: Context) {
 
@@ -25,6 +26,10 @@ class RigPreferencesDataSource(context: Context) {
     var appIconTheme: RigColorTheme
         get() = RigColorTheme.fromKey(prefs.getString(KEY_APP_ICON_THEME, RigColorTheme.COBALT.key))
         set(value) = prefs.edit().putString(KEY_APP_ICON_THEME, value.key).apply()
+
+    var toastPosition: RigToastPosition
+        get() = RigToastPosition.fromKey(prefs.getString(KEY_TOAST_POSITION, RigToastPosition.TOP.key))
+        set(value) = prefs.edit().putString(KEY_TOAST_POSITION, value.key).apply()
 
     var isAutoLockEnabled: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LOCK, true)
@@ -119,6 +124,7 @@ class RigPreferencesDataSource(context: Context) {
         private const val KEY_DYNAMIC_COLOR = "dynamic_color_enabled"
         private const val KEY_COLOR_THEME = "color_theme"
         private const val KEY_APP_ICON_THEME = "app_icon_theme"
+        private const val KEY_TOAST_POSITION = "toast_position"
         private const val KEY_AUTO_REVERT_MINUTES = "auto_revert_minutes"
         private const val KEY_AUTO_REVERT_DEADLINE = "auto_revert_deadline_ms"
     }

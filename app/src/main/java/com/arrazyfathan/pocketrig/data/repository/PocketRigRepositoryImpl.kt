@@ -7,6 +7,7 @@ import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.service.AppIconManager
 import com.arrazyfathan.pocketrig.service.AutoRevertJobService
@@ -247,6 +248,11 @@ class PocketRigRepositoryImpl(
         refresh()
     }
 
+    override fun setToastPosition(position: RigToastPosition) {
+        prefs.toastPosition = position
+        refresh()
+    }
+
     override suspend fun attemptSelfGrant(): Pair<Boolean, String> {
         val result = permissionGranter.attemptSelfGrant()
         if (result.first && prefs.isAutoLockEnabled) {
@@ -295,6 +301,7 @@ class PocketRigRepositoryImpl(
             isDynamicColor = prefs.isDynamicColorEnabled,
             colorTheme = prefs.colorTheme,
             appIconTheme = prefs.appIconTheme,
+            toastPosition = prefs.toastPosition,
             activeProfile = detectActiveProfile(
                 devEnabled = devEnabled,
                 showTaps = showTaps,

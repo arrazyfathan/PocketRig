@@ -1,0 +1,329 @@
+package com.arrazyfathan.pocketrig.presentation.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import kotlin.math.roundToInt
+
+private const val MIN_CUSTOM_MINUTES = 1
+private const val MAX_CUSTOM_MINUTES = 480
+private val QUICK_CUSTOM_PRESETS = listOf(5, 10, 45, 90, 120, 240)
+
+/**
+ * Formats minutes into a compact label for chips & headers (e.g., 45 -> "45m", 90 -> "1h 30m", 120 -> "2h").
+ */
+fun formatDurationLabel(minutes: Int): String {
+    if (minutes <= 0) return "Off"
+    val hours = minutes / 60
+    val remMins = minutes % 60
+    return when {
+        hours == 0 -> "${minutes}m"
+        remMins == 0 -> "${hours}h"
+        else -> "${hours}h ${remMins}m"
+    }
+}
+
+/**
+ * Modal Bottom Sheet for picking a custom Auto-Return to Pocket Safe timer duration (1m–8h).
+ */
+@Composable
+fun CustomAutoRevertBottomSheet(
+    currentMinutes: Int,
+    onConfirmMinutes: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val palette = LocalRigPalette.current
+    val initialMinutes = if (currentMinutes in MIN_CUSTOM_MINUTES..MAX_CUSTOM_MINUTES) {
+        currentMinutes
+    } else {
+        45
+    }
+    var selectedMinutes by remember { mutableIntStateOf(initialMinutes) }
+    var textInput by remember { mutableStateOf(initialMinutes.toString()) }
+
+    fun updateMinutes(newVal: Int) {
+        val clamped = newVal.coerceIn(MIN_CUSTOM_MINUTES, MAX_CUSTOM_MINUTES)
+        selectedMinutes = clamped
+        textInput = clamped.toString()
+    }
+
+    val parsedInput = textInput.toIntOrNull()
+    val isValid = parsedInput != null && parsedInput in MIN_CUSTOM_MINUTES..MAX_CUSTOM_MINUTES
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF10121C),
+        contentColor = Color.White,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Custom Auto-Return",
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    color = Color.White,
+                )
+                Text(
+                    text = "Set how long Pocket Rig waits before automatically returning to Pocket Safe (1 min – 8 hours).",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.68f),
+                )
+            }
+
+            // Live Duration Display + Stepper Card
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.White.copy(alpha = 0.06f))
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(22.dp),
+                    )
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                StepButton(
+                    label = "-5m",
+                    onClick = { updateMinutes(selectedMinutes - 5) },
+                )
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = formatDurationLabel(selectedMinutes),
+                        style = MaterialTheme.typography.displayLargeEmphasized,
+                        color = Color.White,
+                    )
+                    Text(
+                        text = if (selectedMinutes == 1) "1 minute" else "$selectedMinutes minutes",
+                        style = MonoTelemetryStyle,
+                        color = Color.White.copy(alpha = 0.6f),
+                    )
+                }
+
+                StepButton(
+                    label = "+5m",
+                    onClick = { updateMinutes(selectedMinutes + 5) },
+                )
+            }
+
+            // Smooth Slider (1m..180m)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Slider(
+                    value = selectedMinutes.coerceIn(MIN_CUSTOM_MINUTES, 180).toFloat(),
+                    onValueChange = { raw -> updateMinutes(raw.roundToInt()) },
+                    valueRange = MIN_CUSTOM_MINUTES.toFloat()..180f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = Color.White,
+                        activeTrackColor = palette.primaryAccent,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.18f),
+                    ),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "1m",
+                        style = MonoTelemetryStyle,
+                        color = Color.White.copy(alpha = 0.5f),
+                    )
+                    Text(
+                        text = "3h",
+                        style = MonoTelemetryStyle,
+                        color = Color.White.copy(alpha = 0.5f),
+                    )
+                }
+            }
+
+            // Quick Custom Presets
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Quick picks",
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = Color.White.copy(alpha = 0.72f),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    QUICK_CUSTOM_PRESETS.forEach { preset ->
+                        val isSelected = selectedMinutes == preset
+                        val shape = RoundedCornerShape(999.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(shape)
+                                .background(
+                                    if (isSelected) palette.primaryAccent else Color.White.copy(alpha = 0.08f),
+                                )
+                                .clickable { updateMinutes(preset) }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = formatDurationLabel(preset),
+                                style = MonoTelemetryStyle,
+                                color = Color.White,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Exact Minute Input
+            OutlinedTextField(
+                value = textInput,
+                onValueChange = { raw ->
+                    val filtered = raw.filter { it.isDigit() }.take(3)
+                    textInput = filtered
+                    filtered.toIntOrNull()?.let { parsed ->
+                        if (parsed in MIN_CUSTOM_MINUTES..MAX_CUSTOM_MINUTES) {
+                            selectedMinutes = parsed
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Exact minutes (1–480)") },
+                suffix = { Text("min", style = MonoTelemetryStyle) },
+                singleLine = true,
+                isError = textInput.isNotEmpty() && !isValid,
+                supportingText = if (textInput.isNotEmpty() && !isValid) {
+                    { Text("Enter a value between $MIN_CUSTOM_MINUTES and $MAX_CUSTOM_MINUTES minutes") }
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = palette.primaryAccent,
+                    unfocusedBorderColor = Color.White.copy(alpha = 0.22f),
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedLabelColor = Color.White.copy(alpha = 0.85f),
+                    unfocusedLabelColor = Color.White.copy(alpha = 0.6f),
+                    focusedSuffixColor = Color.White.copy(alpha = 0.7f),
+                    unfocusedSuffixColor = Color.White.copy(alpha = 0.5f),
+                    cursorColor = Color.White,
+                ),
+            )
+
+            // Cancel & Confirm Action Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.1f))
+                        .clickable(onClick = onDismiss)
+                        .padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Cancel",
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        color = Color.White,
+                    )
+                }
+
+                val confirmBg = if (isValid) palette.primaryAccent else Color.White.copy(alpha = 0.16f)
+                Box(
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(confirmBg)
+                        .clickable(enabled = isValid) {
+                            parsedInput?.let { onConfirmMinutes(it) }
+                        }
+                        .padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (isValid) {
+                            "Set ${formatDurationLabel(parsedInput!!)}"
+                        } else {
+                            "Set Timer"
+                        },
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        color = if (isValid) palette.onPrimaryAccent else Color.White.copy(alpha = 0.45f),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(2.dp))
+        }
+    }
+}
+
+@Composable
+private fun StepButton(
+    label: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .width(56.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(Color.White.copy(alpha = 0.12f))
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MonoTelemetryStyle,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+        )
+    }
+}

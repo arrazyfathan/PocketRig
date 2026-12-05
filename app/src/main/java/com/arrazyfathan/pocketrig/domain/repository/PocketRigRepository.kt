@@ -3,6 +3,7 @@ package com.arrazyfathan.pocketrig.domain.repository
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import kotlinx.coroutines.flow.Flow
 
 interface PocketRigRepository {
@@ -41,6 +42,7 @@ interface PocketRigRepository {
     fun setDynamicColor(enabled: Boolean)
     fun setColorTheme(theme: RigColorTheme)
     fun setAppIconTheme(theme: RigColorTheme)
+    fun setToastPosition(position: RigToastPosition)
 
     suspend fun attemptSelfGrant(): Pair<Boolean, String>
 }

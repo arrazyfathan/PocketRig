@@ -6,6 +6,8 @@ import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 
 enum class QuickTileType {
     MODE_SWITCH,
@@ -68,6 +70,7 @@ sealed interface PocketRigIntent {
     data class SetDynamicColor(val enabled: Boolean) : PocketRigIntent
     data class SelectColorTheme(val theme: RigColorTheme) : PocketRigIntent
     data class SelectAppIconTheme(val theme: RigColorTheme) : PocketRigIntent
+    data class SelectToastPosition(val position: RigToastPosition) : PocketRigIntent
     data object AttemptAutoGrant : PocketRigIntent
     data object CopyAdbCommand : PocketRigIntent
     data object CopyWirelessAdbCommand : PocketRigIntent
@@ -79,7 +82,11 @@ sealed interface PocketRigIntent {
 }
 
 sealed interface PocketRigEffect {
-    data class ShowSnackbar(val message: String) : PocketRigEffect
+    data class ShowToast(
+        val title: String,
+        val description: String,
+        val tone: RigToastTone = RigToastTone.INFO,
+    ) : PocketRigEffect
     data class CopyToClipboard(val label: String, val text: String) : PocketRigEffect
     data object NavigateToHome : PocketRigEffect
     data class PromptAddQuickTile(val type: QuickTileType) : PocketRigEffect
