@@ -1,8 +1,8 @@
 package com.arrazyfathan.pocketrig.domain.model
 
-enum class RigToastPosition(val key: String, val label: String) {
-    TOP("top", "Top"),
-    BOTTOM("bottom", "Bottom")
+enum class RigToastPosition(val key: String) {
+    TOP("top"),
+    BOTTOM("bottom")
     ;
 
     companion object {

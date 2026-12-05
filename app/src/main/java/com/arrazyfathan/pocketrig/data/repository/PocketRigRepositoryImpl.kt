@@ -4,6 +4,7 @@ import android.content.Context
 import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
 import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
+import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
@@ -249,9 +250,9 @@ class PocketRigRepositoryImpl(
         refresh()
     }
 
-    override suspend fun attemptSelfGrant(): Pair<Boolean, String> {
+    override suspend fun attemptSelfGrant(): PermissionGrantResult {
         val result = permissionGranter.attemptSelfGrant()
-        if (result.first && prefs.isAutoLockEnabled) {
+        if (result.isGranted && prefs.isAutoLockEnabled) {
             enforceAnimationScale()
             ScaleGuardJobService.schedule(context)
         }

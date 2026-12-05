@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:maxLines="1"
-            android:text="Pocket"
+            android:text="@string/profile_pocket_safe_short"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
-            android:text="SAFE"
+            android:text="@string/widget_circle_safe"
             android:textColor="#B8FFFFFF"
             android:textSize="10sp"
             android:textStyle="bold" />

@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -235,16 +237,18 @@ fun MinimalPermissionBanner(
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
-                        text = "One-Time Setup Required",
+                        text = stringResource(R.string.permission_banner_title),
                         style = MaterialTheme.typography.titleLargeEmphasized,
                         color = palette.onCanvasPrimary
                     )
                     Text(
-                        text = if (isShizukuInstalled) {
-                            "Pocket Rig needs system settings permission once. Tap Auto-Grant if rooted, or copy and run the command in Shizuku or your computer's terminal."
-                        } else {
-                            "Pocket Rig needs system settings permission once so it can toggle Developer Options and animations. Connect your phone to a computer and run this command once."
-                        },
+                        text = stringResource(
+                            if (isShizukuInstalled) {
+                                R.string.permission_banner_desc_shizuku
+                            } else {
+                                R.string.permission_banner_desc_adb
+                            }
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.onCanvasSecondary
                     )
@@ -280,7 +284,7 @@ fun MinimalPermissionBanner(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "Auto-Grant (Root)",
+                        text = stringResource(R.string.permission_banner_auto_grant),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.sheetInk
                     )
@@ -295,7 +299,7 @@ fun MinimalPermissionBanner(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Copy Command",
+                        text = stringResource(R.string.permission_banner_copy_command),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.onCanvasPrimary
                     )

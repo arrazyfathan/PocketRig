@@ -36,6 +36,7 @@ import com.arrazyfathan.pocketrig.presentation.screen.PocketRigRoute
 import com.arrazyfathan.pocketrig.presentation.theme.PocketRigTheme
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.theme.splashThemeRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import com.arrazyfathan.pocketrig.service.DevModeTileService
 import com.arrazyfathan.pocketrig.service.ProfileCycleTileService
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
@@ -152,7 +153,7 @@ class MainActivity : ComponentActivity() {
         Toast
             .makeText(
                 this,
-                "Pocket Rig switched to ${targetProfile.title}",
+                getString(R.string.sys_toast_switched_profile, getString(targetProfile.titleRes())),
                 Toast.LENGTH_SHORT
             ).show()
     }
@@ -161,7 +162,7 @@ class MainActivity : ComponentActivity() {
         Toast
             .makeText(
                 this,
-                "Pocket Safe is on — ready for banking & payment apps",
+                getString(R.string.sys_toast_pocket_safe_home),
                 Toast.LENGTH_SHORT
             ).show()
         val homeIntent =
@@ -186,7 +187,7 @@ class MainActivity : ComponentActivity() {
             Toast
                 .makeText(
                     this,
-                    "Long-press your home screen and open Widgets to add Pocket Rig",
+                    getString(R.string.sys_toast_pin_widget_manual),
                     Toast.LENGTH_LONG
                 ).show()
         }
@@ -216,14 +217,14 @@ class MainActivity : ComponentActivity() {
             QuickTileType.MODE_SWITCH -> {
                 requestQuickSettingsTile(
                     serviceClass = DevModeTileService::class.java,
-                    label = "Pocket Rig"
+                    label = getString(R.string.qs_tile_toggle_label)
                 )
             }
 
             QuickTileType.PROFILE_CYCLE -> {
                 requestQuickSettingsTile(
                     serviceClass = ProfileCycleTileService::class.java,
-                    label = "Rig Mode"
+                    label = getString(R.string.qs_tile_cycle_label)
                 )
             }
         }
@@ -244,9 +245,9 @@ class MainActivity : ComponentActivity() {
                     SurfaceSyncNotifier.notifyAll(this)
                     val msg =
                         if (resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-                            "$label is already in your Quick Settings panel"
+                            getString(R.string.sys_toast_tile_already_added, label)
                         } else {
-                            "$label added to your Quick Settings panel"
+                            getString(R.string.sys_toast_tile_added, label)
                         }
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 }
@@ -255,7 +256,7 @@ class MainActivity : ComponentActivity() {
             Toast
                 .makeText(
                     this,
-                    "Swipe down twice and tap Edit in Quick Settings to add $label",
+                    getString(R.string.sys_toast_tile_manual, label),
                     Toast.LENGTH_LONG
                 ).show()
         }

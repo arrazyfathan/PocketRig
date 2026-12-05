@@ -1,10 +1,13 @@
 package com.arrazyfathan.pocketrig.presentation.mvi
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.domain.usecase.GrantPermissionUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
@@ -13,6 +16,11 @@ import com.arrazyfathan.pocketrig.domain.usecase.UpdateMotionScaleUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
+import com.arrazyfathan.pocketrig.presentation.util.UiText
+import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
+import com.arrazyfathan.pocketrig.presentation.util.labelRes
+import com.arrazyfathan.pocketrig.presentation.util.messageRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -141,26 +149,32 @@ class PocketRigViewModel(
     private fun handleSelectProfile(profile: RigProfile) {
         withSecurePermission {
             switchRigProfile(profile)
-            val (title, desc, tone) = when (profile) {
+            val (titleRes, descRes, tone) = when (profile) {
                 RigProfile.POCKET_SAFE -> Triple(
-                    "Pocket Safe Active",
-                    "Developer Options, ADB & QA overlays are hidden for banking apps.",
+                    R.string.toast_pocket_safe_title,
+                    R.string.toast_pocket_safe_desc,
                     RigToastTone.SUCCESS
                 )
 
                 RigProfile.DESK_RIG -> Triple(
-                    "Desk Rig Active",
-                    "USB Debugging & Stay Awake are enabled for coding.",
+                    R.string.toast_desk_rig_title,
+                    R.string.toast_desk_rig_desc,
                     RigToastTone.INFO
                 )
 
                 RigProfile.QA_INSPECTOR -> Triple(
-                    "QA Inspector Active",
-                    "Show Taps & 2.0x slow-motion transitions are on.",
+                    R.string.toast_qa_inspector_title,
+                    R.string.toast_qa_inspector_desc,
                     RigToastTone.WARNING
                 )
             }
-            sendEffect(PocketRigEffect.ShowToast(title, desc, tone))
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(titleRes),
+                    description = UiText.StringResource(descRes),
+                    tone = tone
+                )
+            )
         }
     }
 
@@ -169,12 +183,17 @@ class PocketRigViewModel(
             val next = switchRigProfile.togglePocketAndDesk()
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "${next.title} Active",
-                    description = if (next == RigProfile.DESK_RIG) {
-                        "USB Debugging & Stay Awake enabled."
-                    } else {
-                        "Developer Options turned off — banking ready."
-                    },
+                    title = UiText.StringResource(
+                        R.string.toast_profile_active_title,
+                        UiText.StringResource(next.titleRes())
+                    ),
+                    description = UiText.StringResource(
+                        if (next == RigProfile.DESK_RIG) {
+                            R.string.toast_toggle_desk_desc
+                        } else {
+                            R.string.toast_toggle_pocket_desc
+                        }
+                    ),
                     tone = if (next == RigProfile.POCKET_SAFE) RigToastTone.SUCCESS else RigToastTone.INFO
                 )
             )
@@ -193,14 +212,14 @@ class PocketRigViewModel(
         sendEffect(
             if (enabled) {
                 PocketRigEffect.ShowToast(
-                    title = "USB Unplug Protection On",
-                    description = "Unplugging USB automatically switches back to Pocket Safe.",
+                    title = UiText.StringResource(R.string.toast_usb_unplug_on_title),
+                    description = UiText.StringResource(R.string.toast_usb_unplug_on_desc),
                     tone = RigToastTone.SUCCESS
                 )
             } else {
                 PocketRigEffect.ShowToast(
-                    title = "USB Unplug Protection Off",
-                    description = "Developer Options will stay as-is when you unplug USB.",
+                    title = UiText.StringResource(R.string.toast_usb_unplug_off_title),
+                    description = UiText.StringResource(R.string.toast_usb_unplug_off_desc),
                     tone = RigToastTone.INFO
                 )
             }
@@ -210,22 +229,32 @@ class PocketRigViewModel(
     private fun handleAutoRevertMinutes(minutes: Int) {
         updateWorkstation.setAutoRevertMinutes(minutes)
         val (title, desc) = when {
-            minutes <= 0 -> "Auto-Return Turned Off" to "Pocket Rig will stay in your selected mode."
+            minutes <= 0 -> {
+                UiText.StringResource(R.string.toast_auto_return_off_title) to
+                    UiText.StringResource(R.string.toast_auto_return_off_desc)
+            }
 
-            minutes == 1 -> "Auto-Return Set (1m)" to "Will switch back to Pocket Safe in 1 minute."
-
-            minutes < 60 -> "Auto-Return Set (${minutes}m)" to "Will switch back to Pocket Safe in $minutes minutes."
+            minutes < 60 -> {
+                UiText.StringResource(R.string.toast_auto_return_set_title, formatDurationShortUiText(minutes)) to
+                    UiText.StringResource(
+                        R.string.toast_auto_return_set_desc,
+                        UiText.PluralResource(R.plurals.duration_minutes, minutes)
+                    )
+            }
 
             minutes % 60 == 0 -> {
-                val h = minutes / 60
-                val unit = if (h == 1) "hour" else "hours"
-                "Auto-Return Set (${h}h)" to "Will switch back to Pocket Safe in $h $unit."
+                val hours = minutes / 60
+                UiText.StringResource(R.string.toast_auto_return_set_title, formatDurationShortUiText(minutes)) to
+                    UiText.StringResource(
+                        R.string.toast_auto_return_set_desc,
+                        UiText.PluralResource(R.plurals.duration_hours, hours)
+                    )
             }
 
             else -> {
-                val h = minutes / 60
-                val m = minutes % 60
-                "Auto-Return Set (${h}h ${m}m)" to "Will switch back to Pocket Safe in ${h}h ${m}m."
+                val shortLabel = formatDurationShortUiText(minutes)
+                UiText.StringResource(R.string.toast_auto_return_set_title, shortLabel) to
+                    UiText.StringResource(R.string.toast_auto_return_set_desc, shortLabel)
             }
         }
         sendEffect(
@@ -238,12 +267,12 @@ class PocketRigViewModel(
     }
 
     private fun handleShowTaps(enabled: Boolean) {
-        if (!requireWriteSettings("toggle Show Touch Taps")) return
+        if (!requireWriteSettings(R.string.toast_write_settings_show_taps_desc)) return
         if (!updateQaInspector.setShowTaps(enabled)) {
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "Restricted by Android",
-                    description = "Opening Developer Options to toggle Show Taps manually.",
+                    title = UiText.StringResource(R.string.toast_restricted_title),
+                    description = UiText.StringResource(R.string.toast_restricted_show_taps_desc),
                     tone = RigToastTone.WARNING
                 )
             )
@@ -252,12 +281,12 @@ class PocketRigViewModel(
     }
 
     private fun handlePointerLocation(enabled: Boolean) {
-        if (!requireWriteSettings("toggle Pointer Coordinates")) return
+        if (!requireWriteSettings(R.string.toast_write_settings_pointer_desc)) return
         if (!updateQaInspector.setPointerLocation(enabled)) {
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "Restricted by Android",
-                    description = "Opening Developer Options to toggle Pointer Coordinates manually.",
+                    title = UiText.StringResource(R.string.toast_restricted_title),
+                    description = UiText.StringResource(R.string.toast_restricted_pointer_desc),
                     tone = RigToastTone.WARNING
                 )
             )
@@ -270,12 +299,12 @@ class PocketRigViewModel(
             if (updateQaInspector.setForceRtl(enabled)) {
                 sendEffect(
                     PocketRigEffect.ShowToast(
-                        title = if (enabled) "Force RTL Enabled" else "Force RTL Disabled",
-                        description = if (enabled) {
-                            "Switch or reopen apps to preview mirrored layouts."
-                        } else {
-                            "Screen layouts restored to Left-to-Right."
-                        },
+                        title = UiText.StringResource(
+                            if (enabled) R.string.toast_rtl_enabled_title else R.string.toast_rtl_disabled_title
+                        ),
+                        description = UiText.StringResource(
+                            if (enabled) R.string.toast_rtl_enabled_desc else R.string.toast_rtl_disabled_desc
+                        ),
                         tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
                     )
                 )
@@ -284,7 +313,7 @@ class PocketRigViewModel(
     }
 
     private fun handleSelectFontScale(scale: Float) {
-        if (!requireWriteSettings("change system text size")) return
+        if (!requireWriteSettings(R.string.toast_write_settings_font_desc)) return
         updateQaInspector.setFontScale(scale)
     }
 
@@ -300,8 +329,8 @@ class PocketRigViewModel(
         }
         sendEffect(
             PocketRigEffect.ShowToast(
-                title = "QA Overlays Reset",
-                description = "Touch taps, pointer coordinates, RTL & text size restored.",
+                title = UiText.StringResource(R.string.toast_qa_reset_title),
+                description = UiText.StringResource(R.string.toast_qa_reset_desc),
                 tone = RigToastTone.SUCCESS
             )
         )
@@ -317,8 +346,11 @@ class PocketRigViewModel(
                 repository.setColorTheme(intent.theme)
                 sendEffect(
                     PocketRigEffect.ShowToast(
-                        title = "${intent.theme.label} Theme Applied",
-                        description = "Colors updated instantly without restarting Pocket Rig.",
+                        title = UiText.StringResource(
+                            R.string.toast_theme_applied_title,
+                            UiText.StringResource(intent.theme.labelRes())
+                        ),
+                        description = UiText.StringResource(R.string.toast_theme_applied_desc),
                         tone = RigToastTone.SUCCESS
                     )
                 )
@@ -328,8 +360,11 @@ class PocketRigViewModel(
                 repository.setAppIconTheme(intent.theme)
                 sendEffect(
                     PocketRigEffect.ShowToast(
-                        title = "Updating App Icon",
-                        description = "Switching launcher icon to ${intent.theme.label}…",
+                        title = UiText.StringResource(R.string.toast_icon_updating_title),
+                        description = UiText.StringResource(
+                            R.string.toast_icon_updating_desc,
+                            UiText.StringResource(intent.theme.labelRes())
+                        ),
                         tone = RigToastTone.INFO
                     )
                 )
@@ -337,11 +372,17 @@ class PocketRigViewModel(
 
             is PocketRigIntent.SelectToastPosition -> {
                 repository.setToastPosition(intent.position)
+                val descRes = when (intent.position) {
+                    RigToastPosition.TOP -> R.string.toast_position_updated_top_desc
+                    RigToastPosition.BOTTOM -> R.string.toast_position_updated_bottom_desc
+                }
                 sendEffect(
                     PocketRigEffect.ShowToast(
-                        title = "Toast Position: ${intent.position.label}",
-                        description = "Notifications now appear at the ${intent.position.label.lowercase()} " +
-                            "of the screen. Swipe to dismiss.",
+                        title = UiText.StringResource(
+                            R.string.toast_position_updated_title,
+                            UiText.StringResource(intent.position.labelRes())
+                        ),
+                        description = UiText.StringResource(descRes),
                         tone = RigToastTone.INFO
                     )
                 )
@@ -370,17 +411,23 @@ class PocketRigViewModel(
     private fun handleAttemptAutoGrant() {
         sendEffect(
             PocketRigEffect.CopyToClipboard(
-                label = "ADB Command",
+                label = UiText.StringResource(R.string.clipboard_label_adb),
                 text = RigState.ADB_GRANT_COMMAND
             )
         )
         viewModelScope.launch {
-            val (granted, message) = grantPermission()
+            val result = grantPermission()
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = if (granted) "Permission Granted" else "Setup Command Copied",
-                    description = message,
-                    tone = if (granted) RigToastTone.SUCCESS else RigToastTone.WARNING
+                    title = UiText.StringResource(
+                        if (result.isGranted) {
+                            R.string.toast_permission_granted_title
+                        } else {
+                            R.string.toast_setup_command_copied_title
+                        }
+                    ),
+                    description = UiText.StringResource(result.messageRes()),
+                    tone = if (result.isGranted) RigToastTone.SUCCESS else RigToastTone.WARNING
                 )
             )
         }
@@ -389,14 +436,14 @@ class PocketRigViewModel(
     private fun handleCopyAdbCommand() {
         sendEffect(
             PocketRigEffect.CopyToClipboard(
-                label = "ADB Command",
+                label = UiText.StringResource(R.string.clipboard_label_adb),
                 text = RigState.ADB_GRANT_COMMAND
             )
         )
         sendEffect(
             PocketRigEffect.ShowToast(
-                title = "ADB Command Copied",
-                description = "Run it once in your computer's terminal or Shizuku.",
+                title = UiText.StringResource(R.string.toast_adb_copied_title),
+                description = UiText.StringResource(R.string.toast_adb_copied_desc),
                 tone = RigToastTone.SUCCESS
             )
         )
@@ -408,34 +455,34 @@ class PocketRigViewModel(
             val cmd = "adb connect $ip:"
             sendEffect(
                 PocketRigEffect.CopyToClipboard(
-                    label = "Wireless ADB",
+                    label = UiText.StringResource(R.string.clipboard_label_wireless_adb),
                     text = cmd
                 )
             )
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "Wireless ADB Copied",
-                    description = cmd,
+                    title = UiText.StringResource(R.string.toast_wireless_adb_copied_title),
+                    description = UiText.DynamicString(cmd),
                     tone = RigToastTone.SUCCESS
                 )
             )
         } else {
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "No Wi-Fi Connection",
-                    description = "Connect to Wi-Fi first to copy your wireless ADB address.",
+                    title = UiText.StringResource(R.string.toast_no_wifi_title),
+                    description = UiText.StringResource(R.string.toast_no_wifi_desc),
                     tone = RigToastTone.WARNING
                 )
             )
         }
     }
 
-    private fun requireWriteSettings(actionDescription: String): Boolean {
+    private fun requireWriteSettings(@StringRes descriptionRes: Int): Boolean {
         if (observeRigState.current().hasWriteSettingsPermission) return true
         sendEffect(
             PocketRigEffect.ShowToast(
-                title = "Permission Required",
-                description = "Allow 'Modify system settings' once to $actionDescription.",
+                title = UiText.StringResource(R.string.toast_write_settings_required_title),
+                description = UiText.StringResource(descriptionRes),
                 tone = RigToastTone.WARNING
             )
         )
@@ -448,8 +495,8 @@ class PocketRigViewModel(
             observeRigState.refresh()
             sendEffect(
                 PocketRigEffect.ShowToast(
-                    title = "ADB Permission Needed",
-                    description = "Grant WRITE_SECURE_SETTINGS via ADB or Root first.",
+                    title = UiText.StringResource(R.string.toast_adb_permission_needed_title),
+                    description = UiText.StringResource(R.string.toast_adb_permission_needed_desc),
                     tone = RigToastTone.WARNING
                 )
             )

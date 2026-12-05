@@ -191,7 +191,7 @@
         <receiver
             android:name=".widget.PocketRigWidgetReceiver"
             android:exported="true"
-            android:label="Pocket Rig Switcher">
+            android:label="@string/widget_switcher_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.arrazyfathan.pocketrig.action.REFRESH_WIDGET" />
@@ -204,7 +204,7 @@
         <receiver
             android:name=".widget.PocketRigCircleWidgetReceiver"
             android:exported="true"
-            android:label="Pocket Rig Circle">
+            android:label="@string/widget_circle_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.arrazyfathan.pocketrig.action.REFRESH_WIDGET" />
@@ -228,7 +228,7 @@
             android:name=".service.DevModeTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="Pocket Rig"
+            android:label="@string/qs_tile_toggle_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -242,7 +242,7 @@
             android:name=".service.ProfileCycleTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="Rig Mode"
+            android:label="@string/qs_tile_cycle_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

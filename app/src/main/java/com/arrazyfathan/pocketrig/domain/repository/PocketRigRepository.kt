@@ -1,5 +1,6 @@
 package com.arrazyfathan.pocketrig.domain.repository
 
+import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
@@ -40,5 +41,5 @@ interface PocketRigRepository {
     fun setAppIconTheme(theme: RigColorTheme)
     fun setToastPosition(position: RigToastPosition)
 
-    suspend fun attemptSelfGrant(): Pair<Boolean, String>
+    suspend fun attemptSelfGrant(): PermissionGrantResult
 }

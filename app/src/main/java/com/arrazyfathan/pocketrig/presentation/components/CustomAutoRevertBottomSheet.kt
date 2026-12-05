@@ -32,11 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
 import kotlin.math.roundToInt
 
 private const val MIN_CUSTOM_MINUTES = 1
@@ -44,18 +48,10 @@ private const val MAX_CUSTOM_MINUTES = 480
 private val QUICK_CUSTOM_PRESETS = listOf(5, 10, 45, 90, 120, 240)
 
 /**
- * Formats minutes into a compact label for chips & headers (e.g., 45 -> "45m", 90 -> "1h 30m", 120 -> "2h").
+ * Formats minutes into a compact localized label for chips & headers (e.g., 45 -> "45m", 90 -> "1h 30m", 120 -> "2h").
  */
-fun formatDurationLabel(minutes: Int): String {
-    if (minutes <= 0) return "Off"
-    val hours = minutes / 60
-    val remMins = minutes % 60
-    return when {
-        hours == 0 -> "${minutes}m"
-        remMins == 0 -> "${hours}h"
-        else -> "${hours}h ${remMins}m"
-    }
-}
+@Composable
+fun formatDurationLabel(minutes: Int): String = formatDurationShortUiText(minutes).asString()
 
 /**
  * Modal Bottom Sheet for picking a custom Auto-Return to Pocket Safe timer duration (1m–8h).
@@ -96,13 +92,12 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Custom Auto-Return",
+                    text = stringResource(R.string.custom_timer_title),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = Color.White
                 )
                 Text(
-                    text = "Set how long Pocket Rig waits before automatically " +
-                        "returning to Pocket Safe (1 min – 8 hours).",
+                    text = stringResource(R.string.custom_timer_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.68f)
                 )
@@ -124,7 +119,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 StepButton(
-                    label = "-5m",
+                    label = stringResource(R.string.custom_timer_step_minus),
                     onClick = { updateMinutes(selectedMinutes - 5) }
                 )
 
@@ -138,14 +133,18 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                         color = Color.White
                     )
                     Text(
-                        text = if (selectedMinutes == 1) "1 minute" else "$selectedMinutes minutes",
+                        text = pluralStringResource(
+                            R.plurals.duration_minutes,
+                            selectedMinutes,
+                            selectedMinutes
+                        ),
                         style = MonoTelemetryStyle,
                         color = Color.White.copy(alpha = 0.6f)
                     )
                 }
 
                 StepButton(
-                    label = "+5m",
+                    label = stringResource(R.string.custom_timer_step_plus),
                     onClick = { updateMinutes(selectedMinutes + 5) }
                 )
             }
@@ -167,12 +166,12 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "1m",
+                        text = stringResource(R.string.custom_timer_slider_min),
                         style = MonoTelemetryStyle,
                         color = Color.White.copy(alpha = 0.5f)
                     )
                     Text(
-                        text = "3h",
+                        text = stringResource(R.string.custom_timer_slider_max),
                         style = MonoTelemetryStyle,
                         color = Color.White.copy(alpha = 0.5f)
                     )
@@ -182,7 +181,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
             // Quick Custom Presets
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Quick picks",
+                    text = stringResource(R.string.custom_timer_quick_picks),
                     style = MaterialTheme.typography.labelLargeEmphasized,
                     color = Color.White.copy(alpha = 0.72f)
                 )
@@ -228,12 +227,20 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Exact minutes (1–480)") },
-                suffix = { Text("min", style = MonoTelemetryStyle) },
+                label = { Text(stringResource(R.string.custom_timer_input_label)) },
+                suffix = { Text(stringResource(R.string.custom_timer_input_suffix), style = MonoTelemetryStyle) },
                 singleLine = true,
                 isError = textInput.isNotEmpty() && !isValid,
                 supportingText = if (textInput.isNotEmpty() && !isValid) {
-                    { Text("Enter a value between $MIN_CUSTOM_MINUTES and $MAX_CUSTOM_MINUTES minutes") }
+                    {
+                        Text(
+                            stringResource(
+                                R.string.custom_timer_input_error,
+                                MIN_CUSTOM_MINUTES,
+                                MAX_CUSTOM_MINUTES
+                            )
+                        )
+                    }
                 } else {
                     null
                 },
@@ -267,7 +274,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.common_cancel),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = Color.White
                     )
@@ -287,8 +294,8 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                 ) {
                     Text(
                         text = parsedInput?.takeIf { isValid }?.let {
-                            "Set ${formatDurationLabel(it)}"
-                        } ?: "Set Timer",
+                            stringResource(R.string.custom_timer_set_value_button, formatDurationLabel(it))
+                        } ?: stringResource(R.string.custom_timer_set_button),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = if (isValid) palette.onPrimaryAccent else Color.White.copy(alpha = 0.45f)
                     )

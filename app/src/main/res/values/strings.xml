@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- App Identity & Launcher Shortcuts -->
     <string name="app_name">Pocket Rig</string>
+    <string name="widget_switcher_label">Pocket Rig Switcher</string>
+    <string name="widget_circle_label">Pocket Rig Circle</string>
     <string name="widget_description">Switch your phone between Pocket Safe (banking ready), Desk Rig (ADB on), and QA Inspector in one tap.</string>
     <string name="widget_circle_description">Minimal circle button — tap to cycle between Pocket Safe, Desk Rig, and QA Inspector.</string>
     <string name="shortcut_banking_short">Pocket Safe</string>
@@ -9,4 +12,292 @@
     <string name="shortcut_dev_long">Turn on USB Debugging &amp; Keep Screen Awake</string>
     <string name="shortcut_qa_short">QA Inspector</string>
     <string name="shortcut_qa_long">Turn on Show Touch Taps &amp; 2.0x Slow Motion</string>
+
+    <!-- Common Labels & Accessibility -->
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_selected">Selected</string>
+    <string name="common_add">Add</string>
+    <string name="common_add_tile">Add Tile</string>
+    <string name="common_allow">Allow</string>
+    <string name="common_custom">Custom</string>
+    <string name="common_reset_all">Reset All</string>
+    <string name="common_scale_format">%1$sx</string>
+    <string name="common_minutes_short">%1$dm</string>
+    <string name="common_hours_short">%1$dh</string>
+    <string name="common_hours_minutes_short">%1$dh %2$dm</string>
+    <string name="common_github">GitHub</string>
+    <string name="cd_github_repository">GitHub repository</string>
+    <string name="cd_switch_light_theme">Switch to light theme</string>
+    <string name="cd_switch_dark_theme">Switch to dark theme</string>
+    <string name="cd_safe_exit_home">Lock to Pocket Safe and go Home</string>
+    <string name="cd_test_animation_speed">Test animation speed</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_workstation">Workstation</string>
+    <string name="tab_inspector">Inspector</string>
+    <string name="tab_motion">Motion</string>
+
+    <!-- Profiles -->
+    <string name="profile_pocket_safe_title">Pocket Safe</string>
+    <string name="profile_pocket_safe_short">Pocket</string>
+    <string name="profile_desk_rig_title">Desk Rig</string>
+    <string name="profile_desk_rig_short">Desk</string>
+    <string name="profile_qa_inspector_title">QA Inspector</string>
+    <string name="profile_qa_inspector_short">QA</string>
+
+    <!-- Color Themes -->
+    <string name="theme_cobalt">Cobalt</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_sky">Sky</string>
+    <string name="theme_obsidian">Obsidian</string>
+    <string name="theme_ceramic">Ceramic</string>
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="theme_violet">Violet</string>
+    <string name="theme_cyan">Cyan</string>
+
+    <!-- Toast Positions -->
+    <string name="toast_position_top">Top</string>
+    <string name="toast_position_bottom">Bottom</string>
+
+    <!-- Hero Control Deck -->
+    <string name="hero_safe_home_button">Safe &amp; Home</string>
+    <string name="hero_desc_pocket_safe">Safe for banking and payment apps. Developer Options and USB debugging are off.</string>
+    <string name="hero_desc_desk_rig">Ready for coding at your desk. USB debugging is on and your screen stays awake while charging.</string>
+    <string name="hero_desc_qa_inspector">Ready for UI review. Touch taps are visible and animations run at %1$sx slow motion.</string>
+    <string name="hero_chip_usb_adb">USB ADB</string>
+    <string name="hero_chip_animation">Animation</string>
+    <string name="hero_chip_copy_wifi_ip">Copy Wi-Fi IP</string>
+    <string name="hero_chip_text_size">Text Size</string>
+    <string name="hero_auto_return_label">Auto-return to Pocket Safe</string>
+    <string name="hero_auto_return_custom_active">Custom • %1$s</string>
+
+    <!-- Permission Setup Banner -->
+    <string name="permission_banner_title">One-Time Setup Required</string>
+    <string name="permission_banner_desc_shizuku">Pocket Rig needs system settings permission once. Tap Auto-Grant if rooted, or copy and run the command in Shizuku or your computer\'s terminal.</string>
+    <string name="permission_banner_desc_adb">Pocket Rig needs system settings permission once so it can toggle Developer Options and animations. Connect your phone to a computer and run this command once.</string>
+    <string name="permission_banner_auto_grant">Auto-Grant (Root)</string>
+    <string name="permission_banner_copy_command">Copy Command</string>
+
+    <!-- Workstation Tab -->
+    <string name="section_developer_controls">Developer &amp; USB Controls</string>
+    <string name="control_dev_options_title">Developer Options</string>
+    <string name="control_dev_options_subtitle">Turn this off before opening banking, payment, or work apps</string>
+    <string name="control_usb_adb_title">USB Debugging (ADB)</string>
+    <string name="control_usb_adb_subtitle">Allow Android Studio to install builds and read Logcat over USB</string>
+    <string name="control_wireless_adb_title">Wireless Debugging</string>
+    <string name="control_wireless_adb_subtitle_connected">Connected on Wi-Fi: adb connect %1$s:&lt;port&gt;</string>
+    <string name="control_wireless_adb_subtitle_default">Deploy and debug over Wi-Fi without plugging in a USB cable</string>
+    <string name="control_wireless_adb_copy_action">Copy ADB IP</string>
+    <string name="control_stay_awake_title">Keep Screen Awake While Charging</string>
+    <string name="control_stay_awake_subtitle">Stops your screen from sleeping at your desk. Turns off in Pocket Safe.</string>
+
+    <string name="section_automatic_safeguards">Automatic Safeguards</string>
+    <string name="control_usb_unplug_title">Return to Pocket Safe on USB Unplug</string>
+    <string name="control_usb_unplug_subtitle">Automatically hides Developer Options when you unplug your phone</string>
+    <string name="control_restore_adb_title">Restore ADB &amp; Stay Awake in Desk Rig</string>
+    <string name="control_restore_adb_subtitle">Automatically re-enables USB Debugging and Stay Awake when switching to Desk Rig</string>
+
+    <string name="section_home_and_qs">Home Screen &amp; Quick Settings</string>
+    <string name="action_switcher_widget_title">Add Switcher Widget (4×2)</string>
+    <string name="action_switcher_widget_subtitle">3-mode pill switcher and animation speed button on your home screen</string>
+    <string name="action_circle_widget_title">Add Minimal Circle Widget (2×2)</string>
+    <string name="action_circle_widget_subtitle">Compact circular button — tap to cycle Pocket Safe, Desk Rig &amp; QA</string>
+    <string name="action_qs_toggle_title">Quick Settings: Pocket / Desk Toggle</string>
+    <string name="action_qs_toggle_subtitle">Switch between Pocket Safe and Desk Rig from your notification shade</string>
+    <string name="action_qs_cycle_title">Quick Settings: Profile Cycle Tile</string>
+    <string name="action_qs_cycle_subtitle">Tap to cycle Pocket Safe → Desk Rig → QA Inspector from Quick Settings</string>
+
+    <!-- Inspector Tab -->
+    <string name="action_write_settings_title">Allow Modify System Settings</string>
+    <string name="action_write_settings_subtitle">Required once by Android for Touch Taps, Pointer Coordinates &amp; Text Size (no PC needed)</string>
+    <string name="section_visual_debug_overlays">Visual Debug Overlays</string>
+    <string name="control_show_taps_title">Show Touch Taps</string>
+    <string name="control_show_taps_subtitle">Displays a dot wherever you tap — ideal for demo videos and bug reports</string>
+    <string name="control_pointer_location_title">Pointer Coordinates Overlay</string>
+    <string name="control_pointer_location_subtitle">Shows live X/Y touch coordinates, crosshairs, and swipe paths on screen</string>
+    <string name="control_force_rtl_title">Force Right-to-Left (RTL) Layout</string>
+    <string name="control_force_rtl_subtitle">Mirrors every screen layout to test Arabic, Hebrew, and RTL localization</string>
+    <string name="inspector_font_scale_desc">Test how apps adapt to larger or smaller system text sizes</string>
+    <string name="inspector_font_scale_reset">Reset 1.0x</string>
+
+    <!-- Motion Tab -->
+    <string name="section_system_animation_speed">System Animation Speed</string>
+    <string name="motion_tag_instant">Instant</string>
+    <string name="motion_tag_snappy">Snappy</string>
+    <string name="motion_tag_default">Default</string>
+    <string name="motion_tag_slow_mo">Slow-Mo</string>
+    <string name="motion_speed_desc">Tap any bar below: 0.5x feels snappier, 2x–5x slows transitions down for QA</string>
+    <string name="motion_test_button">Test (%1$dms)</string>
+    <string name="motion_preview_hint">Tap the bar below to preview current speed</string>
+    <string name="motion_scale_0x" translatable="false">0x</string>
+    <string name="motion_scale_025x" translatable="false">.25</string>
+    <string name="motion_scale_05x" translatable="false">.5x</string>
+    <string name="motion_scale_1x" translatable="false">1x</string>
+    <string name="motion_scale_2x" translatable="false">2x</string>
+    <string name="motion_scale_5x" translatable="false">5x</string>
+    <string name="control_lock_speed_title">Keep Speed Locked in Pocket Safe</string>
+    <string name="control_lock_speed_subtitle">Prevents Android from resetting your preferred animation speed back to 1.0x when Developer Options turns off</string>
+    <string name="control_per_channel_title">Adjust Channels Independently</string>
+    <string name="control_per_channel_subtitle">Set Window, Transition, and Animator animation speeds separately</string>
+    <string name="motion_channel_window">Window Animation Scale</string>
+    <string name="motion_channel_transition">Transition Animation Scale</string>
+    <string name="motion_channel_animator">Animator Duration Scale</string>
+
+    <!-- Home Attribution Footer -->
+    <string name="footer_version">Pocket Rig v%1$s</string>
+    <string name="footer_author">Built by Ar Razy Fathan Rabbani</string>
+
+    <!-- Appearance Bottom Sheet -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_tab_theme">App Theme</string>
+    <string name="appearance_tab_icon">App Icon</string>
+    <string name="appearance_desc_theme">Pick a color theme — updates instantly without closing the app.</string>
+    <string name="appearance_desc_icon">Choose a matching home screen icon for Pocket Rig.</string>
+    <string name="appearance_dynamic_color_title">Use Wallpaper Colors</string>
+    <string name="appearance_dynamic_color_subtitle">Automatically adapt to your Android wallpaper</string>
+    <string name="appearance_swatch_sample" translatable="false">Aa</string>
+    <string name="appearance_toast_position_title">Toast Position</string>
+    <string name="appearance_toast_position_subtitle">Show stacked notifications at top or bottom</string>
+    <string name="appearance_icon_restart_notice">Note: Changing the home screen icon will briefly close Pocket Rig while Android updates your launcher.</string>
+
+    <!-- Custom Auto-Return Bottom Sheet -->
+    <string name="custom_timer_title">Custom Auto-Return</string>
+    <string name="custom_timer_desc">Set how long Pocket Rig waits before automatically returning to Pocket Safe (1 min – 8 hours).</string>
+    <string name="custom_timer_step_minus" translatable="false">-5m</string>
+    <string name="custom_timer_step_plus" translatable="false">+5m</string>
+    <string name="custom_timer_slider_min" translatable="false">1m</string>
+    <string name="custom_timer_slider_max" translatable="false">3h</string>
+    <string name="custom_timer_quick_picks">Quick picks</string>
+    <string name="custom_timer_input_label">Exact minutes (1–480)</string>
+    <string name="custom_timer_input_suffix">min</string>
+    <string name="custom_timer_input_error" tools:ignore="PluralsCandidate">Enter a value between %1$d and %2$d minutes</string>
+    <string name="custom_timer_set_button">Set Timer</string>
+    <string name="custom_timer_set_value_button">Set %1$s</string>
+
+    <!-- Plurals -->
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+
+    <!-- In-App Stacked Toasts (ViewModel) -->
+    <string name="toast_pocket_safe_title">Pocket Safe Active</string>
+    <string name="toast_pocket_safe_desc">Developer Options, ADB &amp; QA overlays are hidden for banking apps.</string>
+    <string name="toast_desk_rig_title">Desk Rig Active</string>
+    <string name="toast_desk_rig_desc">USB Debugging &amp; Stay Awake are enabled for coding.</string>
+    <string name="toast_qa_inspector_title">QA Inspector Active</string>
+    <string name="toast_qa_inspector_desc">Show Taps &amp; 2.0x slow-motion transitions are on.</string>
+    <string name="toast_profile_active_title">%1$s Active</string>
+    <string name="toast_toggle_desk_desc">USB Debugging &amp; Stay Awake enabled.</string>
+    <string name="toast_toggle_pocket_desc">Developer Options turned off — banking ready.</string>
+
+    <string name="toast_usb_unplug_on_title">USB Unplug Protection On</string>
+    <string name="toast_usb_unplug_on_desc">Unplugging USB automatically switches back to Pocket Safe.</string>
+    <string name="toast_usb_unplug_off_title">USB Unplug Protection Off</string>
+    <string name="toast_usb_unplug_off_desc">Developer Options will stay as-is when you unplug USB.</string>
+
+    <string name="toast_auto_return_off_title">Auto-Return Turned Off</string>
+    <string name="toast_auto_return_off_desc">Pocket Rig will stay in your selected mode.</string>
+    <string name="toast_auto_return_set_title">Auto-Return Set (%1$s)</string>
+    <string name="toast_auto_return_set_desc">Will switch back to Pocket Safe in %1$s.</string>
+
+    <string name="toast_restricted_title">Restricted by Android</string>
+    <string name="toast_restricted_show_taps_desc">Opening Developer Options to toggle Show Taps manually.</string>
+    <string name="toast_restricted_pointer_desc">Opening Developer Options to toggle Pointer Coordinates manually.</string>
+
+    <string name="toast_rtl_enabled_title">Force RTL Enabled</string>
+    <string name="toast_rtl_enabled_desc">Switch or reopen apps to preview mirrored layouts.</string>
+    <string name="toast_rtl_disabled_title">Force RTL Disabled</string>
+    <string name="toast_rtl_disabled_desc">Screen layouts restored to Left-to-Right.</string>
+
+    <string name="toast_qa_reset_title">QA Overlays Reset</string>
+    <string name="toast_qa_reset_desc">Touch taps, pointer coordinates, RTL &amp; text size restored.</string>
+
+    <string name="toast_theme_applied_title">%1$s Theme Applied</string>
+    <string name="toast_theme_applied_desc">Colors updated instantly without restarting Pocket Rig.</string>
+    <string name="toast_icon_updating_title">Updating App Icon</string>
+    <string name="toast_icon_updating_desc">Switching launcher icon to %1$s…</string>
+
+    <string name="toast_position_updated_title">Toast Position: %1$s</string>
+    <string name="toast_position_updated_top_desc">Notifications now appear at the top of the screen. Swipe to dismiss.</string>
+    <string name="toast_position_updated_bottom_desc">Notifications now appear at the bottom of the screen. Swipe to dismiss.</string>
+
+    <string name="toast_permission_granted_title">Permission Granted</string>
+    <string name="toast_setup_command_copied_title">Setup Command Copied</string>
+    <string name="toast_adb_copied_title">ADB Command Copied</string>
+    <string name="toast_adb_copied_desc">Run it once in your computer\'s terminal or Shizuku.</string>
+    <string name="toast_wireless_adb_copied_title">Wireless ADB Copied</string>
+    <string name="toast_no_wifi_title">No Wi-Fi Connection</string>
+    <string name="toast_no_wifi_desc">Connect to Wi-Fi first to copy your wireless ADB address.</string>
+    <string name="toast_write_settings_required_title">Permission Required</string>
+    <string name="toast_write_settings_show_taps_desc">Allow \'Modify system settings\' once to toggle Show Touch Taps.</string>
+    <string name="toast_write_settings_pointer_desc">Allow \'Modify system settings\' once to toggle Pointer Coordinates.</string>
+    <string name="toast_write_settings_font_desc">Allow \'Modify system settings\' once to change system text size.</string>
+    <string name="toast_adb_permission_needed_title">ADB Permission Needed</string>
+    <string name="toast_adb_permission_needed_desc">Grant WRITE_SECURE_SETTINGS via ADB or Root first.</string>
+
+    <string name="clipboard_label_adb">ADB Command</string>
+    <string name="clipboard_label_wireless_adb">Wireless ADB</string>
+
+    <!-- Permission Auto-Grant Outcomes -->
+    <string name="grant_already_granted">WRITE_SECURE_SETTINGS is already granted!</string>
+    <string name="grant_via_root">Granted WRITE_SECURE_SETTINGS via Root (su)</string>
+    <string name="grant_via_shell">Granted WRITE_SECURE_SETTINGS via local shell</string>
+    <string name="grant_shizuku_detected">Shizuku detected! Run the copied command in Shizuku / aShell / rish, or via PC ADB.</string>
+    <string name="grant_root_unavailable">Root not available. Command copied — run it once via PC ADB or Wireless ADB.</string>
+
+    <!-- Activity, Services & Receivers System Toasts -->
+    <string name="sys_toast_switched_profile">Pocket Rig switched to %1$s</string>
+    <string name="sys_toast_pocket_safe_home">Pocket Safe is on — ready for banking &amp; payment apps</string>
+    <string name="sys_toast_pin_widget_manual">Long-press your home screen and open Widgets to add Pocket Rig</string>
+    <string name="sys_toast_tile_already_added">%1$s is already in your Quick Settings panel</string>
+    <string name="sys_toast_tile_added">%1$s added to your Quick Settings panel</string>
+    <string name="sys_toast_tile_manual">Swipe down twice and tap Edit in Quick Settings to add %1$s</string>
+    <string name="sys_toast_grant_adb_first">Grant WRITE_SECURE_SETTINGS via ADB first</string>
+    <string name="sys_toast_desk_rig_on">Pocket Rig: Desk Rig ON (ADB &amp; Stay Awake)</string>
+    <string name="sys_toast_pocket_safe_on">Pocket Rig: Pocket Safe (Banking Ready)</string>
+    <string name="sys_toast_profile_active">Pocket Rig: %1$s</string>
+    <string name="sys_toast_auto_reverted">Pocket Rig: Auto-reverted to Pocket Safe Mode</string>
+    <string name="sys_toast_usb_unplugged">Pocket Rig: USB unplugged • Shifted to Pocket Safe</string>
+    <string name="sys_toast_widget_needs_adb">Grant one-time ADB permission in Pocket Rig first</string>
+    <string name="sys_toast_animation_speed">Animation speed: %1$sx</string>
+
+    <!-- Quick Settings Tiles -->
+    <string name="qs_tile_toggle_label">Pocket Rig</string>
+    <string name="qs_tile_cycle_label">Rig Mode</string>
+    <string name="qs_tile_needs_adb">Needs ADB setup</string>
+    <string name="qs_tile_adb_required_desc">ADB permission required</string>
+    <string name="qs_tile_toggle_adb_required_cd">Pocket Rig, ADB permission required</string>
+    <string name="qs_tile_cycle_adb_required_cd">Pocket Rig Mode, ADB permission required</string>
+    <string name="qs_tile_sub_pocket_safe">Safe • Dev OFF</string>
+    <string name="qs_tile_sub_desk_rig">Desk • ADB ON</string>
+    <string name="qs_tile_sub_qa_inspector">QA • 2.0x ON</string>
+    <string name="qs_tile_state_pocket_safe">Pocket Safe, Developer Options off</string>
+    <string name="qs_tile_state_desk_rig">Desk Rig, ADB enabled</string>
+    <string name="qs_tile_state_qa_inspector">QA Inspector active</string>
+    <string name="qs_tile_toggle_cd">Pocket Rig, currently %1$s</string>
+    <string name="qs_tile_cycle_step">Rig Mode (%1$d/3)</string>
+    <string name="qs_tile_cycle_state">%1$s, mode %2$d of 3</string>
+    <string name="qs_tile_cycle_cd">Pocket Rig Mode, currently %1$s</string>
+
+    <!-- Home Screen Widgets & Previews -->
+    <string name="widget_tap_grant_adb">Tap to grant one-time ADB setup</string>
+    <string name="widget_summary_pocket_safe">Pocket Safe • Dev Options OFF</string>
+    <string name="widget_summary_desk_adb_on">Desk Rig • ADB ON</string>
+    <string name="widget_summary_desk_adb_off">Desk Rig • ADB OFF</string>
+    <string name="widget_summary_desk_adb_on_awake">Desk Rig • ADB ON • Stay Awake</string>
+    <string name="widget_summary_desk_adb_off_awake">Desk Rig • ADB OFF • Stay Awake</string>
+    <string name="widget_summary_qa_inspector">QA Inspector • Taps ON • %1$sx</string>
+    <string name="widget_circle_setup">Setup</string>
+    <string name="widget_circle_tap">TAP</string>
+    <string name="widget_circle_safe">SAFE</string>
+    <string name="widget_circle_adb">ADB</string>
+    <string name="widget_preview_speed_sample" translatable="false">0.5x</string>
 </resources>

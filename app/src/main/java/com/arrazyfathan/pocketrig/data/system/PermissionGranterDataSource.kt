@@ -1,6 +1,7 @@
 package com.arrazyfathan.pocketrig.data.system
 
 import android.content.Context
+import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -10,9 +11,9 @@ class PermissionGranterDataSource(private val context: Context, private val syst
         true
     }.getOrDefault(false)
 
-    suspend fun attemptSelfGrant(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+    suspend fun attemptSelfGrant(): PermissionGrantResult = withContext(Dispatchers.IO) {
         if (systemSettings.hasSecureSettingsPermission()) {
-            return@withContext true to "WRITE_SECURE_SETTINGS is already granted!"
+            return@withContext PermissionGrantResult.ALREADY_GRANTED
         }
 
         val grantCmd = "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS"
@@ -24,7 +25,7 @@ class PermissionGranterDataSource(private val context: Context, private val syst
                 .start()
             val exitCode = process.waitFor()
             if (exitCode == 0 && systemSettings.hasSecureSettingsPermission()) {
-                return@withContext true to "Granted WRITE_SECURE_SETTINGS via Root (su)"
+                return@withContext PermissionGrantResult.GRANTED_VIA_ROOT
             }
         }
 
@@ -35,16 +36,15 @@ class PermissionGranterDataSource(private val context: Context, private val syst
                 .start()
             val exitCode = process.waitFor()
             if (exitCode == 0 && systemSettings.hasSecureSettingsPermission()) {
-                return@withContext true to "Granted WRITE_SECURE_SETTINGS via local shell"
+                return@withContext PermissionGrantResult.GRANTED_VIA_SHELL
             }
         }
 
         if (isShizukuInstalled()) {
-            return@withContext false to
-                "Shizuku detected! Run the copied command in Shizuku / aShell / rish, or via PC ADB."
+            return@withContext PermissionGrantResult.SHIZUKU_DETECTED
         }
 
-        false to "Root not available. Command copied — run it once via PC ADB or Wireless ADB."
+        PermissionGrantResult.ROOT_UNAVAILABLE
     }
 
     companion object {

@@ -30,12 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 
 /**
  * Thumb-friendly Pocket Rig Mode Control Deck with clear, plain-English descriptions.
@@ -82,7 +86,7 @@ fun MinimalHeroCard(
                 ) { profile ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = profile.title,
+                            text = stringResource(profile.titleRes()),
                             style = MaterialTheme.typography.headlineLargeEmphasized,
                             color = palette.sheetInk,
                             maxLines = 1,
@@ -90,14 +94,14 @@ fun MinimalHeroCard(
                         )
                         Text(
                             text = when (profile) {
-                                RigProfile.POCKET_SAFE ->
-                                    "Safe for banking and payment apps. Developer Options and USB debugging are off."
+                                RigProfile.POCKET_SAFE -> stringResource(R.string.hero_desc_pocket_safe)
 
-                                RigProfile.DESK_RIG ->
-                                    "Ready for coding at your desk. USB debugging is on and your screen stays awake while charging."
+                                RigProfile.DESK_RIG -> stringResource(R.string.hero_desc_desk_rig)
 
-                                RigProfile.QA_INSPECTOR ->
-                                    "Ready for UI review. Touch taps are visible and animations run at ${rig.targetScale}x slow motion."
+                                RigProfile.QA_INSPECTOR -> stringResource(
+                                    R.string.hero_desc_qa_inspector,
+                                    rig.targetScale.toString()
+                                )
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.sheetInkMuted
@@ -114,12 +118,12 @@ fun MinimalHeroCard(
                     ) {
                         Icon(
                             imageVector = RigIcons.ShieldCheck,
-                            contentDescription = "Lock to Pocket Safe and go Home",
+                            contentDescription = stringResource(R.string.cd_safe_exit_home),
                             tint = palette.sheetInk,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "Safe & Home",
+                            text = stringResource(R.string.hero_safe_home_button),
                             style = MaterialTheme.typography.labelLargeEmphasized,
                             color = palette.sheetInk
                         )
@@ -187,7 +191,7 @@ fun MinimalHeroCard(
                                     .background(if (selected) dotColor else palette.sheetInkMuted.copy(alpha = 0.4f))
                             )
                             Text(
-                                text = profile.shortLabel,
+                                text = stringResource(profile.shortLabelRes()),
                                 style = MaterialTheme.typography.labelLargeEmphasized,
                                 color = textColor,
                                 maxLines = 1
@@ -203,16 +207,18 @@ fun MinimalHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 QuickActionChip(
-                    label = "USB ADB",
-                    value = if (rig.isUsbDebuggingEnabled) "On" else "Off",
+                    label = stringResource(R.string.hero_chip_usb_adb),
+                    value = stringResource(
+                        if (rig.isUsbDebuggingEnabled) R.string.common_on else R.string.common_off
+                    ),
                     highlighted = rig.isUsbDebuggingEnabled,
                     onClick = { onToggleUsbAdb(!rig.isUsbDebuggingEnabled) },
                     modifier = Modifier.weight(1f)
                 )
 
                 QuickActionChip(
-                    label = "Animation",
-                    value = "${rig.targetScale}x",
+                    label = stringResource(R.string.hero_chip_animation),
+                    value = stringResource(R.string.common_scale_format, rig.targetScale.toString()),
                     highlighted = rig.targetScale != 1.0f,
                     onClick = onOpenMotionTab,
                     modifier = Modifier.weight(1f)
@@ -220,7 +226,7 @@ fun MinimalHeroCard(
 
                 if (rig.localIpAddress != null) {
                     QuickActionChip(
-                        label = "Copy Wi-Fi IP",
+                        label = stringResource(R.string.hero_chip_copy_wifi_ip),
                         value = rig.localIpAddress.substringAfterLast('.').let { ".$it" },
                         highlighted = rig.isWirelessDebuggingEnabled,
                         onClick = onCopyWirelessIp,
@@ -228,8 +234,8 @@ fun MinimalHeroCard(
                     )
                 } else {
                     QuickActionChip(
-                        label = "Text Size",
-                        value = "${rig.fontScale}x",
+                        label = stringResource(R.string.hero_chip_text_size),
+                        value = stringResource(R.string.common_scale_format, rig.fontScale.toString()),
                         highlighted = rig.fontScale != 1.0f,
                         onClick = onOpenInspectorTab,
                         modifier = Modifier.weight(1f)
@@ -249,7 +255,7 @@ fun MinimalHeroCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Auto-return to Pocket Safe",
+                        text = stringResource(R.string.hero_auto_return_label),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.sheetInkMuted,
                         modifier = Modifier.weight(1f)
@@ -273,9 +279,12 @@ fun MinimalHeroCard(
                     ) {
                         Text(
                             text = if (isCustomActive) {
-                                "Custom • ${formatDurationLabel(rig.autoRevertMinutes)}"
+                                stringResource(
+                                    R.string.hero_auto_return_custom_active,
+                                    formatDurationLabel(rig.autoRevertMinutes)
+                                )
                             } else {
-                                "Custom"
+                                stringResource(R.string.common_custom)
                             },
                             style = if (isCustomActive) {
                                 MonoTelemetryStyle
@@ -308,7 +317,11 @@ fun MinimalHeroCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (mins == 0) "Off" else "${mins}m",
+                                text = if (mins == 0) {
+                                    stringResource(R.string.common_off)
+                                } else {
+                                    stringResource(R.string.common_minutes_short, mins)
+                                },
                                 style = MonoTelemetryStyle,
                                 color = if (selected) palette.sheetPillBg else palette.sheetInk,
                                 maxLines = 1,

@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
@@ -43,12 +44,15 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.arrazyfathan.pocketrig.MainActivity
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
+import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +80,7 @@ class PocketRigAppWidget : GlanceAppWidget() {
 
 @Composable
 private fun PocketRigWidgetContent(state: RigState) {
+    val context = LocalContext.current
     val palette = paletteForTheme(state.colorTheme)
 
     val outerCanvasBg = palette.canvasMid
@@ -124,7 +129,7 @@ private fun PocketRigWidgetContent(state: RigState) {
                 ) {}
                 Spacer(modifier = GlanceModifier.width(7.dp))
                 Text(
-                    text = "Pocket Rig",
+                    text = context.getString(R.string.app_name),
                     style = TextStyle(
                         color = onCanvasColor,
                         fontSize = 14.sp,
@@ -143,7 +148,7 @@ private fun PocketRigWidgetContent(state: RigState) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "${state.targetScale}x",
+                    text = context.getString(R.string.common_scale_format, state.targetScale.toString()),
                     style = TextStyle(
                         color = onCanvasColor,
                         fontSize = 12.sp,
@@ -168,16 +173,31 @@ private fun PocketRigWidgetContent(state: RigState) {
             // Active Mode Summary Line (Tap opens Pocket Rig)
             Text(
                 text = if (!state.hasPermission) {
-                    "Tap to grant one-time ADB setup"
+                    context.getString(R.string.widget_tap_grant_adb)
                 } else {
                     when (state.activeProfile) {
-                        RigProfile.POCKET_SAFE -> "Pocket Safe • Dev Options OFF"
+                        RigProfile.POCKET_SAFE -> context.getString(R.string.widget_summary_pocket_safe)
 
-                        RigProfile.DESK_RIG ->
-                            "Desk Rig • ADB ${if (state.isUsbDebuggingEnabled) "ON" else "OFF"}" +
-                                if (state.isStayAwakeEnabled) " • Stay Awake" else ""
+                        RigProfile.DESK_RIG -> context.getString(
+                            when {
+                                state.isUsbDebuggingEnabled && state.isStayAwakeEnabled ->
+                                    R.string.widget_summary_desk_adb_on_awake
 
-                        RigProfile.QA_INSPECTOR -> "QA Inspector • Taps ON • ${state.targetScale}x"
+                                state.isUsbDebuggingEnabled ->
+                                    R.string.widget_summary_desk_adb_on
+
+                                state.isStayAwakeEnabled ->
+                                    R.string.widget_summary_desk_adb_off_awake
+
+                                else ->
+                                    R.string.widget_summary_desk_adb_off
+                            }
+                        )
+
+                        RigProfile.QA_INSPECTOR -> context.getString(
+                            R.string.widget_summary_qa_inspector,
+                            state.targetScale.toString()
+                        )
                     }
                 },
                 style = TextStyle(
@@ -225,7 +245,7 @@ private fun PocketRigWidgetContent(state: RigState) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = profile.shortLabel,
+                            text = context.getString(profile.shortLabelRes()),
                             style = TextStyle(
                                 color = if (selected) onActivePillColor else deckInkColor,
                                 fontSize = 12.sp,
@@ -257,7 +277,7 @@ class SelectProfileWidgetAction : ActionCallback {
         repo.applyProfile(target)
         ScaleGuardJobService.schedule(context)
         PocketRigAppWidget().updateAll(context)
-        showToast(context, "Pocket Rig: ${target.title}")
+        showToast(context, context.getString(R.string.sys_toast_profile_active, context.getString(target.titleRes())))
     }
 }
 
@@ -272,7 +292,7 @@ class ToggleModeWidgetAction : ActionCallback {
         val next = switchRigProfile.togglePocketAndDesk()
         ScaleGuardJobService.schedule(context)
         PocketRigAppWidget().updateAll(context)
-        showToast(context, "Pocket Rig: ${next.title}")
+        showToast(context, context.getString(R.string.sys_toast_profile_active, context.getString(next.titleRes())))
     }
 }
 
@@ -292,7 +312,7 @@ class ToggleQaWidgetAction : ActionCallback {
         repo.applyProfile(next)
         ScaleGuardJobService.schedule(context)
         PocketRigAppWidget().updateAll(context)
-        showToast(context, "Pocket Rig: ${next.title}")
+        showToast(context, context.getString(R.string.sys_toast_profile_active, context.getString(next.titleRes())))
     }
 }
 
@@ -306,12 +326,12 @@ class CycleScaleWidgetAction : ActionCallback {
         val nextScale = repo.cycleNextScale()
         ScaleGuardJobService.schedule(context)
         PocketRigAppWidget().updateAll(context)
-        showToast(context, "Animation speed: ${nextScale}x")
+        showToast(context, context.getString(R.string.sys_toast_animation_speed, nextScale.toString()))
     }
 }
 
 private fun openAppForPermission(context: Context) {
-    showToast(context, "Grant one-time ADB permission in Pocket Rig first")
+    showToast(context, context.getString(R.string.sys_toast_widget_needs_adb))
     val launchIntent = Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
     }

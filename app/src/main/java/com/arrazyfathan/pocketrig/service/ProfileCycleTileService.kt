@@ -4,9 +4,11 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 
 class ProfileCycleTileService : TileService() {
 
@@ -27,7 +29,7 @@ class ProfileCycleTileService : TileService() {
         if (!state.hasPermission) {
             Toast.makeText(
                 this,
-                "Grant WRITE_SECURE_SETTINGS via ADB first",
+                getString(R.string.sys_toast_grant_adb_first),
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -40,7 +42,7 @@ class ProfileCycleTileService : TileService() {
 
         Toast.makeText(
             this,
-            "Pocket Rig: ${nextProfile.title}",
+            getString(R.string.sys_toast_profile_active, getString(nextProfile.titleRes())),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -50,37 +52,26 @@ class ProfileCycleTileService : TileService() {
         val state = PocketRigKoin.get<PocketRigRepository>(this).getCurrentState()
         if (!state.hasPermission) {
             tile.state = Tile.STATE_UNAVAILABLE
-            tile.label = "Rig Mode"
+            tile.label = getString(R.string.qs_tile_cycle_label)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                tile.subtitle = "Needs ADB setup"
+                tile.subtitle = getString(R.string.qs_tile_needs_adb)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                tile.stateDescription = "ADB permission required"
+                tile.stateDescription = getString(R.string.qs_tile_adb_required_desc)
             }
-            tile.contentDescription = "Pocket Rig Mode, ADB permission required"
+            tile.contentDescription = getString(R.string.qs_tile_cycle_adb_required_cd)
             tile.updateTile()
             return
         }
 
-        val (stepLabel, stateLabel, accessibilityState) = when (state.activeProfile) {
-            RigProfile.POCKET_SAFE -> Triple(
-                "Rig Mode (1/3)",
-                "Pocket Safe",
-                "Pocket Safe, mode 1 of 3"
-            )
-
-            RigProfile.DESK_RIG -> Triple(
-                "Rig Mode (2/3)",
-                "Desk Rig",
-                "Desk Rig, mode 2 of 3"
-            )
-
-            RigProfile.QA_INSPECTOR -> Triple(
-                "Rig Mode (3/3)",
-                "QA Inspector",
-                "QA Inspector, mode 3 of 3"
-            )
+        val stepNumber = when (state.activeProfile) {
+            RigProfile.POCKET_SAFE -> 1
+            RigProfile.DESK_RIG -> 2
+            RigProfile.QA_INSPECTOR -> 3
         }
+        val stateLabel = getString(state.activeProfile.titleRes())
+        val stepLabel = getString(R.string.qs_tile_cycle_step, stepNumber)
+        val accessibilityState = getString(R.string.qs_tile_cycle_state, stateLabel, stepNumber)
 
         tile.state = if (state.activeProfile != RigProfile.POCKET_SAFE) {
             Tile.STATE_ACTIVE
@@ -94,7 +85,7 @@ class ProfileCycleTileService : TileService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             tile.stateDescription = accessibilityState
         }
-        tile.contentDescription = "Pocket Rig Mode, currently $stateLabel"
+        tile.contentDescription = getString(R.string.qs_tile_cycle_cd, stateLabel)
         tile.updateTile()
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -51,9 +52,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -187,14 +190,15 @@ fun GoFloatingWhiteNavBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
+                    val tabLabel = stringResource(tab.labelRes())
                     Icon(
                         imageVector = icon,
-                        contentDescription = tab.label,
+                        contentDescription = tabLabel,
                         tint = contentTint,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         style = MaterialTheme.typography.labelMediumEmphasized.copy(
                             fontSize = 10.5.sp,
                             letterSpacing = 0.15.sp
@@ -349,11 +353,12 @@ fun GoClubSwitch(
         label = "goSwitchBorder"
     )
 
+    val switchStateDesc = stringResource(if (checked) R.string.common_on else R.string.common_off)
     val clickMod = if (onCheckedChange != null) {
         modifier
             .semantics {
                 role = Role.Switch
-                stateDescription = if (checked) "On" else "Off"
+                stateDescription = switchStateDesc
             }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -426,7 +431,7 @@ fun GoClubSwitch(
 fun <T> GoSteppedBarGauge(
     items: List<T>,
     selectedIndex: Int,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     activeColor: Color = LocalRigPalette.current.sheetInk

@@ -7,6 +7,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.widget.Toast
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
@@ -21,7 +22,7 @@ class AutoRevertJobService : JobService() {
             ScaleGuardJobService.schedule(this)
             Toast.makeText(
                 this,
-                "PocketRig: Auto-reverted to Pocket Safe Mode",
+                getString(R.string.sys_toast_auto_reverted),
                 Toast.LENGTH_SHORT
             ).show()
         }

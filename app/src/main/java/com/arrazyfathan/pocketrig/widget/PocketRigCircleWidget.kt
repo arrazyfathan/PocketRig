@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -40,11 +41,14 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.arrazyfathan.pocketrig.MainActivity
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
+import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
 import kotlinx.coroutines.CoroutineScope
@@ -74,6 +78,7 @@ class PocketRigCircleWidget : GlanceAppWidget() {
 
 @Composable
 private fun PocketRigCircleWidgetContent(state: RigState) {
+    val context = LocalContext.current
     val palette = paletteForTheme(state.colorTheme)
     val dimDotColor = if (palette.isLightCanvas) Color(0x3811121A) else Color(0x4DFFFFFF)
     val primaryText = ColorProvider(day = palette.onCanvasPrimary, night = palette.onCanvasPrimary)
@@ -124,7 +129,11 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
             Spacer(modifier = GlanceModifier.height(6.dp))
 
             Text(
-                text = if (!state.hasPermission) "Setup" else state.activeProfile.shortLabel,
+                text = if (!state.hasPermission) {
+                    context.getString(R.string.widget_circle_setup)
+                } else {
+                    context.getString(state.activeProfile.shortLabelRes())
+                },
                 style = TextStyle(
                     color = primaryText,
                     fontSize = 15.sp,
@@ -137,12 +146,17 @@ private fun PocketRigCircleWidgetContent(state: RigState) {
 
             Text(
                 text = if (!state.hasPermission) {
-                    "TAP"
+                    context.getString(R.string.widget_circle_tap)
                 } else {
                     when (state.activeProfile) {
-                        RigProfile.POCKET_SAFE -> "SAFE"
-                        RigProfile.DESK_RIG -> "ADB"
-                        RigProfile.QA_INSPECTOR -> "${state.targetScale}x"
+                        RigProfile.POCKET_SAFE -> context.getString(R.string.widget_circle_safe)
+
+                        RigProfile.DESK_RIG -> context.getString(R.string.widget_circle_adb)
+
+                        RigProfile.QA_INSPECTOR -> context.getString(
+                            R.string.common_scale_format,
+                            state.targetScale.toString()
+                        )
                     }
                 },
                 style = TextStyle(
@@ -164,7 +178,7 @@ class CycleProfileCircleWidgetAction : ActionCallback {
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(
                     context.applicationContext,
-                    "Grant one-time ADB permission in Pocket Rig first",
+                    context.getString(R.string.sys_toast_widget_needs_adb),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -185,7 +199,7 @@ class CycleProfileCircleWidgetAction : ActionCallback {
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(
                 context.applicationContext,
-                "Pocket Rig: ${next.title}",
+                context.getString(R.string.sys_toast_profile_active, context.getString(next.titleRes())),
                 Toast.LENGTH_SHORT
             ).show()
         }

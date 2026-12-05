@@ -32,7 +32,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import dev.chrisbanes.haze.HazeInput
@@ -107,7 +109,7 @@ fun MinimalTopBar(
                     modifier = Modifier.size(30.dp)
                 )
                 Text(
-                    text = "Pocket Rig",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = palette.onCanvasPrimary
                 )
@@ -147,7 +149,9 @@ fun MinimalTopBar(
                 ) {
                     Icon(
                         imageVector = if (isDarkTheme) RigIcons.Sun else RigIcons.Moon,
-                        contentDescription = if (isDarkTheme) "Switch to light theme" else "Switch to dark theme",
+                        contentDescription = stringResource(
+                            if (isDarkTheme) R.string.cd_switch_light_theme else R.string.cd_switch_dark_theme
+                        ),
                         tint = palette.onCanvasPrimary,
                         modifier = Modifier.size(20.dp)
                     )

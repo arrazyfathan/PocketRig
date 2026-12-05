@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Pocket Rig"
+            android:text="@string/app_name"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -43,7 +43,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="0.5x"
+            android:text="@string/widget_preview_speed_sample"
             android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -67,7 +67,7 @@
             android:maxLines="1"
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
-            android:text="Pocket Safe • Dev Options OFF"
+            android:text="@string/widget_summary_pocket_safe"
             android:textColor="#7B7E91"
             android:textSize="11sp" />
 
@@ -90,7 +90,7 @@
                 android:maxLines="1"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:text="Pocket"
+                android:text="@string/profile_pocket_safe_short"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -103,7 +103,7 @@
                 android:maxLines="1"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:text="Desk"
+                android:text="@string/profile_desk_rig_short"
                 android:textColor="#0E1018"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -116,7 +116,7 @@
                 android:maxLines="1"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:text="QA"
+                android:text="@string/profile_qa_inspector_short"
                 android:textColor="#0E1018"
                 android:textSize="12sp"
                 android:textStyle="bold" />

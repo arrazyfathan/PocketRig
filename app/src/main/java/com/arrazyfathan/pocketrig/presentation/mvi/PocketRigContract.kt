@@ -8,6 +8,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
+import com.arrazyfathan.pocketrig.presentation.util.UiText
 
 enum class QuickTileType {
     MODE_SWITCH,
@@ -79,9 +80,9 @@ sealed interface PocketRigIntent {
 }
 
 sealed interface PocketRigEffect {
-    data class ShowToast(val title: String, val description: String, val tone: RigToastTone = RigToastTone.INFO) :
+    data class ShowToast(val title: UiText, val description: UiText, val tone: RigToastTone = RigToastTone.INFO) :
         PocketRigEffect
-    data class CopyToClipboard(val label: String, val text: String) : PocketRigEffect
+    data class CopyToClipboard(val label: UiText, val text: String) : PocketRigEffect
     data object NavigateToHome : PocketRigEffect
     data class PromptAddQuickTile(val type: QuickTileType) : PocketRigEffect
     data class PromptPinWidget(val type: WidgetPinType) : PocketRigEffect

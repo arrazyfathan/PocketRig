@@ -1,5 +1,6 @@
 package com.arrazyfathan.pocketrig.presentation.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,18 +41,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
+import com.arrazyfathan.pocketrig.presentation.util.labelRes
 
-private enum class AppearanceSheetTab(val label: String) {
-    COLOR_THEME("App Theme"),
-    APP_ICON("App Icon")
+private enum class AppearanceSheetTab(@StringRes val labelRes: Int) {
+    COLOR_THEME(R.string.appearance_tab_theme),
+    APP_ICON(R.string.appearance_tab_icon)
 }
 
 /**
@@ -92,16 +96,18 @@ fun ThemePickerBottomSheet(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Appearance",
+                    text = stringResource(R.string.appearance_title),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = Color.White
                 )
                 Text(
-                    text = if (activeTab == AppearanceSheetTab.COLOR_THEME) {
-                        "Pick a color theme — updates instantly without closing the app."
-                    } else {
-                        "Choose a matching home screen icon for Pocket Rig."
-                    },
+                    text = stringResource(
+                        if (activeTab == AppearanceSheetTab.COLOR_THEME) {
+                            R.string.appearance_desc_theme
+                        } else {
+                            R.string.appearance_desc_icon
+                        }
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.68f)
                 )
@@ -128,7 +134,7 @@ fun ThemePickerBottomSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = tab.label,
+                            text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.labelLargeEmphasized,
                             color = if (selected) Color(0xFF10121C) else Color.White.copy(alpha = 0.72f)
                         )
@@ -153,12 +159,12 @@ fun ThemePickerBottomSheet(
                             verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
                             Text(
-                                text = "Use Wallpaper Colors",
+                                text = stringResource(R.string.appearance_dynamic_color_title),
                                 style = MaterialTheme.typography.titleMediumEmphasized,
                                 color = Color.White
                             )
                             Text(
-                                text = "Automatically adapt to your Android wallpaper",
+                                text = stringResource(R.string.appearance_dynamic_color_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.62f)
                             )
@@ -223,7 +229,7 @@ fun ThemePickerBottomSheet(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "Aa",
+                                            text = stringResource(R.string.appearance_swatch_sample),
                                             fontFamily = GabaritoFontFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 32.sp,
@@ -239,7 +245,7 @@ fun ThemePickerBottomSheet(
                                     }
 
                                     Text(
-                                        text = theme.label,
+                                        text = stringResource(theme.labelRes()),
                                         style = MaterialTheme.typography.labelLargeEmphasized,
                                         color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
                                     )
@@ -264,12 +270,12 @@ fun ThemePickerBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = "Toast Position",
+                            text = stringResource(R.string.appearance_toast_position_title),
                             style = MaterialTheme.typography.titleMediumEmphasized,
                             color = Color.White
                         )
                         Text(
-                            text = "Show stacked notifications at top or bottom",
+                            text = stringResource(R.string.appearance_toast_position_subtitle),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.62f)
                         )
@@ -293,7 +299,7 @@ fun ThemePickerBottomSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = pos.label,
+                                    text = stringResource(pos.labelRes()),
                                     style = MaterialTheme.typography.labelMediumEmphasized,
                                     color = if (isSelected) palette.onPrimaryAccent else Color.White.copy(alpha = 0.7f)
                                 )
@@ -324,8 +330,7 @@ fun ThemePickerBottomSheet(
                         modifier = Modifier.size(19.dp)
                     )
                     Text(
-                        text = "Note: Changing the home screen icon will briefly close " +
-                            "Pocket Rig while Android updates your launcher.",
+                        text = stringResource(R.string.appearance_icon_restart_notice),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFFFE7B8)
                     )
@@ -396,7 +401,7 @@ fun ThemePickerBottomSheet(
                                     }
 
                                     Text(
-                                        text = theme.label,
+                                        text = stringResource(theme.labelRes()),
                                         style = MaterialTheme.typography.labelLargeEmphasized,
                                         color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
                                     )
@@ -424,7 +429,7 @@ private fun SelectedCheckBadge() {
     ) {
         Icon(
             imageVector = Icons.Filled.Check,
-            contentDescription = "Selected",
+            contentDescription = stringResource(R.string.common_selected),
             tint = Color(0xFF10121C),
             modifier = Modifier.size(18.dp)
         )
