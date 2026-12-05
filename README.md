@@ -1,5 +1,11 @@
+<p align="center">
+  <img src="./media/banner.png" alt="Pocket Rig — Switch your daily-driver Android phone between Pocket Safe, Desk Rig, and QA Inspector in one tap" width="100%" />
+</p>
+
 # Pocket Rig
 
+[![CI Quality & Tests](https://github.com/arrazyfathan/PocketRig/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arrazyfathan/PocketRig/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/arrazyfathan/PocketRig?label=Release&color=272BFF)](https://github.com/arrazyfathan/PocketRig/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-API%2026%E2%80%9337-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203%20Expressive-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
@@ -253,8 +259,11 @@ pocket-rig/
 ├── config/
 │   └── detekt/
 │       └── detekt.yml                               # Compose-tuned Detekt static analysis config
+├── AGENTS.md                                        # Architecture, DI & design system rules for contributors/agents
 ├── LICENSE                                          # MIT License
 ├── README.md
+├── media/
+│   └── banner.png                                   # Product showcase banner & app screenshots
 ├── release-notes/
 │   └── v1.0.0.md                                    # Tag-matched GitHub Release notes
 ├── version.properties                               # Semantic Versioning source of truth

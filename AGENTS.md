@@ -1,0 +1,124 @@
+# AGENTS.md — Pocket Rig Development Guidelines
+
+This document defines the architecture, design system, platform invariants, and code quality standards for **Pocket Rig** (`com.arrazyfathan.pocketrig`). All automated agents and contributors working in this repository must follow these rules.
+
+---
+
+## 1. Project Identity & Toolchain
+
+- **App Name:** Pocket Rig
+- **Package / `applicationId` / Namespace:** `com.arrazyfathan.pocketrig`
+- **Core Stack:** Kotlin `2.4.21` · Coroutines `1.11.0` · Jetpack Compose (`Compose BOM 2026.09.00`) · Material 3 Expressive (`1.5.0-alpha22`) · Haze `2.1.0` · Jetpack Glance `1.2.0` · Koin `4.2.2`
+- **Build Tooling:** Gradle `9.9.1` · AGP `9.5.1` · `minSdk = 26` · `compileSdk / targetSdk = 37` · Java 17 bytecode (`JDK 21` on CI)
+- **Privacy & Offline Invariant:** Pocket Rig is **100% offline**. Never add `android.permission.INTERNET`, analytics SDKs, crash telemetry, or remote network calls.
+
+---
+
+## 2. Architecture & MVI Rules
+
+Pocket Rig follows **Clean Architecture + MVI**:
+
+```text
+domain/        -> Pure models, repository interfaces, and use cases (zero Compose/UI imports)
+data/          -> SharedPreferences (direct-boot), SystemSettings, PermissionGranter, RepositoryImpl
+di/            -> Koin 4 Kotlin DSL modules (KoinModules.kt)
+presentation/  -> MVI Contract, ViewModel, Compose screens, components, and theme tokens
+service/       -> Quick Settings TileServices, JobServices, BroadcastReceivers, AppIconManager, SurfaceSyncNotifier
+widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
+```
+
+### MVI Contract Invariants
+- **Single UI State:** `StateFlow<PocketRigUiState>` exposed from `PocketRigViewModel`.
+- **Single Intent Entrypoint:** `PocketRigViewModel.onIntent(PocketRigIntent)`. Decompose intent handling into focused private methods (`handleWorkstationAndMotionIntent`, `handleAppearanceAndSystemIntent`, etc.) to keep cyclomatic complexity below Detekt's threshold (`18`).
+- **One-Shot Effects:** Use `Channel<PocketRigEffect>(Channel.BUFFERED).receiveAsFlow()` for toasts, clipboard copies, permission intents, and widget/tile pin requests.
+- **Compose Effect Safety:** Always wrap lambda parameters referenced inside `LaunchedEffect` / `DisposableEffect` with `rememberUpdatedState(...)` (enforced by Compose Detekt rule `LambdaParameterInRestartableEffect`).
+
+---
+
+## 3. Dependency Injection (Koin 4 Kotlin DSL)
+
+- **Use Koin 4 Kotlin DSL only** (`app/src/main/java/com/arrazyfathan/pocketrig/di/KoinModules.kt`). Do **not** introduce Hilt, KAPT, KSP DI processors, or manual singleton containers.
+- Organize definitions by layer:
+  - `dataModule`: data sources and `single<PocketRigRepository>`
+  - `domainModule`: use cases (`factoryOf(...)`)
+  - `presentationModule`: ViewModels (`viewModelOf(...)`)
+  - `pocketRigAppModule`: aggregates all modules via `includes(...)`
+- **Android Entrypoints:**
+  - In `MainActivity`, use idiomatic Koin delegates (`by viewModel()`, `by inject()`).
+  - In framework entrypoints that may execute during Direct Boot or cold background wakes (`BootReceiver`, `UsbDisconnectReceiver`, `DevModeTileService`, `ProfileCycleTileService`, `ScaleGuardJobService`, `AutoRevertJobService`, Glance widgets & `ActionCallback`s), resolve dependencies via `PocketRigKoin.get<T>(context)` so Koin is guaranteed initialized.
+- **Verification:** Whenever bindings or constructors change, ensure `KoinModulesVerificationTest` (`pocketRigAppModule.verify(...)`) continues to pass.
+
+---
+
+## 4. Design System & UI Rules
+
+### Color Themes & Palette Tokens
+- All 9 themes (`Cobalt`, `Midnight`, `Sky`, `Obsidian`, `Ceramic`, `Emerald`, `Sunset`, `Violet`, `Cyber Cyan`) are defined in `RigColorTheme.kt` and mapped in `Theme.kt` (`paletteForTheme`).
+- **Always read colors from `LocalRigPalette.current`** (`canvasTop/Mid/Bottom`, `primaryAccent`, `onPrimaryAccent`, `onCanvasPrimary`, `onCanvasSecondary`, `sheetBg`, `sheetInk`, `sheetInkMuted`, `switchActiveTrack`, etc.).
+- Verify contrast across **both** light canvases (`Ceramic`, `palette.isLightCanvas == true`) and dark canvases (`Obsidian`, `Midnight`, `Emerald`, `Cyber Cyan`, `palette.isDark == true`).
+- **App Theme vs. App Icon Separation:** Switching `colorTheme` must apply instantaneously without restarting the app. Only `appIconTheme` triggers `AppIconManager` (`<activity-alias>` toggles), which carries a clear restart notice in `ThemePickerBottomSheet.kt`.
+
+### Typography
+- Bundled variable TTFs in `app/src/main/res/font/`:
+  - **Gabarito** (`gabarito_variable.ttf`): headings, display metrics, emphasized titles/labels.
+  - **Geist** (`geist_variable.ttf`): regular/medium UI body copy.
+  - **Geist Mono** (`geist_mono_variable.ttf` / `MonoTelemetryStyle`): telemetry chips, animation scales, version labels, ADB commands, and timer chips.
+
+### Icons
+- Add new UI icons to the handcrafted 24dp vector catalog in `presentation/components/RigIcons.kt` (`2f` rounded stroke, `StrokeCap.Round`, `StrokeJoin.Round`).
+- Do **not** add `material-icons-extended` (keeps the release APK compact).
+
+### Haze 2.1.0 Blur & Liquid Glass API
+- **Top App Bar (`MinimalTopBar.kt`):** Edge-to-edge behind status bar using `haze-blur` (`HazeBlurStyle` DSL: `blurRadius(...)`, `backgroundColor(...)`, `colorEffects(listOf(HazeColorEffect.tint(...)))` — note Haze 2.1.0 does **not** have a `.tint(...)` builder method). Displays the `PocketRigAppIconBadge` with the live active-profile core dot.
+- **Bottom Navigation Bar (`HazeGlassComponents.kt`):** Compact (`widthIn(max = 312.dp)`) frosted white liquid-glass capsule using `haze-glass` (`GlassStyle.regular.material3(tint = ...).then { shape(navShape) }`) with a solid opaque `palette.primaryAccent` selected pill.
+
+### Interactive Components & Notifications
+- **Toggle Switches (`GoClubSwitch`):** Default to `palette.switchActiveTrack` with automatic luminance-aware thumb contrast, crisp 1dp border, and ON `|` indicator.
+- **Stacked Toasts (`RigToastStackHost`):** Use `PocketRigEffect.ShowToast(title, description, tone)` instead of Material `SnackbarHost`. Supports `RigToastPosition.TOP` / `RigToastPosition.BOTTOM`, stacked depth, tap-to-expand, and momentum-based swipe-to-dismiss.
+  - **Compose Safety Rules:**
+    - Never pass an underdamped `animateDpAsState` directly into `Modifier.padding(...)` — springs can overshoot below `0.dp` and throw `IllegalArgumentException: Padding must be non-negative`. Use `Spring.DampingRatioNoBouncy` + `.coerceAtLeast(0.dp)` or `heightIn(min = ...)`.
+    - Never include `isDismissing` as a restart key in an auto-dismiss `LaunchedEffect`, or setting `isDismissing = true` will cancel its own exit animation and `onDismiss()`.
+    - Use `Modifier.offset { ... }` + measured `onSizeChanged` heights for stacked/expanded cards so hit-testing matches visual layout bounds.
+
+### Native Splash Screen
+- Every `RigColorTheme` must define a matching `Theme.PocketRig.Splash.<Theme>` style in both `res/values/themes.xml` and `res/values-v31/themes.xml` (setting both `android:windowSplashScreenBackground` and `windowSplashScreenBackground`) and be mapped in `RigColorTheme.splashThemeRes()`.
+- `MainActivity.onCreate()` must call `setTheme(initialTheme.splashThemeRes())` **before** `installSplashScreen()` and invoke `splashScreen.setSplashScreenTheme(...)` on API 33+.
+
+---
+
+## 5. Widgets, Quick Settings & Android System Rules
+
+- **Jetpack Glance Widgets (`PocketRigAppWidget.kt`, `PocketRigCircleWidget.kt`):**
+  - Always collect `repository.stateFlow.collectAsState(initial = ...)` **inside** `provideContent { ... }` so `updateAll()` recomposes with fresh state.
+  - Always use `goAsync()` in `GlanceAppWidgetReceiver.onReceive(...)` for asynchronous widget updates and register `com.arrazyfathan.pocketrig.action.REFRESH_WIDGET` in `AndroidManifest.xml`.
+- **Widget Picker Previews (`res/layout/widget_preview_*.xml`):**
+  - `android:previewLayout` inflates via `RemoteViews`. **Never use plain `<View>` elements** (Android rejects them and displays `"Couldn't add widget."`). Use `<ImageView android:src="@drawable/..." android:contentDescription="@null" />` and standard `@RemoteView` layouts only.
+- **Quick Settings Tiles (`DevModeTileService.kt`, `ProfileCycleTileService.kt`):**
+  - Override both `onTileAdded()` and `onStartListening()`, keep `label` & `subtitle` concise (zero truncation on 2×1 tiles), set `stateDescription` (API 30+) and `contentDescription`, and retain `android.service.quicksettings.TOGGLEABLE_TILE` metadata in `AndroidManifest.xml`.
+- **System Settings Writes (`SystemSettingsDataSource.kt`):**
+  - `Settings.Global` flags (`development_settings_enabled`, `adb_enabled`, `adb_wifi_enabled`, animation scales, `debug.force_rtl`) require `WRITE_SECURE_SETTINGS`.
+  - `Settings.System` flags (`show_touches`, `pointer_location`, `font_scale`) require `WRITE_SETTINGS` (`Settings.System.canWrite(context)`), with `su -c` root fallback and graceful Developer Options fallback when OEM Android 10+ builds restrict writes.
+- **Cross-Surface Sync:** Any state mutation in `PocketRigRepositoryImpl` must call `SurfaceSyncNotifier.notifyAll(context)` so both Glance widgets and both Quick Settings tiles stay synchronized.
+
+---
+
+## 6. Code Quality, Versioning & CI/CD
+
+### Local Commands
+```bash
+# Auto-format all Kotlin & Gradle (.kts) files via Spotless (ktlint + .editorconfig)
+./gradlew formatCode
+
+# Full verification: Spotless check + Detekt (with Compose rules) + Android Lint + Unit Tests
+./gradlew qualityCheck
+```
+
+### Static Analysis Version Alignment
+- Keep `dev.detekt` (`2.0.0-alpha.6`) binary-aligned with `io.nlopez.compose.rules:detekt` (`0.6.8`) in `gradle/libs.versions.toml` — upgrading one without checking the other's `detekt-api` version via `./gradlew :app:dependencies --configuration detektPlugins` can break Detekt at runtime.
+- Do not introduce a `detekt-baseline.xml`; fix violations cleanly or tune pragmatic rules in `config/detekt/detekt.yml`.
+
+### Semantic Versioning & Releases
+- `version.properties` is the single source of truth (`VERSION_MAJOR`, `VERSION_MINOR`, `VERSION_PATCH`, optional `VERSION_PRERELEASE`).
+- `versionCode` is deterministically derived in `app/build.gradle.kts` as `MAJOR * 10000 + MINOR * 100 + PATCH`.
+- Every release tag (`vMAJOR.MINOR.PATCH[-prerelease]`) should have a matching handcrafted markdown file at `release-notes/vX.Y.Z.md`, which `.github/workflows/release.yml` automatically uses as the GitHub Release description alongside the signed `PocketRig-vX.Y.Z.apk` and `.sha256` checksum.
+- `.github/workflows/ci.yml` runs `./gradlew qualityCheck` on every push and pull request to `main`.
