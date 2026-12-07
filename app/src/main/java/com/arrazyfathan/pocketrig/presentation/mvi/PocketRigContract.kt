@@ -2,6 +2,8 @@ package com.arrazyfathan.pocketrig.presentation.mvi
 
 import android.os.Build
 import androidx.compose.runtime.Immutable
+import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
+import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
@@ -21,6 +23,15 @@ enum class WidgetPinType {
 }
 
 @Immutable
+data class AppUpdateUiState(
+    val availableUpdate: AppUpdateInfo? = null,
+    val isSheetVisible: Boolean = false,
+    val isBannerVisible: Boolean = false,
+    val isChecking: Boolean = false,
+    val downloadState: AppUpdateDownloadState = AppUpdateDownloadState.Idle
+)
+
+@Immutable
 data class PocketRigUiState(
     val rig: RigState = RigState(),
     val selectedTab: RigSectionTab = RigSectionTab.WORKSTATION,
@@ -30,7 +41,8 @@ data class PocketRigUiState(
     val canRequestQuickSettingsTile: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
     val supportsDynamicColor: Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    val update: AppUpdateUiState = AppUpdateUiState()
 )
 
 sealed interface PocketRigIntent {
@@ -77,6 +89,14 @@ sealed interface PocketRigIntent {
     data object OpenWriteSettingsPermission : PocketRigIntent
     data object OpenDeveloperOptions : PocketRigIntent
     data object Refresh : PocketRigIntent
+
+    // In-App Update Intents
+    data class CheckForUpdates(val userInitiated: Boolean = false) : PocketRigIntent
+    data object OpenUpdateSheet : PocketRigIntent
+    data object DismissUpdateSheet : PocketRigIntent
+    data object StartUpdateDownload : PocketRigIntent
+    data object CancelUpdateDownload : PocketRigIntent
+    data object InstallDownloadedUpdate : PocketRigIntent
 }
 
 sealed interface PocketRigEffect {
@@ -88,4 +108,5 @@ sealed interface PocketRigEffect {
     data class PromptPinWidget(val type: WidgetPinType) : PocketRigEffect
     data object LaunchWriteSettingsScreen : PocketRigEffect
     data object LaunchDeveloperOptions : PocketRigEffect
+    data class InstallApk(val apkFilePath: String) : PocketRigEffect
 }

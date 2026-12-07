@@ -73,6 +73,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.components.AppUpdateBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.CustomAutoRevertBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.GoCobaltGlassCard
 import com.arrazyfathan.pocketrig.presentation.components.GoDashedDivider
@@ -85,6 +86,7 @@ import com.arrazyfathan.pocketrig.presentation.components.GoWhitePillButton
 import com.arrazyfathan.pocketrig.presentation.components.MinimalHeroCard
 import com.arrazyfathan.pocketrig.presentation.components.MinimalPermissionBanner
 import com.arrazyfathan.pocketrig.presentation.components.MinimalTopBar
+import com.arrazyfathan.pocketrig.presentation.components.MinimalUpdateBanner
 import com.arrazyfathan.pocketrig.presentation.components.RigIcons
 import com.arrazyfathan.pocketrig.presentation.components.RigToastController
 import com.arrazyfathan.pocketrig.presentation.components.RigToastStackHost
@@ -112,6 +114,7 @@ fun PocketRigRoute(
     onOpenWriteSettings: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     onNavigateToHome: () -> Unit,
+    onInstallApk: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +125,7 @@ fun PocketRigRoute(
     val latestOnOpenWriteSettings by rememberUpdatedState(onOpenWriteSettings)
     val latestOnOpenDeveloperOptions by rememberUpdatedState(onOpenDeveloperOptions)
     val latestOnNavigateToHome by rememberUpdatedState(onNavigateToHome)
+    val latestOnInstallApk by rememberUpdatedState(onInstallApk)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -157,6 +161,10 @@ fun PocketRigRoute(
 
                 PocketRigEffect.LaunchDeveloperOptions -> {
                     latestOnOpenDeveloperOptions()
+                }
+
+                is PocketRigEffect.InstallApk -> {
+                    latestOnInstallApk(effect.apkFilePath)
                 }
             }
         }
@@ -242,6 +250,18 @@ fun PocketRigScreen(
                     }
                 }
 
+                val bannerUpdate = state.update.availableUpdate
+                if (bannerUpdate != null && state.update.isBannerVisible) {
+                    item(key = "update_banner") {
+                        MinimalUpdateBanner(
+                            update = bannerUpdate,
+                            downloadState = state.update.downloadState,
+                            onOpenSheet = { dispatch(PocketRigIntent.OpenUpdateSheet) },
+                            onInstallNow = { dispatch(PocketRigIntent.InstallDownloadedUpdate, true) }
+                        )
+                    }
+                }
+
                 item(key = "hero_card") {
                     MinimalHeroCard(
                         rig = rig,
@@ -302,6 +322,8 @@ fun PocketRigScreen(
                     Spacer(modifier = Modifier.height(54.dp))
                     HomeAttributionFooter(
                         versionName = BuildConfig.VERSION_NAME,
+                        isCheckingUpdates = state.update.isChecking,
+                        onCheckUpdates = { dispatch(PocketRigIntent.CheckForUpdates(userInitiated = true)) },
                         modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)
                     )
                 }
@@ -384,6 +406,20 @@ fun PocketRigScreen(
                     showCustomAutoRevertSheet = false
                 },
                 onDismiss = { showCustomAutoRevertSheet = false }
+            )
+        }
+
+        // 7. In-App Update Bottom Sheet (direct APK download + auto-install)
+        val sheetUpdate = state.update.availableUpdate
+        if (sheetUpdate != null && state.update.isSheetVisible) {
+            AppUpdateBottomSheet(
+                currentVersionName = BuildConfig.VERSION_NAME,
+                update = sheetUpdate,
+                downloadState = state.update.downloadState,
+                onStartDownload = { dispatch(PocketRigIntent.StartUpdateDownload, true) },
+                onCancelDownload = { dispatch(PocketRigIntent.CancelUpdateDownload) },
+                onInstallNow = { dispatch(PocketRigIntent.InstallDownloadedUpdate, true) },
+                onDismiss = { dispatch(PocketRigIntent.DismissUpdateSheet) }
             )
         }
     }
@@ -1028,7 +1064,12 @@ private fun MinimalChannelSlider(
 private const val GITHUB_REPO_URL = "https://github.com/arrazyfathan/PocketRig"
 
 @Composable
-private fun HomeAttributionFooter(versionName: String, modifier: Modifier = Modifier) {
+private fun HomeAttributionFooter(
+    versionName: String,
+    isCheckingUpdates: Boolean,
+    onCheckUpdates: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val palette = LocalRigPalette.current
     val context = LocalContext.current
 
@@ -1050,41 +1091,71 @@ private fun HomeAttributionFooter(versionName: String, modifier: Modifier = Modi
         )
 
         Row(
-            modifier =
-                Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.controlIconBg)
-                    .clickable {
-                        try {
-                            val intent =
-                                Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            context.startActivity(intent)
-                        } catch (_: Exception) {
-                            // Ignore if no browser handles the repository URL
-                        }
-                    }.padding(horizontal = 14.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = RigIcons.GitHub,
-                contentDescription = stringResource(R.string.cd_github_repository),
-                tint = palette.onCanvasPrimary,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = stringResource(R.string.common_github),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = palette.onCanvasPrimary
-            )
-            Icon(
-                imageVector = RigIcons.ArrowUpRight,
-                contentDescription = null,
-                tint = palette.onCanvasSecondary,
-                modifier = Modifier.size(13.dp)
-            )
+            Row(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.controlIconBg)
+                        .clickable {
+                            try {
+                                val intent =
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                // Ignore if no browser handles the repository URL
+                            }
+                        }.padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = RigIcons.GitHub,
+                    contentDescription = stringResource(R.string.cd_github_repository),
+                    tint = palette.onCanvasPrimary,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = stringResource(R.string.common_github),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = palette.onCanvasPrimary
+                )
+                Icon(
+                    imageVector = RigIcons.ArrowUpRight,
+                    contentDescription = null,
+                    tint = palette.onCanvasSecondary,
+                    modifier = Modifier.size(13.dp)
+                )
+            }
+
+            Row(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.controlIconBg)
+                        .clickable(enabled = !isCheckingUpdates, onClick = onCheckUpdates)
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = RigIcons.UpdateRefresh,
+                    contentDescription = null,
+                    tint = palette.onCanvasPrimary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = stringResource(
+                        if (isCheckingUpdates) R.string.footer_checking_updates else R.string.footer_check_updates
+                    ),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = palette.onCanvasPrimary
+                )
+            }
         }
     }
 }

@@ -721,4 +721,46 @@ object RigIcons {
             }
         }
     }
+
+    /** In-app update download arrow into rounded tray */
+    val Download: ImageVector by lazy {
+        icon("Download") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(12f, 4f)
+                verticalLineTo(14.5f)
+                moveTo(7.8f, 10.6f)
+                lineTo(12f, 14.8f)
+                lineTo(16.2f, 10.6f)
+                moveTo(4.5f, 16.5f)
+                verticalLineTo(18f)
+                arcTo(2f, 2f, 0f, false, false, 6.5f, 20f)
+                horizontalLineTo(17.5f)
+                arcTo(2f, 2f, 0f, false, false, 19.5f, 18f)
+                verticalLineTo(16.5f)
+            }
+        }
+    }
+
+    /** Check for updates circular refresh arrow */
+    val UpdateRefresh: ImageVector by lazy {
+        icon("UpdateRefresh") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(19.2f, 12f)
+                arcTo(7.2f, 7.2f, 0f, true, true, 16.8f, 6.6f)
+                moveTo(17.2f, 3.6f)
+                verticalLineTo(7f)
+                horizontalLineTo(13.8f)
+            }
+        }
+    }
 }

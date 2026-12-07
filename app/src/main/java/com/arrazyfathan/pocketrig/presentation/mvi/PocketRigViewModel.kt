@@ -38,7 +38,8 @@ class PocketRigViewModel(
     private val updateWorkstation: UpdateWorkstationUseCase,
     private val updateQaInspector: UpdateQaInspectorUseCase,
     private val updateMotionScale: UpdateMotionScaleUseCase,
-    private val grantPermission: GrantPermissionUseCase
+    private val grantPermission: GrantPermissionUseCase,
+    private val updateController: AppUpdateController
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         PocketRigUiState(rig = observeRigState.current())
@@ -60,6 +61,12 @@ class PocketRigViewModel(
         }
 
         viewModelScope.launch {
+            updateController.state.collect { updateState ->
+                _uiState.update { current -> current.copy(update = updateState) }
+            }
+        }
+
+        viewModelScope.launch {
             systemSettings.observeSettingChanges().collect {
                 if (observeRigState.current().isAutoLockEnabled) {
                     updateMotionScale.enforce()
@@ -67,6 +74,12 @@ class PocketRigViewModel(
                 observeRigState.refresh()
             }
         }
+
+        updateController.checkForUpdates(
+            scope = viewModelScope,
+            userInitiated = false,
+            emitEffect = ::sendEffect
+        )
     }
 
     fun onIntent(intent: PocketRigIntent) {
@@ -91,7 +104,7 @@ class PocketRigViewModel(
 
             PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays()
 
-            else -> if (!handleWorkstationAndMotionIntent(intent)) {
+            else -> if (!handleWorkstationAndMotionIntent(intent) && !handleUpdateIntent(intent)) {
                 handleAppearanceAndSystemIntent(intent)
             }
         }
@@ -503,6 +516,31 @@ class PocketRigViewModel(
             return
         }
         action()
+    }
+
+    private fun handleUpdateIntent(intent: PocketRigIntent): Boolean {
+        when (intent) {
+            is PocketRigIntent.CheckForUpdates -> {
+                updateController.checkForUpdates(viewModelScope, intent.userInitiated, ::sendEffect)
+            }
+
+            PocketRigIntent.OpenUpdateSheet -> updateController.openSheet()
+
+            PocketRigIntent.DismissUpdateSheet -> updateController.dismissSheet()
+
+            PocketRigIntent.StartUpdateDownload -> {
+                updateController.startDownload(viewModelScope, ::sendEffect)
+            }
+
+            PocketRigIntent.CancelUpdateDownload -> updateController.cancelDownload(::sendEffect)
+
+            PocketRigIntent.InstallDownloadedUpdate -> {
+                updateController.installDownloaded(viewModelScope, ::sendEffect)
+            }
+
+            else -> return false
+        }
+        return true
     }
 
     private fun sendEffect(effect: PocketRigEffect) {

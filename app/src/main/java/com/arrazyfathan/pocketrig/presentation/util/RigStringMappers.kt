@@ -2,6 +2,7 @@ package com.arrazyfathan.pocketrig.presentation.util
 
 import androidx.annotation.StringRes
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.AppUpdateError
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
@@ -55,6 +56,25 @@ fun PermissionGrantResult.messageRes(): Int = when (this) {
     PermissionGrantResult.GRANTED_VIA_SHELL -> R.string.grant_via_shell
     PermissionGrantResult.SHIZUKU_DETECTED -> R.string.grant_shizuku_detected
     PermissionGrantResult.ROOT_UNAVAILABLE -> R.string.grant_root_unavailable
+}
+
+@StringRes
+fun AppUpdateError.messageRes(): Int = when (this) {
+    AppUpdateError.NETWORK -> R.string.update_error_network
+    AppUpdateError.NO_APK_ASSET -> R.string.update_error_no_apk
+    AppUpdateError.CHECKSUM_MISMATCH -> R.string.update_error_checksum
+    AppUpdateError.STORAGE_OR_IO -> R.string.update_error_storage
+}
+
+fun formatByteCount(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val kb = 1024.0
+    val mb = kb * 1024.0
+    return when {
+        bytes >= mb -> String.format(java.util.Locale.US, "%.1f MB", bytes / mb)
+        bytes >= kb -> String.format(java.util.Locale.US, "%.0f KB", bytes / kb)
+        else -> "$bytes B"
+    }
 }
 
 /**

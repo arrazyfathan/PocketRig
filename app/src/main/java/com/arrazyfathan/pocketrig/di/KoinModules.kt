@@ -2,16 +2,22 @@ package com.arrazyfathan.pocketrig.di
 
 import android.content.Context
 import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
+import com.arrazyfathan.pocketrig.data.remote.GitHubReleaseDataSource
+import com.arrazyfathan.pocketrig.data.repository.AppUpdateRepositoryImpl
 import com.arrazyfathan.pocketrig.data.repository.PocketRigRepositoryImpl
 import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
+import com.arrazyfathan.pocketrig.domain.repository.AppUpdateRepository
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.domain.usecase.CheckAppUpdateUseCase
+import com.arrazyfathan.pocketrig.domain.usecase.DownloadAppUpdateUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.GrantPermissionUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateMotionScaleUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
+import com.arrazyfathan.pocketrig.presentation.mvi.AppUpdateController
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
@@ -28,6 +34,13 @@ val dataModule = module {
         PermissionGranterDataSource(
             context = androidContext(),
             systemSettings = get()
+        )
+    }
+    single { GitHubReleaseDataSource(androidContext()) }
+    single<AppUpdateRepository> {
+        AppUpdateRepositoryImpl(
+            releaseDataSource = get(),
+            prefs = get()
         )
     }
     single<PocketRigRepository> {
@@ -47,9 +60,12 @@ val domainModule = module {
     factoryOf(::UpdateQaInspectorUseCase)
     factoryOf(::UpdateMotionScaleUseCase)
     factoryOf(::GrantPermissionUseCase)
+    factoryOf(::CheckAppUpdateUseCase)
+    factoryOf(::DownloadAppUpdateUseCase)
 }
 
 val presentationModule = module {
+    factoryOf(::AppUpdateController)
     viewModelOf(::PocketRigViewModel)
 }
 

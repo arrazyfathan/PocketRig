@@ -108,6 +108,10 @@ class RigPreferencesDataSource(context: Context) {
         get() = prefs.getLong(KEY_AUTO_REVERT_DEADLINE, 0L)
         set(value) = prefs.edit().putLong(KEY_AUTO_REVERT_DEADLINE, value).apply()
 
+    var dismissedUpdateVersion: String?
+        get() = prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null)
+        set(value) = prefs.edit().putString(KEY_DISMISSED_UPDATE_VERSION, value).apply()
+
     companion object {
         private const val PREFS_NAME = "pocket_rig_prefs"
         private const val KEY_AUTO_LOCK = "auto_lock_enabled"
@@ -127,5 +131,6 @@ class RigPreferencesDataSource(context: Context) {
         private const val KEY_TOAST_POSITION = "toast_position"
         private const val KEY_AUTO_REVERT_MINUTES = "auto_revert_minutes"
         private const val KEY_AUTO_REVERT_DEADLINE = "auto_revert_deadline_ms"
+        private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
     }
 }

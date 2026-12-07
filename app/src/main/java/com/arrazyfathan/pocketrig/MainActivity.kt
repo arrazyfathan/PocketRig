@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
@@ -44,6 +45,7 @@ import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
 import com.arrazyfathan.pocketrig.service.UsbDisconnectReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigCircleWidgetReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
+import java.io.File
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -51,6 +53,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: PocketRigViewModel by viewModel()
     private val repository: PocketRigRepository by inject()
     private val usbDisconnectReceiver = UsbDisconnectReceiver()
+    private var pendingInstallApkPath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val initialTheme = repository.getCurrentState().colorTheme
@@ -100,7 +103,8 @@ class MainActivity : ComponentActivity() {
                     onRequestPinWidget = ::handlePinHomeWidget,
                     onOpenWriteSettings = ::openWriteSettingsScreen,
                     onOpenDeveloperOptions = ::openDeveloperOptionsScreen,
-                    onNavigateToHome = ::navigateToHomeScreen
+                    onNavigateToHome = ::navigateToHomeScreen,
+                    onInstallApk = ::handleInstallApk
                 )
             }
         }
@@ -130,6 +134,12 @@ class MainActivity : ComponentActivity() {
             IntentFilter(Intent.ACTION_POWER_DISCONNECTED),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        pendingInstallApkPath?.let { pendingPath ->
+            if (packageManager.canRequestPackageInstalls()) {
+                pendingInstallApkPath = null
+                launchApkInstaller(pendingPath)
+            }
+        }
     }
 
     override fun onPause() {
@@ -224,6 +234,50 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun handleInstallApk(apkFilePath: String) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            pendingInstallApkPath = apkFilePath
+            Toast.makeText(
+                this,
+                getString(R.string.sys_toast_allow_install_unknown_apps),
+                Toast.LENGTH_LONG
+            ).show()
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            } catch (_: Exception) {
+                // Ignore when unknown sources settings screen cannot be opened
+            }
+            return
+        }
+        launchApkInstaller(apkFilePath)
+    }
+
+    private fun launchApkInstaller(apkFilePath: String) {
+        val apkFile = File(apkFilePath)
+        if (!apkFile.isFile) {
+            Toast.makeText(this, getString(R.string.sys_toast_install_failed), Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val contentUri = FileProvider.getUriForFile(
+                this,
+                "$packageName.fileprovider",
+                apkFile
+            )
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(contentUri, APK_MIME_TYPE)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(installIntent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.sys_toast_install_failed), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun handleRequestQuickTile(type: QuickTileType) {
         when (type) {
             QuickTileType.MODE_SWITCH -> {
@@ -278,5 +332,6 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SWITCH_POCKET_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_POCKET_MODE"
         const val ACTION_SWITCH_DESK_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_DESK_MODE"
         const val ACTION_SWITCH_QA_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_QA_MODE"
+        private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     }
 }
