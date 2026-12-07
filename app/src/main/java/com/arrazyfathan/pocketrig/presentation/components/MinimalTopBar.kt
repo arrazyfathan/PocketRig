@@ -45,6 +45,7 @@ import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.ChromaticAberrationMode
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.SurfaceProfile
@@ -172,14 +173,14 @@ fun MinimalTopBar(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(ContinuousRoundedCornerShape(12.dp))
                             .clickable(onClick = onOpenThemePicker),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(22.dp)
-                                .clip(RoundedCornerShape(7.dp))
+                                .clip(ContinuousRoundedCornerShape(7.dp))
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(palette.swatchTop, palette.swatchBottom)
@@ -188,7 +189,7 @@ fun MinimalTopBar(
                                 .border(
                                     width = 1.5.dp,
                                     color = palette.onCanvasPrimary.copy(alpha = 0.85f),
-                                    shape = RoundedCornerShape(7.dp)
+                                    shape = ContinuousRoundedCornerShape(7.dp)
                                 )
                         )
                     }
@@ -240,7 +241,7 @@ fun PocketRigAppIconBadge(
     val palette = LocalRigPalette.current
     val isDarkMark = palette.isLightCanvas
     val markColor = if (isDarkMark) Color(0xFF16181F) else Color.White
-    val badgeShape = RoundedCornerShape(9.dp)
+    val badgeShape = ContinuousRoundedCornerShape(9.dp)
 
     Box(
         modifier = modifier

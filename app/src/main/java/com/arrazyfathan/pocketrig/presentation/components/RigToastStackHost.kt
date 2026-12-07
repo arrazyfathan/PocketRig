@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -311,7 +312,7 @@ private fun RigToastCard(
         RigToastTone.WARNING -> Triple(Color(0xFFFF6B35), Color.White, Icons.Filled.Warning)
     }
 
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = ContinuousRoundedCornerShape(22.dp)
 
     val swipeFade = 1f - (
         (abs(dragX.value) / (horizontalDismissThresholdPx * 2.2f))

@@ -43,6 +43,7 @@ import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.util.formatByteCount
 import com.arrazyfathan.pocketrig.presentation.util.messageRes
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 /**
  * Compact top update banner displayed in the home feed after the user dismisses the
@@ -99,7 +100,7 @@ fun MinimalUpdateBanner(
             .clickable {
                 if (isReady) onInstallNow() else onOpenSheet()
             },
-        shape = RoundedCornerShape(26.dp)
+        shape = ContinuousRoundedCornerShape(26.dp)
     ) {
         Column(
             modifier = Modifier
@@ -206,7 +207,7 @@ fun AppUpdateBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF10121C),
         contentColor = Color.White,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -227,12 +228,12 @@ fun AppUpdateBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(ContinuousRoundedCornerShape(20.dp))
                     .background(Color.White.copy(alpha = 0.06f))
                     .border(
                         width = 1.dp,
                         color = Color.White.copy(alpha = 0.10f),
-                        shape = RoundedCornerShape(20.dp)
+                        shape = ContinuousRoundedCornerShape(20.dp)
                     )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -294,7 +295,7 @@ private fun UpdateSheetHeader(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(ContinuousRoundedCornerShape(14.dp))
                 .background(accentColor),
             contentAlignment = Alignment.Center
         ) {
@@ -360,7 +361,7 @@ private fun UpdateDownloadStatusSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(ContinuousRoundedCornerShape(18.dp))
                     .background(Color.White.copy(alpha = 0.08f))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -414,7 +415,7 @@ private fun UpdateDownloadStatusSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(ContinuousRoundedCornerShape(18.dp))
                     .background(Color.White.copy(alpha = 0.08f))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -439,12 +440,12 @@ private fun UpdateDownloadStatusSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(ContinuousRoundedCornerShape(18.dp))
                     .background(successColor.copy(alpha = 0.14f))
                     .border(
                         width = 1.dp,
                         color = successColor.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(18.dp)
+                        shape = ContinuousRoundedCornerShape(18.dp)
                     )
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -475,12 +476,12 @@ private fun UpdateDownloadStatusSection(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(ContinuousRoundedCornerShape(16.dp))
                     .background(Color(0x2EFF6B35))
                     .border(
                         width = 1.dp,
                         color = Color(0x66FF6B35),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = ContinuousRoundedCornerShape(16.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {

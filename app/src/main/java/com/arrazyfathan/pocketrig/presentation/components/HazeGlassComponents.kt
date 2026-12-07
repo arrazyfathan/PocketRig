@@ -74,6 +74,7 @@ import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.ChromaticAberrationMode
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.SurfaceProfile
@@ -128,6 +129,28 @@ internal fun rememberFrostedLiquidGlassStrokeBrush(): Brush = remember {
         colors = listOf(
             Color.White.copy(alpha = 0.92f),
             Color(0x240E1018)
+        )
+    )
+}
+
+@Composable
+internal fun rememberFrostedLensFillBrush(accent: Color): Brush = remember(accent) {
+    Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.94f),
+            accent.copy(alpha = 0.10f)
+        )
+    )
+}
+
+@Composable
+internal fun rememberFrostedLensRimBrush(accent: Color): Brush = remember(accent) {
+    Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 1f),
+            accent.copy(alpha = 0.22f),
+            Color(0x1A0E1018),
+            Color.White.copy(alpha = 0.85f)
         )
     )
 }
@@ -187,26 +210,8 @@ fun GoFloatingWhiteNavBar(
     )
 
     val outerStrokeBrush = rememberFrostedLiquidGlassStrokeBrush()
-
-    val lensFillBrush = remember(accent) {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.94f),
-                accent.copy(alpha = 0.10f)
-            )
-        )
-    }
-
-    val lensRimBrush = remember(accent) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 1f),
-                accent.copy(alpha = 0.22f),
-                Color(0x1A0E1018),
-                Color.White.copy(alpha = 0.85f)
-            )
-        )
-    }
+    val lensFillBrush = rememberFrostedLensFillBrush(accent)
+    val lensRimBrush = rememberFrostedLensRimBrush(accent)
 
     val density = LocalDensity.current
 
@@ -365,12 +370,12 @@ fun GoFloatingWhiteNavBar(
 }
 
 /**
- * Crisp off-white floating control deck card.
+ * Crisp off-white floating control deck squircle card.
  */
 @Composable
 fun GoOffWhiteDeckCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(32.dp),
+    shape: Shape = ContinuousRoundedCornerShape(32.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
@@ -396,12 +401,12 @@ fun GoOffWhiteDeckCard(
 }
 
 /**
- * Translucent theme-adapted card directly on the canvas (adapts cleanly to all 9 themes).
+ * Translucent theme-adapted squircle card directly on the canvas (adapts cleanly to all 9 themes).
  */
 @Composable
 fun GoCobaltGlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = ContinuousRoundedCornerShape(26.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
@@ -618,7 +623,7 @@ fun <T> GoSteppedBarGauge(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ContinuousRoundedCornerShape(8.dp))
                         .clickable { onSelect(item) },
                     contentAlignment = Alignment.BottomCenter
                 ) {

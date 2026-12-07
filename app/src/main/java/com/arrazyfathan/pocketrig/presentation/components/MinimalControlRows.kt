@@ -31,6 +31,7 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 /**
  * Theme-adapted translucent control row with high contrast across all 9 color themes.
@@ -206,7 +207,7 @@ fun MinimalPermissionBanner(
 
     GoCobaltGlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp)
+        shape = ContinuousRoundedCornerShape(28.dp)
     ) {
         Column(
             modifier = Modifier
@@ -258,7 +259,7 @@ fun MinimalPermissionBanner(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(ContinuousRoundedCornerShape(16.dp))
                     .background(
                         if (palette.isLightCanvas) {
                             Color(0xFFECEEF6)

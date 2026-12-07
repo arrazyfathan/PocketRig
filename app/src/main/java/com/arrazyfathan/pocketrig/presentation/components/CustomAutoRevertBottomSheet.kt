@@ -43,6 +43,7 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import kotlin.math.roundToInt
 
 private const val MIN_CUSTOM_MINUTES = 1
@@ -82,7 +83,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF10121C),
         contentColor = Color.White,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -109,12 +110,12 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(ContinuousRoundedCornerShape(22.dp))
                     .background(Color.White.copy(alpha = 0.06f))
                     .border(
                         width = 1.dp,
                         color = Color.White.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = ContinuousRoundedCornerShape(22.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -259,7 +260,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
                     null
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = RoundedCornerShape(16.dp),
+                shape = ContinuousRoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = palette.primaryAccent,
                     unfocusedBorderColor = Color.White.copy(alpha = 0.22f),

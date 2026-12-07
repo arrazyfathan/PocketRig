@@ -101,6 +101,7 @@ import com.arrazyfathan.pocketrig.presentation.mvi.WidgetPinType
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.PocketRigTheme
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.abs
@@ -446,7 +447,7 @@ private fun WorkstationTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -512,7 +513,7 @@ private fun WorkstationTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -546,7 +547,7 @@ private fun WorkstationTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassActionRow(
@@ -612,7 +613,7 @@ private fun InspectorTabContent(
         if (!rig.hasWriteSettingsPermission) {
             GoCobaltGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp)
+                shape = ContinuousRoundedCornerShape(26.dp)
             ) {
                 GoGlassActionRow(
                     title = stringResource(R.string.action_write_settings_title),
@@ -655,7 +656,7 @@ private fun InspectorTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -697,7 +698,7 @@ private fun InspectorTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -723,7 +724,7 @@ private fun InspectorTabContent(
 
         GoOffWhiteDeckCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp)
+            shape = ContinuousRoundedCornerShape(30.dp)
         ) {
             Column(
                 modifier =
@@ -820,7 +821,7 @@ private fun MotionTabContent(
 
         GoOffWhiteDeckCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp)
+            shape = ContinuousRoundedCornerShape(30.dp)
         ) {
             Column(
                 modifier =
@@ -956,7 +957,7 @@ private fun MotionTabContent(
 
         GoCobaltGlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp)
+            shape = ContinuousRoundedCornerShape(26.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 GoGlassControlRow(
@@ -986,7 +987,7 @@ private fun MotionTabContent(
         ) {
             GoCobaltGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp)
+                shape = ContinuousRoundedCornerShape(26.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),

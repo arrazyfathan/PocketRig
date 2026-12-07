@@ -52,6 +52,7 @@ import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 private enum class AppearanceSheetTab(@StringRes val labelRes: Int) {
     COLOR_THEME(R.string.appearance_tab_theme),
@@ -83,7 +84,7 @@ fun ThemePickerBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF10121C),
         contentColor = Color.White,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -147,7 +148,7 @@ fun ThemePickerBottomSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(ContinuousRoundedCornerShape(18.dp))
                             .background(Color.White.copy(alpha = 0.08f))
                             .clickable { onToggleDynamicColor(!isDynamicColor) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -189,7 +190,7 @@ fun ThemePickerBottomSheet(
                             rowThemes.forEach { theme ->
                                 val themePalette = paletteForTheme(theme)
                                 val isSelected = !isDynamicColor && theme == selectedColorTheme
-                                val tileShape = RoundedCornerShape(22.dp)
+                                val tileShape = ContinuousRoundedCornerShape(22.dp)
 
                                 Column(
                                     modifier = Modifier
@@ -259,7 +260,7 @@ fun ThemePickerBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(ContinuousRoundedCornerShape(18.dp))
                         .background(Color.White.copy(alpha = 0.08f))
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -312,12 +313,12 @@ fun ThemePickerBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(ContinuousRoundedCornerShape(16.dp))
                         .background(Color(0x2EFFB020))
                         .border(
                             width = 1.dp,
                             color = Color(0x66FFB020),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = ContinuousRoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -347,7 +348,7 @@ fun ThemePickerBottomSheet(
                             rowThemes.forEach { theme ->
                                 val themePalette = paletteForTheme(theme)
                                 val isSelected = theme == selectedAppIconTheme
-                                val tileShape = RoundedCornerShape(24.dp)
+                                val tileShape = ContinuousRoundedCornerShape(24.dp)
 
                                 Column(
                                     modifier = Modifier

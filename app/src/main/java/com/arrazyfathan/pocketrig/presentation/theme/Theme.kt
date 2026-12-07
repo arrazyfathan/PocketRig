@@ -3,7 +3,6 @@ package com.arrazyfathan.pocketrig.presentation.theme
 import android.app.Activity
 import android.os.Build
 import androidx.annotation.StyleRes
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 @StyleRes
 fun RigColorTheme.splashThemeRes(): Int = when (this) {
@@ -393,11 +393,11 @@ private val CyberCyanPalette = RigCobaltPalette(
 val LocalRigPalette = staticCompositionLocalOf { paletteForTheme(RigColorTheme.COBALT) }
 
 val PocketRigShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(22.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = ContinuousRoundedCornerShape(12.dp),
+    small = ContinuousRoundedCornerShape(16.dp),
+    medium = ContinuousRoundedCornerShape(22.dp),
+    large = ContinuousRoundedCornerShape(28.dp),
+    extraLarge = ContinuousRoundedCornerShape(32.dp)
 )
 
 @Composable

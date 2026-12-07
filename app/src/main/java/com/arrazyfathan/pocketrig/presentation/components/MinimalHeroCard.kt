@@ -2,19 +2,34 @@ package com.arrazyfathan.pocketrig.presentation.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,13 +40,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
@@ -40,6 +65,8 @@ import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
+import kotlin.math.roundToInt
 
 /**
  * Thumb-friendly Pocket Rig Mode Control Deck with clear, plain-English descriptions.
@@ -60,14 +87,38 @@ fun MinimalHeroCard(
 ) {
     val palette = LocalRigPalette.current
     val activeProfile = rig.activeProfile
+    val cardShape = remember { ContinuousRoundedCornerShape(32.dp) }
+    val heroSheenBrush = remember(palette.primaryAccent, palette.isLightCanvas) {
+        Brush.verticalGradient(
+            0.0f to Color.White.copy(alpha = if (palette.isLightCanvas) 0.55f else 0.78f),
+            0.42f to Color.Transparent,
+            1.0f to palette.primaryAccent.copy(alpha = if (palette.isLightCanvas) 0.04f else 0.06f)
+        )
+    }
+    val heroRimBrush = remember(palette.primaryAccent, palette.isLightCanvas) {
+        Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.96f),
+                palette.primaryAccent.copy(alpha = if (palette.isLightCanvas) 0.14f else 0.22f),
+                Color(if (palette.isLightCanvas) 0x260E1018 else 0x1C0E1018),
+                Color.White.copy(alpha = 0.76f)
+            )
+        )
+    }
 
     GoOffWhiteDeckCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp)
+        shape = cardShape
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(heroSheenBrush)
+                .border(
+                    width = 1.dp,
+                    brush = heroRimBrush,
+                    shape = cardShape
+                )
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -132,74 +183,10 @@ fun MinimalHeroCard(
             }
 
             // 2. Full-Width Thumb-Reachable 3-Mode Switcher (Pocket | Desk | QA)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.sheetTrack.copy(alpha = 0.65f))
-                    .padding(4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    RigProfile.entries.forEach { profile ->
-                        val selected = profile == activeProfile
-                        val dotColor = when (profile) {
-                            RigProfile.POCKET_SAFE -> palette.acidLime
-                            RigProfile.DESK_RIG -> palette.iceCyan
-                            RigProfile.QA_INSPECTOR -> palette.tangerine
-                        }
-                        val bgColor by animateColorAsState(
-                            targetValue = if (selected) palette.primaryAccent else Color.Transparent,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "profileSwitchBg"
-                        )
-                        val textColor by animateColorAsState(
-                            targetValue = if (selected) palette.onPrimaryAccent else palette.sheetInk,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "profileSwitchText"
-                        )
-                        val pillShape = RoundedCornerShape(999.dp)
-
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .then(
-                                    if (selected) {
-                                        Modifier.shadow(
-                                            elevation = 4.dp,
-                                            shape = pillShape,
-                                            ambientColor = palette.primaryAccent.copy(alpha = 0.35f),
-                                            spotColor = palette.primaryAccent.copy(alpha = 0.45f)
-                                        )
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .clip(pillShape)
-                                .background(bgColor)
-                                .clickable { onSelectProfile(profile) }
-                                .padding(vertical = 11.dp, horizontal = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(if (selected) dotColor else palette.sheetInkMuted.copy(alpha = 0.4f))
-                            )
-                            Text(
-                                text = stringResource(profile.shortLabelRes()),
-                                style = MaterialTheme.typography.labelLargeEmphasized,
-                                color = textColor,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
+            LiquidGlassProfileSwitcher(
+                activeProfile = activeProfile,
+                onSelectProfile = onSelectProfile
+            )
 
             // 3. Tappable Live Quick-Status Chips
             Row(
@@ -336,6 +323,284 @@ fun MinimalHeroCard(
 }
 
 @Composable
+private fun LiquidGlassProfileSwitcher(
+    activeProfile: RigProfile,
+    onSelectProfile: (RigProfile) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalRigPalette.current
+    val profiles = RigProfile.entries
+    val selectedIndex = profiles.indexOf(activeProfile).coerceAtLeast(0)
+    val latestOnSelectProfile by rememberUpdatedState(onSelectProfile)
+    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
+
+    val trackShape = remember { RoundedCornerShape(999.dp) }
+    val pillShape = remember { RoundedCornerShape(999.dp) }
+    val accent = palette.primaryAccent
+
+    val pillSheenBrush = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.22f),
+                Color.Transparent
+            )
+        )
+    }
+    val pillRimBrush = remember {
+        Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.52f),
+                Color.White.copy(alpha = 0.12f),
+                Color.Black.copy(alpha = 0.14f),
+                Color.White.copy(alpha = 0.32f)
+            )
+        )
+    }
+
+    var isScrubbing by remember { mutableStateOf(false) }
+    var scrubFraction by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
+
+    val targetFraction = if (isScrubbing) scrubFraction else selectedIndex.toFloat()
+    val animatedIndex by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = spring(
+            dampingRatio = 0.76f,
+            stiffness = 420f
+        ),
+        label = "profileLensPosition"
+    )
+    val indicatorScaleX by animateFloatAsState(
+        targetValue = if (isScrubbing) 1.04f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.72f,
+            stiffness = 480f
+        ),
+        label = "profileLensScaleX"
+    )
+    val indicatorScaleY by animateFloatAsState(
+        targetValue = if (isScrubbing) 1.06f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.72f,
+            stiffness = 480f
+        ),
+        label = "profileLensScaleY"
+    )
+
+    val density = LocalDensity.current
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clip(trackShape)
+            .background(palette.sheetTrack.copy(alpha = 0.65f))
+            .padding(4.dp)
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(profiles.size) {
+                    var lastEmittedIndex = latestSelectedIndex
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            isScrubbing = true
+                            lastEmittedIndex = latestSelectedIndex
+                            val slotW = (size.width.toFloat() / profiles.size).coerceAtLeast(1f)
+                            scrubFraction = ((offset.x / slotW) - 0.5f)
+                                .coerceIn(0f, (profiles.size - 1).toFloat())
+                        },
+                        onDragCancel = {
+                            isScrubbing = false
+                        },
+                        onDragEnd = {
+                            val snapped = scrubFraction.roundToInt().coerceIn(0, profiles.lastIndex)
+                            isScrubbing = false
+                            if (snapped != lastEmittedIndex) {
+                                lastEmittedIndex = snapped
+                                latestOnSelectProfile(profiles[snapped])
+                            }
+                        },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            val slotW = (size.width.toFloat() / profiles.size).coerceAtLeast(1f)
+                            val nextFraction = ((change.position.x / slotW) - 0.5f)
+                                .coerceIn(0f, (profiles.size - 1).toFloat())
+                            scrubFraction = nextFraction
+                            val hoveredIndex = nextFraction.roundToInt().coerceIn(0, profiles.lastIndex)
+                            if (hoveredIndex != lastEmittedIndex) {
+                                lastEmittedIndex = hoveredIndex
+                                latestOnSelectProfile(profiles[hoveredIndex])
+                            }
+                        }
+                    )
+                }
+        ) {
+            val slotWidthDp = maxWidth / profiles.size
+            val slotWidthPx = with(density) { slotWidthDp.toPx() }
+            val indicatorOffsetPx = (animatedIndex * slotWidthPx).roundToInt()
+
+            // Gliding Pill Indicator (bottom-nav spring motion & sheen, original primaryAccent color)
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(x = indicatorOffsetPx, y = 0) }
+                    .width(slotWidthDp)
+                    .fillMaxHeight()
+                    .graphicsLayer {
+                        scaleX = indicatorScaleX
+                        scaleY = indicatorScaleY
+                    }
+                    .shadow(
+                        elevation = 4.dp,
+                        shape = pillShape,
+                        ambientColor = accent.copy(alpha = 0.35f),
+                        spotColor = accent.copy(alpha = 0.45f)
+                    )
+                    .clip(pillShape)
+                    .background(accent)
+                    .background(pillSheenBrush)
+                    .border(
+                        width = 0.75.dp,
+                        brush = pillRimBrush,
+                        shape = pillShape
+                    )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                profiles.forEach { profile ->
+                    val selected = profile == activeProfile
+                    val dotColor = when (profile) {
+                        RigProfile.POCKET_SAFE -> palette.acidLime
+                        RigProfile.DESK_RIG -> palette.iceCyan
+                        RigProfile.QA_INSPECTOR -> palette.tangerine
+                    }
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) palette.onPrimaryAccent else palette.sheetInk,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "profileSwitchText"
+                    )
+                    val itemScale by animateFloatAsState(
+                        targetValue = if (selected) 1.03f else 0.97f,
+                        animationSpec = spring(
+                            dampingRatio = 0.78f,
+                            stiffness = 440f
+                        ),
+                        label = "profileSwitchScale"
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(pillShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSelectProfile(profile) }
+                            )
+                            .graphicsLayer {
+                                scaleX = itemScale
+                                scaleY = itemScale
+                            }
+                            .padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ProfileStatusDot(
+                            selected = selected,
+                            activeColor = dotColor,
+                            inactiveColor = palette.sheetInkMuted.copy(alpha = 0.4f)
+                        )
+                        Text(
+                            text = stringResource(profile.shortLabelRes()),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = textColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileStatusDot(
+    selected: Boolean,
+    activeColor: Color,
+    inactiveColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.size(14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            val pulseTransition = rememberInfiniteTransition(label = "activeProfileDotPulse")
+            val haloScale by pulseTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = 2.15f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "activeDotHaloScale"
+            )
+            val haloAlpha by pulseTransition.animateFloat(
+                initialValue = 0.65f,
+                targetValue = 0f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "activeDotHaloAlpha"
+            )
+            val coreScale by pulseTransition.animateFloat(
+                initialValue = 0.94f,
+                targetValue = 1.12f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "activeDotCoreScale"
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .graphicsLayer {
+                        scaleX = haloScale
+                        scaleY = haloScale
+                        alpha = haloAlpha
+                    }
+                    .clip(CircleShape)
+                    .background(activeColor)
+            )
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .graphicsLayer {
+                        scaleX = coreScale
+                        scaleY = coreScale
+                    }
+                    .clip(CircleShape)
+                    .background(activeColor)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(inactiveColor)
+            )
+        }
+    }
+}
+
+@Composable
 private fun QuickActionChip(
     label: String,
     value: String,
@@ -344,7 +609,7 @@ private fun QuickActionChip(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = remember { ContinuousRoundedCornerShape(18.dp) }
     Column(
         modifier = modifier
             .clip(shape)
