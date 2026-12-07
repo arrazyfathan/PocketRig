@@ -133,7 +133,7 @@ The following rules adapt the [Conventional Commit Messages cheatsheet by Bengt 
 ### Format
 
 ```text
-<type>(<optional scope>)<optional !>: <description>
+<type>(<optional scope>)<optional !>: <description> (#<optional issue>)
 
 <optional body>
 
@@ -141,7 +141,7 @@ The following rules adapt the [Conventional Commit Messages cheatsheet by Bengt 
 ```
 
 ```sh
-git commit -m "<type>(<optional scope>): <description>" \
+git commit -m "<type>(<optional scope>): <description> (#<issue>)" \
     -m "<optional body>" \
     -m "<optional footer>"
 ```
@@ -167,8 +167,9 @@ Separate subject, body, and footer with blank lines. Initial commit: `chore: ini
 
 - **Scope** is optional and provides context. Prefer the affected layer or feature: `workstation`, `inspector`, `motion`, `widgets`, `tiles`, `theme`, `di`, `i18n`, `ci`, or `release`. These are examples, not an enforced allowlist. Do not use issue identifiers as scopes.
 - **Description** is mandatory. Use imperative present tense: `add`, `change`, or `fix`; not `added` or `changes`. Think "this commit will …". Start with a lowercase letter and do not end with a period.
+- **Issue Reference (`(#<issue>)`)**: Whenever a commit is related to a GitHub issue, append `(#<issue>)` at the end of the subject line (for example, `feat(inspector): add lifecycle and ANR stress controls (#1)`).
 - **Body** is optional. Explain the motivation and how behavior changes from the previous implementation. Use imperative present tense for change instructions.
-- **Footer** is optional except for breaking changes. Issue references belong here, for example `Closes #123` or `Fixes #456`.
+- **Footer** is optional except for breaking changes. Closing keywords belong here when a commit completes an issue, for example `Closes #1` or `Fixes #456`.
 
 ### Breaking Changes
 
@@ -187,10 +188,11 @@ Apply the major/minor/patch release rules in the Semantic Versioning section abo
 ### Examples
 
 ```text
+feat(inspector): add lifecycle and ANR stress controls (#1)
 feat(widgets): add minimal circular profile cycle widget
 feat(motion): add custom auto-return duration sheet
 fix(toasts): prevent negative padding during stack spring animation
-fix(tiles): update quick settings state description on tile added
+fix(tiles): update quick settings state description on tile added (#12)
 perf(theme): avoid redundant haze blur style allocations
 build: update Gradle and Kotlin dependencies
 build(release): bump version to 1.2.0
