@@ -73,6 +73,13 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigFrostedDarkBase
+import com.arrazyfathan.pocketrig.presentation.theme.RigFrostedLightBase
+import com.arrazyfathan.pocketrig.presentation.theme.RigInkBase
+import com.arrazyfathan.pocketrig.presentation.theme.RigLightDeckBorder
+import com.arrazyfathan.pocketrig.presentation.theme.RigLiquidGlassDarkInk
+import com.arrazyfathan.pocketrig.presentation.theme.RigMaterialDarkNavBg
+import com.arrazyfathan.pocketrig.presentation.theme.RigThumbDarkInk
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -87,8 +94,6 @@ import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.SurfaceProfile
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlin.math.roundToInt
-
-internal val LiquidGlassDarkInk = Color(0xFF141624)
 
 private fun GlassStyleScope.applyFrostedLiquidGlassOptics(tintAlpha: Float, isDark: Boolean) {
     surfaceProfile(SurfaceProfile.Squircle)
@@ -119,12 +124,18 @@ private fun GlassStyleScope.applyFrostedLiquidGlassOptics(tintAlpha: Float, isDa
     )
     tint(
         if (isDark) {
-            Color(0xFF141826).copy(alpha = tintAlpha)
+            RigFrostedDarkBase.copy(alpha = tintAlpha)
         } else {
             Color.White.copy(alpha = tintAlpha)
         }
     )
-    fallbackColor(if (isDark) Color(0xEB141826) else Color(0xECF7F8FC))
+    fallbackColor(
+        if (isDark) {
+            RigFrostedDarkBase.copy(alpha = 0.92f)
+        } else {
+            RigFrostedLightBase.copy(alpha = 0.925f)
+        }
+    )
     pressed {
         lightingIntensity(0.32f)
         refractionMultiplier(1.08f)
@@ -158,8 +169,8 @@ internal fun rememberFrostedLiquidGlassStyle(
 
 @Composable
 internal fun rememberFrostedBlurStyle(tintAlpha: Float = 0.72f, isDark: Boolean = false): HazeBlurStyle {
-    val baseColor = if (isDark) Color(0xFF141826) else Color(0xFFF7F8FC)
-    val tintColor = if (isDark) Color(0xFF141826).copy(alpha = tintAlpha) else Color.White.copy(alpha = tintAlpha)
+    val baseColor = if (isDark) RigFrostedDarkBase else RigFrostedLightBase
+    val tintColor = if (isDark) RigFrostedDarkBase.copy(alpha = tintAlpha) else Color.White.copy(alpha = tintAlpha)
     return remember(baseColor, tintColor) {
         HazeBlurStyle {
             blurRadius(18.dp)
@@ -174,7 +185,7 @@ internal fun rememberFrostedLiquidGlassStrokeBrush(): Brush = remember {
     Brush.verticalGradient(
         colors = listOf(
             Color.White.copy(alpha = 0.92f),
-            Color(0x240E1018)
+            RigInkBase.copy(alpha = 0.14f)
         )
     )
 }
@@ -195,7 +206,7 @@ internal fun rememberFrostedLensRimBrush(accent: Color): Brush = remember(accent
         colors = listOf(
             Color.White.copy(alpha = 1f),
             accent.copy(alpha = 0.22f),
-            Color(0x1A0E1018),
+            RigInkBase.copy(alpha = 0.10f),
             Color.White.copy(alpha = 0.85f)
         )
     )
@@ -262,8 +273,8 @@ fun GoFloatingWhiteNavBar(
     val lensFillBrush = rememberFrostedLensFillBrush(accent)
     val lensRimBrush = rememberFrostedLensRimBrush(accent)
 
-    val materialBarBg = if (palette.isDark) Color(0xFF1A1D2B) else palette.sheetPillBg
-    val materialBarBorder = if (palette.isDark) Color.White.copy(alpha = 0.14f) else Color(0x180E1018)
+    val materialBarBg = if (palette.isDark) RigMaterialDarkNavBg else palette.sheetPillBg
+    val materialBarBorder = if (palette.isDark) Color.White.copy(alpha = 0.14f) else RigInkBase.copy(alpha = 0.095f)
     val surfaceModifier = when (surfaceEffect) {
         RigSurfaceEffect.LIQUID_GLASS ->
             Modifier
@@ -396,7 +407,7 @@ fun GoFloatingWhiteNavBar(
                     val inactiveTint = when {
                         isMaterialMode && palette.isDark -> Color.White.copy(alpha = 0.72f)
                         isMaterialMode -> palette.sheetInk.copy(alpha = 0.72f)
-                        else -> LiquidGlassDarkInk.copy(alpha = 0.72f)
+                        else -> RigLiquidGlassDarkInk.copy(alpha = 0.72f)
                     }
                     val contentTint by animateColorAsState(
                         targetValue = if (selected) activeTint else inactiveTint,
@@ -484,8 +495,8 @@ fun GoOffWhiteDeckCard(
             .background(palette.sheetBg)
             .then(
                 when {
-                    palette.isLightCanvas -> Modifier.border(1.dp, Color(0xFFE2E4EE), shape)
-                    isMaterial -> Modifier.border(1.dp, Color(0x140E1018), shape)
+                    palette.isLightCanvas -> Modifier.border(1.dp, RigLightDeckBorder, shape)
+                    isMaterial -> Modifier.border(1.dp, RigInkBase.copy(alpha = 0.08f), shape)
                     else -> Modifier
                 }
             ),
@@ -617,14 +628,14 @@ fun GoClubSwitch(
         label = "goSwitchTrack"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked && useDarkThumbWhenActive) Color(0xFF11131D) else Color.White,
+        targetValue = if (checked && useDarkThumbWhenActive) RigThumbDarkInk else Color.White,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "goSwitchThumb"
     )
     val trackBorderColor by animateColorAsState(
         targetValue = when {
             checked -> Color.White.copy(alpha = 0.42f)
-            palette.isLightCanvas -> Color(0x220E1018)
+            palette.isLightCanvas -> RigInkBase.copy(alpha = 0.13f)
             else -> Color.White.copy(alpha = 0.28f)
         },
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -669,7 +680,7 @@ fun GoClubSwitch(
         // Crisp ON "|" indicator on left side of track as switch activates
         if (progress > 0.25f) {
             val indicatorAlpha = ((progress - 0.25f) / 0.75f).coerceIn(0f, 1f) * 0.92f
-            val indicatorColor = (if (useDarkThumbWhenActive) Color(0xFF11131D) else Color.White)
+            val indicatorColor = (if (useDarkThumbWhenActive) RigThumbDarkInk else Color.White)
                 .copy(alpha = indicatorAlpha)
             val ix = 11.dp.toPx()
             drawLine(

@@ -31,6 +31,7 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigCodeBlockLightBg
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 /**
@@ -262,7 +263,7 @@ fun MinimalPermissionBanner(
                     .clip(ContinuousRoundedCornerShape(16.dp))
                     .background(
                         if (palette.isLightCanvas) {
-                            Color(0xFFECEEF6)
+                            RigCodeBlockLightBg
                         } else {
                             Color.Black.copy(alpha = 0.28f)
                         }

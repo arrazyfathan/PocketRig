@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
 import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import kotlin.math.roundToInt
@@ -81,7 +82,7 @@ fun CustomAutoRevertBottomSheet(currentMinutes: Int, onConfirmMinutes: (Int) -> 
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF10121C),
+        containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {

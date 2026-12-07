@@ -44,6 +44,8 @@ import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
+import com.arrazyfathan.pocketrig.presentation.theme.RigBrandMarkDarkInk
+import com.arrazyfathan.pocketrig.presentation.theme.RigInkBase
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -241,7 +243,7 @@ fun MinimalTopBar(
                         .graphicsLayer { alpha = glassProgress }
                         .background(
                             if (palette.isLightCanvas) {
-                                Color(0x140E1018)
+                                RigInkBase.copy(alpha = 0.08f)
                             } else {
                                 Color.White.copy(alpha = 0.10f)
                             }
@@ -264,7 +266,7 @@ fun PocketRigAppIconBadge(
 ) {
     val palette = LocalRigPalette.current
     val isDarkMark = palette.isLightCanvas
-    val markColor = if (isDarkMark) Color(0xFF16181F) else Color.White
+    val markColor = if (isDarkMark) RigBrandMarkDarkInk else Color.White
     val badgeShape = ContinuousRoundedCornerShape(9.dp)
 
     Box(

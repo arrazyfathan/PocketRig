@@ -50,6 +50,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
+import com.arrazyfathan.pocketrig.presentation.theme.RigWidgetSpeedPillLightBg
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
@@ -84,7 +85,7 @@ private fun PocketRigWidgetContent(state: RigState) {
     val palette = paletteForTheme(state.colorTheme)
 
     val outerCanvasBg = palette.canvasMid
-    val speedPillBg = if (palette.isLightCanvas) Color(0xFFDDE0EC) else Color(0x33FFFFFF)
+    val speedPillBg = if (palette.isLightCanvas) RigWidgetSpeedPillLightBg else Color.White.copy(alpha = 0.20f)
     val deckBg = palette.sheetBg
     val switcherTrackBg = palette.sheetTrack
     val activePillBg = palette.primaryAccent

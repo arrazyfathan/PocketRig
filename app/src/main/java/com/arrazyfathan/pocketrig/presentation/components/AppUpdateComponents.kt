@@ -41,6 +41,10 @@ import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
+import com.arrazyfathan.pocketrig.presentation.theme.RigInkBase
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusWarning
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusWarningSoftText
 import com.arrazyfathan.pocketrig.presentation.util.formatByteCount
 import com.arrazyfathan.pocketrig.presentation.util.messageRes
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
@@ -92,7 +96,7 @@ fun MinimalUpdateBanner(
     }
 
     val badgeBg = if (isReady) palette.acidLime else palette.primaryAccent
-    val badgeIconTint = if (isReady) Color(0xFF0E1018) else palette.onPrimaryAccent
+    val badgeIconTint = if (isReady) RigInkBase else palette.onPrimaryAccent
 
     GoCobaltGlassCard(
         modifier = modifier
@@ -205,7 +209,7 @@ fun AppUpdateBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF10121C),
+        containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
@@ -477,10 +481,10 @@ private fun UpdateDownloadStatusSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(ContinuousRoundedCornerShape(16.dp))
-                    .background(Color(0x2EFF6B35))
+                    .background(RigStatusWarning.copy(alpha = 0.18f))
                     .border(
                         width = 1.dp,
-                        color = Color(0x66FF6B35),
+                        color = RigStatusWarning.copy(alpha = 0.40f),
                         shape = ContinuousRoundedCornerShape(16.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 12.dp)
@@ -488,7 +492,7 @@ private fun UpdateDownloadStatusSection(
                 Text(
                     text = stringResource(downloadState.error.messageRes()),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFFFD8C8)
+                    color = RigStatusWarningSoftText
                 )
             }
         }

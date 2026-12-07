@@ -63,6 +63,12 @@ import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigInkBase
+import com.arrazyfathan.pocketrig.presentation.theme.RigLiquidGlassDarkInk
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusSuccess
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusWarning
+import com.arrazyfathan.pocketrig.presentation.theme.RigToastDarkBg
+import com.arrazyfathan.pocketrig.presentation.theme.RigToastLightBg
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -371,10 +377,10 @@ private fun RigToastCard(
     // Polarity: Glass/Blur match theme (dark smoked glass on dark themes, frosted white on light themes);
     // Material Solid uses inverted high-contrast cards (#F6F7FC on dark themes, #121521 on light themes).
     val useWhiteInk = if (isTranslucentMode) useDarkGlass else !useDarkGlass
-    val titleColor = if (useWhiteInk) Color.White else LiquidGlassDarkInk
-    val descColor = if (useWhiteInk) Color.White.copy(alpha = 0.74f) else LiquidGlassDarkInk.copy(alpha = 0.68f)
-    val badgeBgColor = if (useWhiteInk) Color.White.copy(alpha = 0.14f) else LiquidGlassDarkInk.copy(alpha = 0.09f)
-    val badgeTextColor = if (useWhiteInk) Color.White.copy(alpha = 0.84f) else LiquidGlassDarkInk.copy(alpha = 0.76f)
+    val titleColor = if (useWhiteInk) Color.White else RigLiquidGlassDarkInk
+    val descColor = if (useWhiteInk) Color.White.copy(alpha = 0.74f) else RigLiquidGlassDarkInk.copy(alpha = 0.68f)
+    val badgeBgColor = if (useWhiteInk) Color.White.copy(alpha = 0.14f) else RigLiquidGlassDarkInk.copy(alpha = 0.09f)
+    val badgeTextColor = if (useWhiteInk) Color.White.copy(alpha = 0.84f) else RigLiquidGlassDarkInk.copy(alpha = 0.76f)
 
     val surfaceModifier = buildToastSurfaceModifier(
         toastEffect = toastEffect,
@@ -388,9 +394,9 @@ private fun RigToastCard(
     )
 
     val (toneBg, toneIconTint, toneIcon) = when (toast.tone) {
-        RigToastTone.SUCCESS -> Triple(Color(0xFF00C86F), Color.White, RigIcons.ShieldCheck)
+        RigToastTone.SUCCESS -> Triple(RigStatusSuccess, Color.White, RigIcons.ShieldCheck)
         RigToastTone.INFO -> Triple(palette.primaryAccent, palette.onPrimaryAccent, RigIcons.Bolt)
-        RigToastTone.WARNING -> Triple(Color(0xFFFF6B35), Color.White, Icons.Filled.Warning)
+        RigToastTone.WARNING -> Triple(RigStatusWarning, Color.White, Icons.Filled.Warning)
     }
 
     val swipeFade = 1f - (
@@ -611,7 +617,7 @@ private fun buildToastSurfaceModifier(
     )
 
     RigSurfaceEffect.BLUR -> {
-        val blurBorder = if (useDarkGlass) Color.White.copy(alpha = 0.20f) else Color(0x200E1018)
+        val blurBorder = if (useDarkGlass) Color.White.copy(alpha = 0.20f) else RigInkBase.copy(alpha = 0.125f)
         Modifier
             .shadow(
                 elevation = if (isFrontCard) 12.dp else 5.dp,
@@ -628,8 +634,8 @@ private fun buildToastSurfaceModifier(
     }
 
     RigSurfaceEffect.MATERIAL -> {
-        val cardBg = if (useDarkGlass) Color(0xFFF6F7FC) else Color(0xFF121521)
-        val cardBorder = if (useDarkGlass) Color(0x1F0E1018) else Color.White.copy(alpha = 0.16f)
+        val cardBg = if (useDarkGlass) RigToastLightBg else RigToastDarkBg
+        val cardBorder = if (useDarkGlass) RigInkBase.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.16f)
         Modifier
             .shadow(
                 elevation = if (isFrontCard) 14.dp else 6.dp,

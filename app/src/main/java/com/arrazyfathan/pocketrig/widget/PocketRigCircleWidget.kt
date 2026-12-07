@@ -46,6 +46,7 @@ import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import com.arrazyfathan.pocketrig.presentation.theme.CeramicInk
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
@@ -80,7 +81,7 @@ class PocketRigCircleWidget : GlanceAppWidget() {
 private fun PocketRigCircleWidgetContent(state: RigState) {
     val context = LocalContext.current
     val palette = paletteForTheme(state.colorTheme)
-    val dimDotColor = if (palette.isLightCanvas) Color(0x3811121A) else Color(0x4DFFFFFF)
+    val dimDotColor = if (palette.isLightCanvas) CeramicInk.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f)
     val primaryText = ColorProvider(day = palette.onCanvasPrimary, night = palette.onCanvasPrimary)
     val secondaryText = ColorProvider(day = palette.onCanvasSecondary, night = palette.onCanvasSecondary)
 

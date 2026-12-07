@@ -52,8 +52,15 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
 import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.theme.CobaltPrimaryAccent
 import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.RigBrandMarkDarkInk
+import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
+import com.arrazyfathan.pocketrig.presentation.theme.RigPreviewMintDot
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusAmber
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusAmberIcon
+import com.arrazyfathan.pocketrig.presentation.theme.RigStatusAmberText
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.util.descRes
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
@@ -93,7 +100,7 @@ fun ThemePickerBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF10121C),
+        containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
@@ -148,7 +155,7 @@ fun ThemePickerBottomSheet(
                         Text(
                             text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.labelLargeEmphasized,
-                            color = if (selected) Color(0xFF10121C) else Color.White.copy(alpha = 0.72f)
+                            color = if (selected) RigDarkSheetBg else Color.White.copy(alpha = 0.72f)
                         )
                     }
                 }
@@ -340,10 +347,10 @@ fun ThemePickerBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(ContinuousRoundedCornerShape(16.dp))
-                            .background(Color(0x2EFFB020))
+                            .background(RigStatusAmber.copy(alpha = 0.18f))
                             .border(
                                 width = 1.dp,
-                                color = Color(0x66FFB020),
+                                color = RigStatusAmber.copy(alpha = 0.40f),
                                 shape = ContinuousRoundedCornerShape(16.dp)
                             )
                             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -353,13 +360,13 @@ fun ThemePickerBottomSheet(
                         Icon(
                             imageVector = Icons.Filled.Info,
                             contentDescription = null,
-                            tint = Color(0xFFFFCA61),
+                            tint = RigStatusAmberIcon,
                             modifier = Modifier.size(19.dp)
                         )
                         Text(
                             text = stringResource(R.string.appearance_icon_restart_notice),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFFFE7B8)
+                            color = RigStatusAmberText
                         )
                     }
 
@@ -617,7 +624,7 @@ private fun SelectedCheckBadge() {
         Icon(
             imageVector = Icons.Filled.Check,
             contentDescription = stringResource(R.string.common_selected),
-            tint = Color(0xFF10121C),
+            tint = RigDarkSheetBg,
             modifier = Modifier.size(18.dp)
         )
     }
@@ -625,8 +632,8 @@ private fun SelectedCheckBadge() {
 
 @Composable
 private fun PocketRigLogoMarkPreview(isDarkMark: Boolean, alpha: Float, modifier: Modifier = Modifier) {
-    val markColor = (if (isDarkMark) Color(0xFF16181F) else Color.White).copy(alpha = alpha)
-    val dotColor = (if (isDarkMark) Color(0xFF272BFF) else Color(0xFF7CF7C4)).copy(alpha = alpha)
+    val markColor = (if (isDarkMark) RigBrandMarkDarkInk else Color.White).copy(alpha = alpha)
+    val dotColor = (if (isDarkMark) CobaltPrimaryAccent else RigPreviewMintDot).copy(alpha = alpha)
 
     Canvas(modifier = modifier) {
         val sx = size.width / 108f

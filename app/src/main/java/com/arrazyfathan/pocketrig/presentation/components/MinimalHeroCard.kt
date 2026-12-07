@@ -65,6 +65,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
+import com.arrazyfathan.pocketrig.presentation.theme.RigInkBase
 import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
@@ -103,7 +104,7 @@ fun MinimalHeroCard(
             colors = listOf(
                 Color.White.copy(alpha = 0.96f),
                 palette.primaryAccent.copy(alpha = if (palette.isLightCanvas) 0.14f else 0.22f),
-                Color(if (palette.isLightCanvas) 0x260E1018 else 0x1C0E1018),
+                RigInkBase.copy(alpha = if (palette.isLightCanvas) 0.15f else 0.11f),
                 Color.White.copy(alpha = 0.76f)
             )
         )
