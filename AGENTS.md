@@ -8,9 +8,9 @@ This document defines the architecture, design system, platform invariants, and 
 
 - **App Name:** Pocket Rig
 - **Package / `applicationId` / Namespace:** `com.arrazyfathan.pocketrig`
-- **Core Stack:** Kotlin `2.4.21` · Coroutines `1.11.0` · Jetpack Compose (`Compose BOM 2026.09.00`) · Material 3 Expressive (`1.5.0-alpha22`) · Haze `2.1.0` · Jetpack Glance `1.2.0` · Koin `4.2.2`
-- **Build Tooling:** Gradle `9.9.1` · AGP `9.5.1` · `minSdk = 26` · `compileSdk / targetSdk = 37` · Java 17 bytecode (`JDK 21` on CI)
-- **Privacy & Offline Invariant:** Pocket Rig is **100% offline**. Never add `android.permission.INTERNET`, analytics SDKs, crash telemetry, or remote network calls.
+- **Core Stack:** Kotlin `2.5.0` · Coroutines `1.11.0` · Jetpack Compose (`Compose BOM 2026.12.00`) · Material 3 Expressive (`1.5.0`) · Haze `2.2.0` · Jetpack Glance `1.2.0` · Koin `4.2.2`
+- **Build Tooling:** Gradle `9.9.3` · AGP `9.5.3` · `minSdk = 26` · `compileSdk = 37.2` · `targetSdk = 37` · Java 17 bytecode (`JDK 21` on CI)
+- **Privacy & Network Scope:** Pocket Rig has **zero analytics SDKs, zero crash telemetry, and zero third-party tracking**. `android.permission.INTERNET` and `android.permission.REQUEST_INSTALL_PACKAGES` are used **strictly** for optional GitHub Releases update checks and SHA-256-verified in-app APK downloads (`arrazyfathan/PocketRig`); all core device-control features remain 100% offline.
 
 ---
 
