@@ -27,6 +27,16 @@ tasks.register("formatCode") {
     dependsOn("spotlessApply")
 }
 
+tasks.register("syncProject") {
+    group = "help"
+    description = "Resolves dependencies, validates AAR metadata, and generates BuildConfig & R (CLI Gradle Sync)."
+    dependsOn(
+        ":app:checkDebugAarMetadata",
+        ":app:generateDebugBuildConfig",
+        ":app:generateDebugRFile"
+    )
+}
+
 tasks.register("qualityCheck") {
     group = "verification"
     description = "Runs formatting checks, Detekt static analysis, Android Lint, and unit tests."
