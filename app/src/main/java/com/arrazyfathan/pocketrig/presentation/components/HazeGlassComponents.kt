@@ -80,8 +80,60 @@ import dev.chrisbanes.haze.glass.SurfaceProfile
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlin.math.roundToInt
 
+internal val LiquidGlassDarkInk = Color(0xFF141624)
+
+@Composable
+internal fun rememberFrostedLiquidGlassStyle(shape: RoundedCornerShape): GlassStyle = remember(shape) {
+    GlassStyle.regular.then {
+        shape(shape)
+        surfaceProfile(SurfaceProfile.Squircle)
+        lightPosition(Alignment.TopStart)
+        optics {
+            copy(
+                blurRadius = OpticalSizeValue.Fixed(18.dp),
+                refractionStrength = 0.28f,
+                refractionDetailIntensity = 0.20f
+            )
+        }
+        chromaticAberrationMode(ChromaticAberrationMode.Simple)
+        chromaticAberrationStrength(0.06f)
+        specularIntensity(0.72f)
+        ambientResponse(0.75f)
+        chromaMultiplier(1.06f)
+        whitePoint(0.10f)
+        contrast(0.03f)
+        rimHighlight(
+            intensity = 0.85f,
+            width = 1.dp,
+            sides = 0.22f
+        )
+        edgeOutline(
+            color = Color.White.copy(alpha = 0.88f),
+            width = 0.75.dp,
+            topAndBottomStrength = 1.0f
+        )
+        tint(Color.White.copy(alpha = 0.62f))
+        fallbackColor(Color(0xECF7F8FC))
+        pressed {
+            lightingIntensity(0.32f)
+            refractionMultiplier(1.08f)
+            whitePointDelta(0.05f)
+        }
+    }
+}
+
+@Composable
+internal fun rememberFrostedLiquidGlassStrokeBrush(): Brush = remember {
+    Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.92f),
+            Color(0x240E1018)
+        )
+    )
+}
+
 /**
- * iOS-inspired Liquid Glass Floating Bottom Navigation Capsule (`haze-glass` clear optics)
+ * iOS-inspired Frosted Liquid Glass Floating Bottom Navigation Capsule (`haze-glass`)
  * with live optical refraction, prismatic specular rim, spring-gliding glass lens indicator,
  * and interactive horizontal drag scrubbing across tabs.
  */
@@ -103,44 +155,7 @@ fun GoFloatingWhiteNavBar(
     val pillShape = remember { RoundedCornerShape(999.dp) }
     val accent = palette.primaryAccent
 
-    val barGlassStyle = remember(navShape) {
-        GlassStyle.regular.then {
-            shape(navShape)
-            surfaceProfile(SurfaceProfile.Squircle)
-            lightPosition(Alignment.TopStart)
-            optics {
-                copy(
-                    blurRadius = OpticalSizeValue.Fixed(18.dp),
-                    refractionStrength = 0.28f,
-                    refractionDetailIntensity = 0.20f
-                )
-            }
-            chromaticAberrationMode(ChromaticAberrationMode.Simple)
-            chromaticAberrationStrength(0.06f)
-            specularIntensity(0.72f)
-            ambientResponse(0.75f)
-            chromaMultiplier(1.06f)
-            whitePoint(0.10f)
-            contrast(0.03f)
-            rimHighlight(
-                intensity = 0.85f,
-                width = 1.dp,
-                sides = 0.22f
-            )
-            edgeOutline(
-                color = Color.White.copy(alpha = 0.88f),
-                width = 0.75.dp,
-                topAndBottomStrength = 1.0f
-            )
-            tint(Color.White.copy(alpha = 0.62f))
-            fallbackColor(Color(0xECF7F8FC))
-            pressed {
-                lightingIntensity(0.32f)
-                refractionMultiplier(1.08f)
-                whitePointDelta(0.05f)
-            }
-        }
-    }
+    val barGlassStyle = rememberFrostedLiquidGlassStyle(navShape)
 
     var isScrubbing by remember { mutableStateOf(false) }
     var scrubFraction by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
@@ -171,14 +186,7 @@ fun GoFloatingWhiteNavBar(
         label = "liquidGlassLensScaleY"
     )
 
-    val outerStrokeBrush = remember {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.92f),
-                Color(0x240E1018)
-            )
-        )
-    }
+    val outerStrokeBrush = rememberFrostedLiquidGlassStrokeBrush()
 
     val lensFillBrush = remember(accent) {
         Brush.verticalGradient(
@@ -300,7 +308,7 @@ fun GoFloatingWhiteNavBar(
                         RigSectionTab.MOTION -> RigIcons.SpeedGauge
                     }
                     val activeTint = palette.primaryAccent
-                    val inactiveTint = Color(0xFF141624).copy(alpha = 0.72f)
+                    val inactiveTint = LiquidGlassDarkInk.copy(alpha = 0.72f)
                     val contentTint by animateColorAsState(
                         targetValue = if (selected) activeTint else inactiveTint,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),

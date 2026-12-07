@@ -234,7 +234,7 @@ fun PocketRigScreen(
                 contentPadding =
                     PaddingValues(
                         start = 18.dp,
-                        top = statusBarTop + 66.dp,
+                        top = statusBarTop + 80.dp,
                         end = 18.dp,
                         bottom = navBarBottom + 116.dp
                     ),
@@ -330,7 +330,7 @@ fun PocketRigScreen(
             }
         }
 
-        // 2. Real Haze-Blurred Edge-to-Edge Top App Bar
+        // 2. Edge-to-Edge Theme-Tinted Frosted Liquid Glass Top App Bar
         MinimalTopBar(
             hazeState = hazeState,
             isScrolled = isScrolled,
@@ -341,7 +341,7 @@ fun PocketRigScreen(
             modifier = Modifier.align(Alignment.TopCenter)
         )
 
-        // 3. Balanced Solid White Floating Bottom Navigation Bar with Glass Selected Pill
+        // 3. Floating Frosted Liquid Glass Bottom Navigation Bar with Gliding Lens Pill
         GoFloatingWhiteNavBar(
             hazeState = hazeState,
             selectedTab = state.selectedTab,

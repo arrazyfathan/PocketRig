@@ -69,9 +69,10 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 - Add new UI icons to the handcrafted 24dp vector catalog in `presentation/components/RigIcons.kt` (`2f` rounded stroke, `StrokeCap.Round`, `StrokeJoin.Round`).
 - Do **not** add `material-icons-extended` (keeps the release APK compact).
 
-### Haze 2.1.0 Blur & Liquid Glass API
-- **Top App Bar (`MinimalTopBar.kt`):** Edge-to-edge behind status bar using `haze-blur` (`HazeBlurStyle` DSL: `blurRadius(...)`, `backgroundColor(...)`, `colorEffects(listOf(HazeColorEffect.tint(...)))` — note Haze 2.1.0 does **not** have a `.tint(...)` builder method). Displays the `PocketRigAppIconBadge` with the live active-profile core dot.
-- **Bottom Navigation Bar (`HazeGlassComponents.kt`):** Compact (`widthIn(max = 312.dp)`) frosted white liquid-glass capsule using `haze-glass` (`GlassStyle.regular.material3(tint = ...).then { shape(navShape) }`) with a solid opaque `palette.primaryAccent` selected pill.
+### Haze 2.2.0 Blur & Liquid Glass API
+- **Shared Frosted Liquid Glass Style (`HazeGlassComponents.kt`):** Both floating bars share `rememberFrostedLiquidGlassStyle` (`GlassStyle.regular`, `18.dp` optical blur, subtle refraction, `Color.White.copy(alpha = 0.62f)` tint, prismatic rim highlight, dark ink `LiquidGlassDarkInk = #141624`) so typography stays legible over both white deck cards and dark/vivid canvases.
+- **Top App Bar (`MinimalTopBar.kt`):** Edge-to-edge behind the status bar using theme-tinted `haze-glass` (`palette.canvasTop` frosted tint + `18.dp` optical blur) fading in smoothly on scroll, preserving white status bar icon contrast and `palette.onCanvasPrimary` legibility on all 9 themes.
+- **Bottom Navigation Bar (`HazeGlassComponents.kt`):** Compact (`widthIn(max = 316.dp)`) floating frosted liquid glass capsule using `haze-glass` with a spring-gliding frosted lens pill and horizontal drag scrubbing across tabs.
 
 ### Interactive Components & Notifications
 - **Toggle Switches (`GoClubSwitch`):** Default to `palette.switchActiveTrack` with automatic luminance-aware thumb contrast, crisp 1dp border, and ON `|` indicator.

@@ -1,6 +1,9 @@
 package com.arrazyfathan.pocketrig.presentation.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,20 +35,25 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.glass.ChromaticAberrationMode
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
+import dev.chrisbanes.haze.glass.SurfaceProfile
+import dev.chrisbanes.haze.glass.hazeGlass
 
 /**
- * Edge-to-edge top app bar with real Haze Gaussian blur (`dev.chrisbanes.haze:haze-blur`).
- * Extends cleanly behind the status bar and frosted-blurs content scrolling underneath.
+ * Edge-to-edge theme-tinted Frosted Liquid Glass top app bar (`dev.chrisbanes.haze:haze-glass`).
+ * Extends cleanly behind the status bar using `palette.canvasTop` frosted tint so white
+ * status bar icons and header typography stay legible across all 9 themes.
  */
 @Composable
 fun MinimalTopBar(
@@ -67,105 +75,154 @@ fun MinimalTopBar(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "topBarStatusDot"
     )
+    val glassProgress by animateFloatAsState(
+        targetValue = if (isScrolled) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "topBarEdgeGlassProgress"
+    )
 
-    val blurBase = palette.canvasTop
-    val blurTint = palette.canvasTop.copy(alpha = if (palette.isLightCanvas) 0.62f else 0.56f)
-    val blurStyle = remember(blurBase, blurTint) {
-        HazeBlurStyle {
-            blurRadius(22.dp)
-            backgroundColor(blurBase)
-            colorEffects(listOf(HazeColorEffect.tint(blurTint)))
+    val edgeShape = remember { RoundedCornerShape(0.dp) }
+    val canvasTop = palette.canvasTop
+    val isLightCanvas = palette.isLightCanvas
+    val topBarGlassStyle = remember(edgeShape, canvasTop, isLightCanvas) {
+        GlassStyle.regular.then {
+            shape(edgeShape)
+            surfaceProfile(SurfaceProfile.Squircle)
+            lightPosition(Alignment.TopStart)
+            optics {
+                copy(
+                    blurRadius = OpticalSizeValue.Fixed(18.dp),
+                    refractionStrength = 0.20f,
+                    refractionDetailIntensity = 0.16f
+                )
+            }
+            chromaticAberrationMode(ChromaticAberrationMode.Simple)
+            chromaticAberrationStrength(0.03f)
+            specularIntensity(0f)
+            ambientResponse(0.55f)
+            chromaMultiplier(1.06f)
+            whitePoint(if (isLightCanvas) 0.08f else 0.02f)
+            contrast(0.03f)
+            edgeShadow(Color.Transparent)
+            rimHighlight(
+                intensity = 0f,
+                width = 0.dp,
+                sides = 0f
+            )
+            edgeOutline(
+                color = Color.Transparent,
+                width = 0.dp,
+                topAndBottomStrength = 0f
+            )
+            tint(canvasTop.copy(alpha = if (isLightCanvas) 0.68f else 0.64f))
+            fallbackColor(canvasTop.copy(alpha = 0.92f))
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (isScrolled) {
-                    Modifier.hazeBlur(
-                        input = HazeInput.Sources(hazeState),
-                        style = blurStyle
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .statusBarsPadding()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PocketRigAppIconBadge(
-                    statusDotColor = statusDotColor,
-                    modifier = Modifier.size(30.dp)
-                )
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMediumEmphasized,
-                    color = palette.onCanvasPrimary
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                // Appearance swatch button (opens App Theme & App Icon sheet)
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onOpenThemePicker),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(22.dp)
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(palette.swatchTop, palette.swatchBottom)
-                                )
-                            )
-                            .border(
-                                width = 1.5.dp,
-                                color = palette.onCanvasPrimary.copy(alpha = 0.85f),
-                                shape = RoundedCornerShape(7.dp)
-                            )
-                    )
-                }
-
-                IconButton(
-                    onClick = { onToggleDarkTheme(!isDarkTheme) }
-                ) {
-                    Icon(
-                        imageVector = if (isDarkTheme) RigIcons.Sun else RigIcons.Moon,
-                        contentDescription = stringResource(
-                            if (isDarkTheme) R.string.cd_switch_light_theme else R.string.cd_switch_dark_theme
-                        ),
-                        tint = palette.onCanvasPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
-
-        if (isScrolled) {
+    Box(modifier = modifier.fillMaxWidth()) {
+        if (glassProgress > 0.01f) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(palette.dividerColor)
+                    .matchParentSize()
+                    .graphicsLayer { alpha = glassProgress }
+                    .hazeGlass(
+                        input = HazeInput.Sources(hazeState),
+                        style = topBarGlassStyle
+                    )
             )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    PocketRigAppIconBadge(
+                        statusDotColor = statusDotColor,
+                        modifier = Modifier.size(30.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        color = palette.onCanvasPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    // Appearance swatch button (opens App Theme & App Icon sheet)
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onOpenThemePicker),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(palette.swatchTop, palette.swatchBottom)
+                                    )
+                                )
+                                .border(
+                                    width = 1.5.dp,
+                                    color = palette.onCanvasPrimary.copy(alpha = 0.85f),
+                                    shape = RoundedCornerShape(7.dp)
+                                )
+                        )
+                    }
+
+                    IconButton(
+                        onClick = { onToggleDarkTheme(!isDarkTheme) }
+                    ) {
+                        Icon(
+                            imageVector = if (isDarkTheme) RigIcons.Sun else RigIcons.Moon,
+                            contentDescription = stringResource(
+                                if (isDarkTheme) R.string.cd_switch_light_theme else R.string.cd_switch_dark_theme
+                            ),
+                            tint = palette.onCanvasPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            if (glassProgress > 0.01f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(0.5.dp)
+                        .graphicsLayer { alpha = glassProgress }
+                        .background(
+                            if (palette.isLightCanvas) {
+                                Color(0x140E1018)
+                            } else {
+                                Color.White.copy(alpha = 0.10f)
+                            }
+                        )
+                )
+            }
         }
     }
 }
@@ -175,7 +232,11 @@ fun MinimalTopBar(
  * the stadium-cusp brand mark, and the live active-profile core status dot.
  */
 @Composable
-fun PocketRigAppIconBadge(statusDotColor: Color, modifier: Modifier = Modifier) {
+fun PocketRigAppIconBadge(
+    statusDotColor: Color,
+    modifier: Modifier = Modifier,
+    borderColor: Color = LocalRigPalette.current.onCanvasPrimary.copy(alpha = 0.24f)
+) {
     val palette = LocalRigPalette.current
     val isDarkMark = palette.isLightCanvas
     val markColor = if (isDarkMark) Color(0xFF16181F) else Color.White
@@ -191,7 +252,7 @@ fun PocketRigAppIconBadge(statusDotColor: Color, modifier: Modifier = Modifier) 
             )
             .border(
                 width = 1.dp,
-                color = palette.onCanvasPrimary.copy(alpha = 0.24f),
+                color = borderColor,
                 shape = badgeShape
             ),
         contentAlignment = Alignment.Center
