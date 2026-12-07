@@ -1,11 +1,13 @@
 package com.arrazyfathan.pocketrig
 
+import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -14,6 +16,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -68,13 +71,38 @@ class MainActivity : ComponentActivity() {
 
         splashScreen.setOnExitAnimationListener { splashViewProvider ->
             splashViewProvider.view.setBackgroundColor(initialPalette.canvasMid.toArgb())
-            val fadeOut =
-                ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f).apply {
-                    duration = 240L
-                    interpolator = DecelerateInterpolator()
-                    doOnEnd { splashViewProvider.remove() }
+            val animDurationMs = 980L
+            val iconView = runCatching { splashViewProvider.iconView }.getOrNull()
+            val remainingMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val startMs = splashViewProvider.iconAnimationStartMillis
+                val reportedDuration = splashViewProvider.iconAnimationDurationMillis
+                    .takeIf { it > 0L } ?: animDurationMs
+                if (startMs > 0L) {
+                    val elapsed = System.currentTimeMillis() - startMs
+                    (reportedDuration - elapsed).coerceIn(0L, animDurationMs)
+                } else {
+                    val drawable = (iconView as? ImageView)?.drawable ?: iconView?.background
+                    (drawable as? Animatable)?.start()
+                    animDurationMs
                 }
-            fadeOut.start()
+            } else {
+                val drawable = (iconView as? ImageView)?.drawable ?: iconView?.background
+                (drawable as? Animatable)?.start()
+                animDurationMs
+            }
+
+            val fadeOut = ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f)
+            val iconScaleX = iconView?.let { ObjectAnimator.ofFloat(it, View.SCALE_X, 1f, 1.08f) }
+            val iconScaleY = iconView?.let { ObjectAnimator.ofFloat(it, View.SCALE_Y, 1f, 1.08f) }
+
+            AnimatorSet().apply {
+                playTogether(listOfNotNull(fadeOut, iconScaleX, iconScaleY))
+                startDelay = remainingMs
+                duration = 260L
+                interpolator = DecelerateInterpolator()
+                doOnEnd { splashViewProvider.remove() }
+                start()
+            }
         }
 
         enableEdgeToEdge()

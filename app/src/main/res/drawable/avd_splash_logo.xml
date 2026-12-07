@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+
+            <!-- Safe-zone scale container for Android 12+ Native Splash Screen -->
+            <group
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.76"
+                android:scaleY="0.76">
+
+                <!-- Outer Circle -> Wide Stadium-Cusp Pill Path Morph -->
+                <path
+                    android:name="path_stadium"
+                    android:fillColor="#FFFFFFFF"
+                    android:fillType="evenOdd"
+                    android:pathData="M54,35 L54,35 A19,19 0,0 1,73 54 A19,19 0,0 1,54 73 L54,73 A19,19 0,0 1,35 54 A19,19 0,0 1,54 35 Z M54,52 L54,52 A1,1 0,0 1,54 54 C54,54 54,54 54,54 C54,54 54,54 54,54 A1,1 0,0 1,54 52 Z" />
+
+                <!-- Primary Ignition Radar Pulse Ring -->
+                <group
+                    android:name="group_pulse_1"
+                    android:pivotX="64.2"
+                    android:pivotY="53"
+                    android:scaleX="1"
+                    android:scaleY="1">
+                    <path
+                        android:name="path_pulse_1"
+                        android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0"
+                        android:strokeAlpha="0"
+                        android:strokeColor="#FF7CF7C4"
+                        android:strokeWidth="2.8" />
+                </group>
+
+                <!-- Secondary Ignition Radar Pulse Ring -->
+                <group
+                    android:name="group_pulse_2"
+                    android:pivotX="64.2"
+                    android:pivotY="53"
+                    android:scaleX="1"
+                    android:scaleY="1">
+                    <path
+                        android:name="path_pulse_2"
+                        android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0"
+                        android:strokeAlpha="0"
+                        android:strokeColor="#FF7CF7C4"
+                        android:strokeWidth="1.8" />
+                </group>
+
+                <!-- Core Status Dot popping in as the stadium opens -->
+                <group
+                    android:name="group_dot"
+                    android:pivotX="64.2"
+                    android:pivotY="53"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="#FF7CF7C4"
+                        android:pathData="M64.2,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- 1. Circle -> Stadium-Cusp Pill Morph (100ms -> 520ms) -->
+    <target android:name="path_stadium">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="420"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="pathData"
+                android:startOffset="100"
+                android:valueFrom="M54,35 L54,35 A19,19 0,0 1,73 54 A19,19 0,0 1,54 73 L54,73 A19,19 0,0 1,35 54 A19,19 0,0 1,54 35 Z M54,52 L54,52 A1,1 0,0 1,54 54 C54,54 54,54 54,54 C54,54 54,54 54,54 A1,1 0,0 1,54 52 Z"
+                android:valueTo="M43,35 L65,35 A19,19 0,0 1,84 54 A19,19 0,0 1,65 73 L43,73 A19,19 0,0 1,24 54 A19,19 0,0 1,43 35 Z M43,46 L65,46 A7,7 0,0 1,65 60 C59.5,60 56,62.8 54,67.5 C52,62.8 48.5,60 43,60 A7,7 0,0 1,43 46 Z"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+
+    <!-- 2. Core Dot Overshoot Pop-In (340ms -> 620ms) -->
+    <target android:name="group_dot">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="280"
+                    android:interpolator="@android:interpolator/overshoot"
+                    android:propertyName="scaleX"
+                    android:startOffset="340"
+                    android:valueFrom="0.0"
+                    android:valueTo="1.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="280"
+                    android:interpolator="@android:interpolator/overshoot"
+                    android:propertyName="scaleY"
+                    android:startOffset="340"
+                    android:valueFrom="0.0"
+                    android:valueTo="1.0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 3. Primary Radar Ring Expansion (460ms -> 880ms) -->
+    <target android:name="group_pulse_1">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="420"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleX"
+                    android:startOffset="460"
+                    android:valueFrom="1.0"
+                    android:valueTo="3.6"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="420"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleY"
+                    android:startOffset="460"
+                    android:valueFrom="1.0"
+                    android:valueTo="3.6"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="path_pulse_1">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator
+                    android:duration="460"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.0"
+                    android:valueTo="0.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="60"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.0"
+                    android:valueTo="0.95"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 4. Secondary Radar Ring Expansion (560ms -> 980ms) -->
+    <target android:name="group_pulse_2">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="420"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleX"
+                    android:startOffset="560"
+                    android:valueFrom="1.0"
+                    android:valueTo="3.6"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="420"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="scaleY"
+                    android:startOffset="560"
+                    android:valueFrom="1.0"
+                    android:valueTo="3.6"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="path_pulse_2">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator
+                    android:duration="560"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.0"
+                    android:valueTo="0.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="60"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.0"
+                    android:valueTo="0.75"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="360"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0.75"
+                    android:valueTo="0.0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -2,72 +2,74 @@
 <resources>
     <style name="Theme.PocketRig.Splash" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">#272BFF</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#272BFF</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration">980</item>
+        <item name="windowSplashScreenAnimationDuration">980</item>
         <item name="postSplashScreenTheme">@style/Theme.PocketRig</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Cobalt" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#272BFF</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#272BFF</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Midnight" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#102052</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#102052</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Sky" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#3E6EFF</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#3E6EFF</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Obsidian" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#101116</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#101116</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Ceramic" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#EAEAF2</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo_dark</item>
         <item name="windowSplashScreenBackground">#EAEAF2</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo_dark</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Emerald" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#0D523A</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#0D523A</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Sunset" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#EB5E28</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#EB5E28</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Violet" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#7161DB</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#7161DB</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 
     <style name="Theme.PocketRig.Splash.Cyan" parent="Theme.PocketRig.Splash">
         <item name="android:windowSplashScreenBackground">#0E1722</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
         <item name="windowSplashScreenBackground">#0E1722</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
     </style>
 </resources>
