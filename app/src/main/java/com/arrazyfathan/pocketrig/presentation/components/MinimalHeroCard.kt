@@ -61,7 +61,9 @@ import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
@@ -86,6 +88,7 @@ fun MinimalHeroCard(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
+    val cardEffect = LocalRigSurfaceEffects.current.cards
     val activeProfile = rig.activeProfile
     val cardShape = remember { ContinuousRoundedCornerShape(32.dp) }
     val heroSheenBrush = remember(palette.primaryAccent, palette.isLightCanvas) {
@@ -105,6 +108,21 @@ fun MinimalHeroCard(
             )
         )
     }
+    val heroOverlayModifier = when (cardEffect) {
+        RigSurfaceEffect.LIQUID_GLASS ->
+            Modifier
+                .background(heroSheenBrush)
+                .border(width = 1.dp, brush = heroRimBrush, shape = cardShape)
+
+        RigSurfaceEffect.BLUR -> Modifier.background(
+            Brush.verticalGradient(
+                0.0f to Color.White.copy(alpha = if (palette.isLightCanvas) 0.30f else 0.45f),
+                0.35f to Color.Transparent
+            )
+        )
+
+        RigSurfaceEffect.MATERIAL -> Modifier
+    }
 
     GoOffWhiteDeckCard(
         modifier = modifier.fillMaxWidth(),
@@ -113,12 +131,7 @@ fun MinimalHeroCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(heroSheenBrush)
-                .border(
-                    width = 1.dp,
-                    brush = heroRimBrush,
-                    shape = cardShape
-                )
+                .then(heroOverlayModifier)
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -329,6 +342,7 @@ private fun LiquidGlassProfileSwitcher(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
+    val cardEffect = LocalRigSurfaceEffects.current.cards
     val profiles = RigProfile.entries
     val selectedIndex = profiles.indexOf(activeProfile).coerceAtLeast(0)
     val latestOnSelectProfile by rememberUpdatedState(onSelectProfile)
@@ -439,7 +453,17 @@ private fun LiquidGlassProfileSwitcher(
             val slotWidthPx = with(density) { slotWidthDp.toPx() }
             val indicatorOffsetPx = (animatedIndex * slotWidthPx).roundToInt()
 
-            // Gliding Pill Indicator (bottom-nav spring motion & sheen, original primaryAccent color)
+            // Gliding Pill Indicator (adapts gloss/rim to Liquid Glass, Blur, or clean Material Solid)
+            val pillGlossModifier = when (cardEffect) {
+                RigSurfaceEffect.LIQUID_GLASS ->
+                    Modifier
+                        .background(pillSheenBrush)
+                        .border(width = 0.75.dp, brush = pillRimBrush, shape = pillShape)
+
+                RigSurfaceEffect.BLUR -> Modifier.background(pillSheenBrush)
+
+                RigSurfaceEffect.MATERIAL -> Modifier
+            }
             Box(
                 modifier = Modifier
                     .offset { IntOffset(x = indicatorOffsetPx, y = 0) }
@@ -450,19 +474,14 @@ private fun LiquidGlassProfileSwitcher(
                         scaleY = indicatorScaleY
                     }
                     .shadow(
-                        elevation = 4.dp,
+                        elevation = if (cardEffect == RigSurfaceEffect.MATERIAL) 2.dp else 4.dp,
                         shape = pillShape,
                         ambientColor = accent.copy(alpha = 0.35f),
                         spotColor = accent.copy(alpha = 0.45f)
                     )
                     .clip(pillShape)
                     .background(accent)
-                    .background(pillSheenBrush)
-                    .border(
-                        width = 0.75.dp,
-                        brush = pillRimBrush,
-                        shape = pillShape
-                    )
+                    .then(pillGlossModifier)
             )
 
             Row(

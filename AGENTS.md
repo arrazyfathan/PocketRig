@@ -69,10 +69,12 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 - Add new UI icons to the handcrafted 24dp vector catalog in `presentation/components/RigIcons.kt` (`2f` rounded stroke, `StrokeCap.Round`, `StrokeJoin.Round`).
 - Do **not** add `material-icons-extended` (keeps the release APK compact).
 
-### Haze 2.2.0 Blur & Liquid Glass API
-- **Shared Frosted Liquid Glass Style (`HazeGlassComponents.kt`):** Both floating bars share `rememberFrostedLiquidGlassStyle` (`GlassStyle.regular`, `18.dp` optical blur, subtle refraction, `Color.White.copy(alpha = 0.62f)` tint, prismatic rim highlight, dark ink `LiquidGlassDarkInk = #141624`) so typography stays legible over both white deck cards and dark/vivid canvases.
-- **Top App Bar (`MinimalTopBar.kt`):** Edge-to-edge behind the status bar using theme-tinted `haze-glass` (`palette.canvasTop` frosted tint + `18.dp` optical blur) fading in smoothly on scroll, preserving white status bar icon contrast and `palette.onCanvasPrimary` legibility on all 9 themes.
-- **Bottom Navigation Bar (`HazeGlassComponents.kt`):** Compact (`widthIn(max = 316.dp)`) floating frosted liquid glass capsule using `haze-glass` with a spring-gliding frosted lens pill and horizontal drag scrubbing across tabs.
+### Haze 2.2.0 Blur, Liquid Glass & Performance Surface Modes
+- **Configurable Surface Effects (`RigSurfaceEffect`, `RigSurfacePreset`, `LocalRigSurfaceEffects`):** Users can pick **Liquid Glass** (`haze-glass`), **Regular Blur** (`haze-blur`), or **Material Solid** (authentic Material 3 Expressive surfaces with zero runtime blur/shader passes) via 1-tap presets (`Performance`, `Balanced`, `All Blur`, `Max Glass`) or independently per surface (`Bottom Nav`, `Toasts`, `Cards`, `Top Bar`) in `ThemePickerBottomSheet.kt`. Fresh installs default to `Balanced` (`Bottom Nav = Liquid Glass`, `Top Bar = Blur`, `Toasts = Blur`, `Cards = Material`).
+- **`hazeSource` Gating (`PocketRigScreen.kt`):** Only attach `Modifier.hazeSource(hazeState)` when `rig.surfaceEffects.requiresFeedHazeSource == true`; setting all overlay surfaces to `Material` bypasses offscreen layer capture completely.
+- **Shared Frosted Liquid Glass Style (`HazeGlassComponents.kt`):** Both floating bars and glass toasts share `rememberFrostedLiquidGlassStyle` (`GlassStyle.regular`, `18.dp` optical blur, subtle refraction, prismatic rim highlight, dark/light adaptive tint, dark ink `LiquidGlassDarkInk = #141624`) and `rememberFrostedBlurStyle` (`HazeBlurStyle`, `18.dp` Gaussian blur).
+- **Top App Bar (`MinimalTopBar.kt`):** Edge-to-edge behind the status bar supporting `haze-glass`, `haze-blur`, and solid Material 3 `palette.canvasTop` fading in smoothly on scroll, preserving white status bar icon contrast and `palette.onCanvasPrimary` legibility on all 9 themes.
+- **Bottom Navigation Bar (`HazeGlassComponents.kt`):** Compact (`widthIn(max = 316.dp)`) floating capsule supporting `haze-glass`, `haze-blur`, and elevated Material 3 solid capsule modes with a spring-gliding indicator pill and horizontal drag scrubbing across tabs.
 
 ### Interactive Components & Notifications
 - **Toggle Switches (`GoClubSwitch`):** Default to `palette.switchActiveTrack` with automatic luminance-aware thumb contrast, crisp 1dp border, and ON `|` indicator.

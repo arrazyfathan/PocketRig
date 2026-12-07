@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -68,11 +69,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.glass.ChromaticAberrationMode
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -151,6 +157,19 @@ internal fun rememberFrostedLiquidGlassStyle(
 }
 
 @Composable
+internal fun rememberFrostedBlurStyle(tintAlpha: Float = 0.72f, isDark: Boolean = false): HazeBlurStyle {
+    val baseColor = if (isDark) Color(0xFF141826) else Color(0xFFF7F8FC)
+    val tintColor = if (isDark) Color(0xFF141826).copy(alpha = tintAlpha) else Color.White.copy(alpha = tintAlpha)
+    return remember(baseColor, tintColor) {
+        HazeBlurStyle {
+            blurRadius(18.dp)
+            backgroundColor(baseColor)
+            colorEffects(listOf(HazeColorEffect.tint(tintColor)))
+        }
+    }
+}
+
+@Composable
 internal fun rememberFrostedLiquidGlassStrokeBrush(): Brush = remember {
     Brush.verticalGradient(
         colors = listOf(
@@ -183,9 +202,9 @@ internal fun rememberFrostedLensRimBrush(accent: Color): Brush = remember(accent
 }
 
 /**
- * iOS-inspired Frosted Liquid Glass Floating Bottom Navigation Capsule (`haze-glass`)
- * with live optical refraction, prismatic specular rim, spring-gliding glass lens indicator,
- * and interactive horizontal drag scrubbing across tabs.
+ * Floating Bottom Navigation Capsule supporting Liquid Glass (`haze-glass`),
+ * Regular Blur (`haze-blur`), and authentic Material 3 Expressive solid surface modes,
+ * with a spring-gliding indicator pill and horizontal drag scrubbing across tabs.
  */
 @Composable
 fun GoFloatingWhiteNavBar(
@@ -195,6 +214,7 @@ fun GoFloatingWhiteNavBar(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
+    val surfaceEffect = LocalRigSurfaceEffects.current.bottomNav
     val tabs = RigSectionTab.entries
     val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
     val latestOnSelectTab by rememberUpdatedState(onSelectTab)
@@ -204,8 +224,10 @@ fun GoFloatingWhiteNavBar(
     val navShape = remember { RoundedCornerShape(999.dp) }
     val pillShape = remember { RoundedCornerShape(999.dp) }
     val accent = palette.primaryAccent
+    val isMaterialMode = surfaceEffect == RigSurfaceEffect.MATERIAL
 
     val barGlassStyle = rememberFrostedLiquidGlassStyle(navShape)
+    val barBlurStyle = rememberFrostedBlurStyle(tintAlpha = 0.72f, isDark = false)
 
     var isScrubbing by remember { mutableStateOf(false) }
     var scrubFraction by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
@@ -240,6 +262,32 @@ fun GoFloatingWhiteNavBar(
     val lensFillBrush = rememberFrostedLensFillBrush(accent)
     val lensRimBrush = rememberFrostedLensRimBrush(accent)
 
+    val materialBarBg = if (palette.isDark) Color(0xFF1A1D2B) else palette.sheetPillBg
+    val materialBarBorder = if (palette.isDark) Color.White.copy(alpha = 0.14f) else Color(0x180E1018)
+    val surfaceModifier = when (surfaceEffect) {
+        RigSurfaceEffect.LIQUID_GLASS ->
+            Modifier
+                .hazeGlass(
+                    input = HazeInput.Sources(hazeState),
+                    style = barGlassStyle,
+                    interactionSource = barInteractionSource
+                )
+                .border(width = 0.75.dp, brush = outerStrokeBrush, shape = navShape)
+
+        RigSurfaceEffect.BLUR ->
+            Modifier
+                .hazeBlur(
+                    input = HazeInput.Sources(hazeState),
+                    style = barBlurStyle
+                )
+                .border(width = 0.75.dp, brush = outerStrokeBrush, shape = navShape)
+
+        RigSurfaceEffect.MATERIAL ->
+            Modifier
+                .background(materialBarBg)
+                .border(width = 1.dp, color = materialBarBorder, shape = navShape)
+    }
+
     val density = LocalDensity.current
 
     Box(
@@ -249,22 +297,13 @@ fun GoFloatingWhiteNavBar(
             .fillMaxWidth()
             .height(64.dp)
             .shadow(
-                elevation = 12.dp,
+                elevation = if (isMaterialMode) 8.dp else 12.dp,
                 shape = navShape,
                 ambientColor = Color.Black.copy(alpha = 0.14f),
                 spotColor = Color.Black.copy(alpha = 0.18f)
             )
             .clip(navShape)
-            .hazeGlass(
-                input = HazeInput.Sources(hazeState),
-                style = barGlassStyle,
-                interactionSource = barInteractionSource
-            )
-            .border(
-                width = 0.75.dp,
-                brush = outerStrokeBrush,
-                shape = navShape
-            )
+            .then(surfaceModifier)
             .padding(5.dp)
     ) {
         BoxWithConstraints(
@@ -301,16 +340,19 @@ fun GoFloatingWhiteNavBar(
             val slotWidthPx = with(density) { slotWidthDp.toPx() }
             val indicatorOffsetPx = (animatedIndex * slotWidthPx).roundToInt()
 
-            // Gliding Frosted Liquid Glass Lens Indicator Pill
-            Box(
-                modifier = Modifier
-                    .offset { IntOffset(x = indicatorOffsetPx, y = 0) }
-                    .width(slotWidthDp)
-                    .fillMaxHeight()
-                    .graphicsLayer {
-                        scaleX = indicatorScaleX
-                        scaleY = indicatorScaleY
-                    }
+            // Gliding Indicator Pill (frosted glass lens in Glass/Blur modes, solid accent pill in Material mode)
+            val pillSurfaceMod = if (isMaterialMode) {
+                Modifier
+                    .shadow(
+                        elevation = 3.dp,
+                        shape = pillShape,
+                        ambientColor = accent.copy(alpha = 0.30f),
+                        spotColor = accent.copy(alpha = 0.40f)
+                    )
+                    .clip(pillShape)
+                    .background(accent)
+            } else {
+                Modifier
                     .shadow(
                         elevation = 4.dp,
                         shape = pillShape,
@@ -325,6 +367,17 @@ fun GoFloatingWhiteNavBar(
                         brush = lensRimBrush,
                         shape = pillShape
                     )
+            }
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(x = indicatorOffsetPx, y = 0) }
+                    .width(slotWidthDp)
+                    .fillMaxHeight()
+                    .graphicsLayer {
+                        scaleX = indicatorScaleX
+                        scaleY = indicatorScaleY
+                    }
+                    .then(pillSurfaceMod)
             )
 
             // Tab Icons & Labels
@@ -339,8 +392,12 @@ fun GoFloatingWhiteNavBar(
                         RigSectionTab.INSPECTOR -> RigIcons.Layers
                         RigSectionTab.MOTION -> RigIcons.SpeedGauge
                     }
-                    val activeTint = palette.primaryAccent
-                    val inactiveTint = LiquidGlassDarkInk.copy(alpha = 0.72f)
+                    val activeTint = if (isMaterialMode) palette.onPrimaryAccent else palette.primaryAccent
+                    val inactiveTint = when {
+                        isMaterialMode && palette.isDark -> Color.White.copy(alpha = 0.72f)
+                        isMaterialMode -> palette.sheetInk.copy(alpha = 0.72f)
+                        else -> LiquidGlassDarkInk.copy(alpha = 0.72f)
+                    }
                     val contentTint by animateColorAsState(
                         targetValue = if (selected) activeTint else inactiveTint,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -398,6 +455,7 @@ fun GoFloatingWhiteNavBar(
 
 /**
  * Crisp off-white floating control deck squircle card.
+ * Adapts elevation and outline subtly across Liquid Glass, Blur, and Material Solid modes.
  */
 @Composable
 fun GoOffWhiteDeckCard(
@@ -406,21 +464,29 @@ fun GoOffWhiteDeckCard(
     content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
+    val cardEffect = LocalRigSurfaceEffects.current.cards
+    val isMaterial = cardEffect == RigSurfaceEffect.MATERIAL
+    val elevation = when {
+        isMaterial && palette.isLightCanvas -> 2.dp
+        isMaterial -> 4.dp
+        palette.isLightCanvas -> 6.dp
+        else -> 10.dp
+    }
     Box(
         modifier = modifier
             .shadow(
-                elevation = if (palette.isLightCanvas) 6.dp else 10.dp,
+                elevation = elevation,
                 shape = shape,
-                ambientColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.08f else 0.18f),
-                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.12f else 0.24f)
+                ambientColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.08f else 0.16f),
+                spotColor = Color.Black.copy(alpha = if (palette.isLightCanvas) 0.12f else 0.22f)
             )
             .clip(shape)
             .background(palette.sheetBg)
             .then(
-                if (palette.isLightCanvas) {
-                    Modifier.border(1.dp, Color(0xFFE2E4EE), shape)
-                } else {
-                    Modifier
+                when {
+                    palette.isLightCanvas -> Modifier.border(1.dp, Color(0xFFE2E4EE), shape)
+                    isMaterial -> Modifier.border(1.dp, Color(0x140E1018), shape)
+                    else -> Modifier
                 }
             ),
         content = content
@@ -428,7 +494,8 @@ fun GoOffWhiteDeckCard(
 }
 
 /**
- * Translucent theme-adapted squircle card directly on the canvas (adapts cleanly to all 9 themes).
+ * Theme-adapted squircle card directly on the canvas (adapts cleanly across all 9 themes
+ * and Liquid Glass / Blur / Material Solid surface modes).
  */
 @Composable
 fun GoCobaltGlassCard(
@@ -437,18 +504,46 @@ fun GoCobaltGlassCard(
     content: @Composable BoxScope.() -> Unit
 ) {
     val palette = LocalRigPalette.current
-    val borderBrush = Brush.verticalGradient(
-        colors = listOf(palette.glassCardBorderTop, palette.glassCardBorderBottom)
-    )
+    val cardEffect = LocalRigSurfaceEffects.current.cards
+    val surfaceModifier = when (cardEffect) {
+        RigSurfaceEffect.LIQUID_GLASS -> {
+            val borderBrush = Brush.verticalGradient(
+                colors = listOf(palette.glassCardBorderTop, palette.glassCardBorderBottom)
+            )
+            Modifier
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(palette.glassCardTop, palette.glassCardBottom)
+                    )
+                )
+                .border(width = 1.dp, brush = borderBrush, shape = shape)
+        }
+
+        RigSurfaceEffect.BLUR -> {
+            val frostedFill = palette.glassCardTop.copy(
+                alpha = (palette.glassCardTop.alpha * 1.15f).coerceAtMost(0.92f)
+            )
+            Modifier
+                .background(frostedFill)
+                .border(
+                    width = 1.dp,
+                    color = palette.glassCardBorderTop.copy(alpha = 0.62f),
+                    shape = shape
+                )
+        }
+
+        RigSurfaceEffect.MATERIAL -> {
+            val solidTonalSurface = palette.glassCardTop.compositeOver(palette.canvasMid)
+            val solidTonalBorder = palette.glassCardBorderTop.compositeOver(palette.canvasMid)
+            Modifier
+                .background(solidTonalSurface)
+                .border(width = 1.dp, color = solidTonalBorder, shape = shape)
+        }
+    }
     Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(palette.glassCardTop, palette.glassCardBottom)
-                )
-            )
-            .border(width = 1.dp, brush = borderBrush, shape = shape),
+            .then(surfaceModifier),
         content = content
     )
 }

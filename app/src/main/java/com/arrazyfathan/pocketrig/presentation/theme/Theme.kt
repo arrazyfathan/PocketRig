@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 @StyleRes
@@ -391,6 +392,7 @@ private val CyberCyanPalette = RigCobaltPalette(
 )
 
 val LocalRigPalette = staticCompositionLocalOf { paletteForTheme(RigColorTheme.COBALT) }
+val LocalRigSurfaceEffects = staticCompositionLocalOf { RigSurfaceEffectsConfig.DEFAULT }
 
 val PocketRigShapes = Shapes(
     extraSmall = ContinuousRoundedCornerShape(12.dp),
@@ -405,6 +407,7 @@ fun PocketRigTheme(
     colorTheme: RigColorTheme = RigColorTheme.COBALT,
     darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
+    surfaceEffects: RigSurfaceEffectsConfig = RigSurfaceEffectsConfig.DEFAULT,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -456,7 +459,10 @@ fun PocketRigTheme(
         }
     }
 
-    CompositionLocalProvider(LocalRigPalette provides palette) {
+    CompositionLocalProvider(
+        LocalRigPalette provides palette,
+        LocalRigSurfaceEffects provides surfaceEffects
+    ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),

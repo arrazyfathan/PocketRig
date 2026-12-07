@@ -221,12 +221,13 @@ fun PocketRigScreen(
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(modifier = modifier.fillMaxSize()) {
-        // 1. Edge-to-Edge Live Haze Source Layer
+        // 1. Edge-to-Edge Live Haze Source Layer (bypassed completely when all overlays use Material Solid)
+        val requiresFeedHaze = rig.surfaceEffects.requiresFeedHazeSource
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState)
+                    .then(if (requiresFeedHaze) Modifier.hazeSource(hazeState) else Modifier)
                     .background(canvasBrush)
         ) {
             LazyColumn(
@@ -375,12 +376,13 @@ fun PocketRigScreen(
             modifier = toastModifier
         )
 
-        // 5. Appearance Sheet (Separate App Theme, Toast Position & App Icon)
+        // 5. Appearance Sheet (App Theme, Surface Effects & App Icon)
         if (showThemePicker) {
             ThemePickerBottomSheet(
                 selectedColorTheme = rig.colorTheme,
                 selectedAppIconTheme = rig.appIconTheme,
                 selectedToastPosition = rig.toastPosition,
+                surfaceEffects = rig.surfaceEffects,
                 isDynamicColor = rig.isDynamicColor,
                 supportsDynamicColor = state.supportsDynamicColor,
                 onSelectColorTheme = { theme ->
@@ -391,6 +393,12 @@ fun PocketRigScreen(
                 },
                 onSelectToastPosition = { position ->
                     dispatch(PocketRigIntent.SelectToastPosition(position), true)
+                },
+                onSelectSurfacePreset = { preset ->
+                    dispatch(PocketRigIntent.SelectSurfacePreset(preset), true)
+                },
+                onSetSurfaceEffect = { target, effect ->
+                    dispatch(PocketRigIntent.SetSurfaceEffect(target, effect))
                 },
                 onToggleDynamicColor = { enabled ->
                     dispatch(PocketRigIntent.SetDynamicColor(enabled), true)

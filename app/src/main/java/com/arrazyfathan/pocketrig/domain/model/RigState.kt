@@ -10,6 +10,7 @@ data class RigState(
     val colorTheme: RigColorTheme = RigColorTheme.COBALT,
     val appIconTheme: RigColorTheme = RigColorTheme.COBALT,
     val toastPosition: RigToastPosition = RigToastPosition.TOP,
+    val surfaceEffects: RigSurfaceEffectsConfig = RigSurfaceEffectsConfig.DEFAULT,
     val activeProfile: RigProfile = RigProfile.POCKET_SAFE,
     val isDevOptionsEnabled: Boolean = false,
     val isUsbDebuggingEnabled: Boolean = false,

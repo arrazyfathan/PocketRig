@@ -157,9 +157,11 @@
 
     <!-- Appearance Bottom Sheet -->
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_tab_theme">App Theme</string>
+    <string name="appearance_tab_theme">Theme</string>
+    <string name="appearance_tab_effects">Effects</string>
     <string name="appearance_tab_icon">App Icon</string>
     <string name="appearance_desc_theme">Pick a color theme — updates instantly without closing the app.</string>
+    <string name="appearance_desc_effects">Tune Liquid Glass, Blur, or Material Solid per surface to balance visual depth and 120fps smoothness.</string>
     <string name="appearance_desc_icon">Choose a matching home screen icon for Pocket Rig.</string>
     <string name="appearance_dynamic_color_title">Use Wallpaper Colors</string>
     <string name="appearance_dynamic_color_subtitle">Automatically adapt to your Android wallpaper</string>
@@ -167,6 +169,31 @@
     <string name="appearance_toast_position_title">Toast Position</string>
     <string name="appearance_toast_position_subtitle">Show stacked notifications at top or bottom</string>
     <string name="appearance_icon_restart_notice">Note: Changing the home screen icon will briefly close Pocket Rig while Android updates your launcher.</string>
+
+    <!-- Surface Effects & Performance Modes -->
+    <string name="effects_presets_title">Quick Presets (All UI)</string>
+    <string name="effects_per_surface_title">Per Surface</string>
+    <string name="effects_preset_performance">Performance</string>
+    <string name="effects_preset_performance_desc">All Material · 120fps &amp; lowest GPU</string>
+    <string name="effects_preset_balanced">Balanced</string>
+    <string name="effects_preset_balanced_desc">Glass nav · Blur overlays · Solid cards</string>
+    <string name="effects_preset_all_blur">All Blur</string>
+    <string name="effects_preset_all_blur_desc">Gaussian frosted blur · Lighter GPU</string>
+    <string name="effects_preset_max_glass">Max Glass</string>
+    <string name="effects_preset_max_glass_desc">Full Liquid Glass across all surfaces</string>
+    <string name="effects_mode_liquid_glass">Liquid Glass</string>
+    <string name="effects_mode_blur">Regular Blur</string>
+    <string name="effects_mode_material">Material Solid</string>
+    <string name="effects_mode_short_glass">Glass</string>
+    <string name="effects_mode_short_blur">Blur</string>
+    <string name="effects_mode_short_material">Material</string>
+    <string name="effects_target_bottom_nav">Bottom Nav</string>
+    <string name="effects_target_toast">Toasts</string>
+    <string name="effects_target_cards">Cards</string>
+    <string name="effects_target_top_bar">Top Bar</string>
+    <string name="toast_surface_preset_title">%1$s Effects Applied</string>
+    <string name="toast_surface_updated_title">%1$s Updated</string>
+    <string name="toast_surface_updated_desc">Switched to %1$s rendering.</string>
 
     <!-- Custom Auto-Return Bottom Sheet -->
     <string name="custom_timer_title">Custom Auto-Return</string>

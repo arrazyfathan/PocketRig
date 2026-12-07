@@ -7,6 +7,9 @@ import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 
 @StringRes
@@ -47,6 +50,44 @@ fun RigColorTheme.labelRes(): Int = when (this) {
 fun RigToastPosition.labelRes(): Int = when (this) {
     RigToastPosition.TOP -> R.string.toast_position_top
     RigToastPosition.BOTTOM -> R.string.toast_position_bottom
+}
+
+@StringRes
+fun RigSurfaceEffect.labelRes(): Int = when (this) {
+    RigSurfaceEffect.LIQUID_GLASS -> R.string.effects_mode_liquid_glass
+    RigSurfaceEffect.BLUR -> R.string.effects_mode_blur
+    RigSurfaceEffect.MATERIAL -> R.string.effects_mode_material
+}
+
+@StringRes
+fun RigSurfaceEffect.shortLabelRes(): Int = when (this) {
+    RigSurfaceEffect.LIQUID_GLASS -> R.string.effects_mode_short_glass
+    RigSurfaceEffect.BLUR -> R.string.effects_mode_short_blur
+    RigSurfaceEffect.MATERIAL -> R.string.effects_mode_short_material
+}
+
+@StringRes
+fun RigSurfaceTarget.labelRes(): Int = when (this) {
+    RigSurfaceTarget.BOTTOM_NAV -> R.string.effects_target_bottom_nav
+    RigSurfaceTarget.TOAST -> R.string.effects_target_toast
+    RigSurfaceTarget.CARDS -> R.string.effects_target_cards
+    RigSurfaceTarget.TOP_BAR -> R.string.effects_target_top_bar
+}
+
+@StringRes
+fun RigSurfacePreset.labelRes(): Int = when (this) {
+    RigSurfacePreset.PERFORMANCE -> R.string.effects_preset_performance
+    RigSurfacePreset.BALANCED -> R.string.effects_preset_balanced
+    RigSurfacePreset.ALL_BLUR -> R.string.effects_preset_all_blur
+    RigSurfacePreset.MAX_GLASS -> R.string.effects_preset_max_glass
+}
+
+@StringRes
+fun RigSurfacePreset.descRes(): Int = when (this) {
+    RigSurfacePreset.PERFORMANCE -> R.string.effects_preset_performance_desc
+    RigSurfacePreset.BALANCED -> R.string.effects_preset_balanced_desc
+    RigSurfacePreset.ALL_BLUR -> R.string.effects_preset_all_blur_desc
+    RigSurfacePreset.MAX_GLASS -> R.string.effects_preset_max_glass_desc
 }
 
 @StringRes

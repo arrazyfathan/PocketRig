@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -46,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -56,11 +58,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -179,11 +185,16 @@ fun RigToastStackHost(
     // Share one remembered GlassStyle instance across all members so hazeGlassContainer
     // can seamlessly merge overlapping stacked cards and split them on expand.
     val palette = LocalRigPalette.current
+    val toastEffect = LocalRigSurfaceEffects.current.toast
     val useDarkGlass = palette.isDark
     val cardShape = remember { ContinuousRoundedCornerShape(22.dp) }
     val toastGlassStyle = rememberFrostedLiquidGlassStyle(
         shape = cardShape,
         tintAlpha = if (useDarkGlass) 0.76f else 0.74f,
+        isDark = useDarkGlass
+    )
+    val toastBlurStyle = rememberFrostedBlurStyle(
+        tintAlpha = if (useDarkGlass) 0.78f else 0.76f,
         isDark = useDarkGlass
     )
     val containerTransitionSpec = remember {
@@ -197,9 +208,15 @@ fun RigToastStackHost(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = animatedContainerHeightDp.coerceAtLeast(0.dp))
-            .hazeGlassContainer(
-                mergeDistance = 12.dp,
-                memberTransitionSpec = containerTransitionSpec
+            .then(
+                if (toastEffect == RigSurfaceEffect.LIQUID_GLASS) {
+                    Modifier.hazeGlassContainer(
+                        mergeDistance = 12.dp,
+                        memberTransitionSpec = containerTransitionSpec
+                    )
+                } else {
+                    Modifier
+                }
             ),
         contentAlignment = stackAlignment
     ) {
@@ -217,7 +234,10 @@ fun RigToastStackHost(
             key(toast.id) {
                 RigToastCard(
                     hazeState = hazeState,
+                    toastEffect = toastEffect,
+                    cardShape = cardShape,
                     glassStyle = toastGlassStyle,
+                    blurStyle = toastBlurStyle,
                     useDarkGlass = useDarkGlass,
                     toast = toast,
                     stackIndex = stackIndex,
@@ -245,7 +265,10 @@ fun RigToastStackHost(
 @Composable
 private fun RigToastCard(
     hazeState: HazeState,
+    toastEffect: RigSurfaceEffect,
+    cardShape: ContinuousRoundedCornerShape,
     glassStyle: GlassStyle,
+    blurStyle: HazeBlurStyle,
     useDarkGlass: Boolean,
     toast: RigToastMessage,
     stackIndex: Int,
@@ -304,10 +327,16 @@ private fun RigToastCard(
     }
 
     // Stacked depth vs expanded fan-out targets:
-    // Keep glass surface alpha uniform (1f) inside hazeGlassContainer to prevent patchy double-exposure,
-    // and fade back-card inner content out while stacked so underlying text/icons never bleed through translucent glass.
+    // For translucent Glass/Blur modes, keep glass surface alpha uniform (1f) and fade back-card inner content out
+    // while collapsed so underlying text/icons never bleed through. For opaque Material cards, fade depth normally.
+    val isTranslucentMode = toastEffect != RigSurfaceEffect.MATERIAL
     val targetScale = if (isExpanded) 1f else (1f - stackIndex * 0.045f).coerceAtLeast(0.90f)
-    val targetContentAlpha = if (isExpanded || stackIndex == 0) 1f else 0f
+    val targetStackAlpha = if (isTranslucentMode || isExpanded) {
+        1f
+    } else {
+        (1f - stackIndex * 0.16f).coerceAtLeast(0.66f)
+    }
+    val targetContentAlpha = if (!isTranslucentMode || isExpanded || stackIndex == 0) 1f else 0f
 
     val animatedScale by animateFloatAsState(
         targetValue = targetScale,
@@ -318,6 +347,11 @@ private fun RigToastCard(
         targetValue = targetStackOffsetDp,
         animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow),
         label = "toastStackOffset"
+    )
+    val animatedStackAlpha by animateFloatAsState(
+        targetValue = targetStackAlpha,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "toastStackAlpha"
     )
     val animatedContentAlpha by animateFloatAsState(
         targetValue = targetContentAlpha,
@@ -334,11 +368,24 @@ private fun RigToastCard(
     val canSwipe = (stackIndex == 0 || isExpanded) && !isDismissing
     val cardInteractionSource = remember(toast.id) { MutableInteractionSource() }
 
-    // Theme-adapted ink on frosted liquid glass (white on smoked dark glass, dark ink on light glass)
-    val titleColor = if (useDarkGlass) Color.White else LiquidGlassDarkInk
-    val descColor = if (useDarkGlass) Color.White.copy(alpha = 0.74f) else LiquidGlassDarkInk.copy(alpha = 0.68f)
-    val badgeBgColor = if (useDarkGlass) Color.White.copy(alpha = 0.14f) else LiquidGlassDarkInk.copy(alpha = 0.09f)
-    val badgeTextColor = if (useDarkGlass) Color.White.copy(alpha = 0.84f) else LiquidGlassDarkInk.copy(alpha = 0.76f)
+    // Polarity: Glass/Blur match theme (dark smoked glass on dark themes, frosted white on light themes);
+    // Material Solid uses inverted high-contrast cards (#F6F7FC on dark themes, #121521 on light themes).
+    val useWhiteInk = if (isTranslucentMode) useDarkGlass else !useDarkGlass
+    val titleColor = if (useWhiteInk) Color.White else LiquidGlassDarkInk
+    val descColor = if (useWhiteInk) Color.White.copy(alpha = 0.74f) else LiquidGlassDarkInk.copy(alpha = 0.68f)
+    val badgeBgColor = if (useWhiteInk) Color.White.copy(alpha = 0.14f) else LiquidGlassDarkInk.copy(alpha = 0.09f)
+    val badgeTextColor = if (useWhiteInk) Color.White.copy(alpha = 0.84f) else LiquidGlassDarkInk.copy(alpha = 0.76f)
+
+    val surfaceModifier = buildToastSurfaceModifier(
+        toastEffect = toastEffect,
+        hazeState = hazeState,
+        cardShape = cardShape,
+        glassStyle = glassStyle,
+        blurStyle = blurStyle,
+        interactionSource = cardInteractionSource,
+        useDarkGlass = useDarkGlass,
+        isFrontCard = stackIndex == 0
+    )
 
     val (toneBg, toneIconTint, toneIcon) = when (toast.tone) {
         RigToastTone.SUCCESS -> Triple(Color(0xFF00C86F), Color.White, RigIcons.ShieldCheck)
@@ -369,13 +416,9 @@ private fun RigToastCard(
                 translationX = dragX.value
                 translationY = (1f - progress) * enterOffsetPx + dragY.value
                 rotationZ = (dragX.value / 110f).coerceIn(-4f, 4f)
-                alpha = (progress * swipeFade).coerceIn(0f, 1f)
+                alpha = (animatedStackAlpha * progress * swipeFade).coerceIn(0f, 1f)
             }
-            .hazeGlass(
-                input = HazeInput.Sources(hazeState),
-                style = glassStyle,
-                interactionSource = cardInteractionSource
-            )
+            .then(surfaceModifier)
             .pointerInput(toast.id, position, canSwipe) {
                 if (!canSwipe) return@pointerInput
                 detectDragGestures(
@@ -548,5 +591,54 @@ private fun RigToastCard(
                 }
             }
         }
+    }
+}
+
+private fun buildToastSurfaceModifier(
+    toastEffect: RigSurfaceEffect,
+    hazeState: HazeState,
+    cardShape: ContinuousRoundedCornerShape,
+    glassStyle: GlassStyle,
+    blurStyle: HazeBlurStyle,
+    interactionSource: MutableInteractionSource,
+    useDarkGlass: Boolean,
+    isFrontCard: Boolean
+): Modifier = when (toastEffect) {
+    RigSurfaceEffect.LIQUID_GLASS -> Modifier.hazeGlass(
+        input = HazeInput.Sources(hazeState),
+        style = glassStyle,
+        interactionSource = interactionSource
+    )
+
+    RigSurfaceEffect.BLUR -> {
+        val blurBorder = if (useDarkGlass) Color.White.copy(alpha = 0.20f) else Color(0x200E1018)
+        Modifier
+            .shadow(
+                elevation = if (isFrontCard) 12.dp else 5.dp,
+                shape = cardShape,
+                ambientColor = Color.Black.copy(alpha = 0.16f),
+                spotColor = Color.Black.copy(alpha = 0.22f)
+            )
+            .clip(cardShape)
+            .hazeBlur(
+                input = HazeInput.Sources(hazeState),
+                style = blurStyle
+            )
+            .border(width = 0.75.dp, color = blurBorder, shape = cardShape)
+    }
+
+    RigSurfaceEffect.MATERIAL -> {
+        val cardBg = if (useDarkGlass) Color(0xFFF6F7FC) else Color(0xFF121521)
+        val cardBorder = if (useDarkGlass) Color(0x1F0E1018) else Color.White.copy(alpha = 0.16f)
+        Modifier
+            .shadow(
+                elevation = if (isFrontCard) 14.dp else 6.dp,
+                shape = cardShape,
+                ambientColor = Color.Black.copy(alpha = 0.24f),
+                spotColor = Color.Black.copy(alpha = 0.30f)
+            )
+            .clip(cardShape)
+            .background(cardBg)
+            .border(width = 1.dp, color = cardBorder, shape = cardShape)
     }
 }

@@ -8,6 +8,10 @@ import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.service.AppIconManager
@@ -268,6 +272,16 @@ class PocketRigRepositoryImpl(
         refresh()
     }
 
+    override fun applySurfacePreset(preset: RigSurfacePreset) {
+        prefs.surfaceEffects = RigSurfaceEffectsConfig.forPreset(preset)
+        refresh()
+    }
+
+    override fun setSurfaceEffect(target: RigSurfaceTarget, effect: RigSurfaceEffect) {
+        prefs.surfaceEffects = prefs.surfaceEffects.withTarget(target, effect)
+        refresh()
+    }
+
     override suspend fun attemptSelfGrant(): PermissionGrantResult {
         val result = permissionGranter.attemptSelfGrant()
         if (result.isGranted && prefs.isAutoLockEnabled) {
@@ -317,6 +331,7 @@ class PocketRigRepositoryImpl(
             colorTheme = prefs.colorTheme,
             appIconTheme = prefs.appIconTheme,
             toastPosition = prefs.toastPosition,
+            surfaceEffects = prefs.surfaceEffects,
             activeProfile = detectActiveProfile(
                 devEnabled = devEnabled,
                 hasActiveQaFlags = hasActiveQaFlags

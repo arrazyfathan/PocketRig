@@ -17,6 +17,7 @@ import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
+import com.arrazyfathan.pocketrig.presentation.util.descRes
 import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import com.arrazyfathan.pocketrig.presentation.util.messageRes
@@ -408,6 +409,12 @@ class PocketRigViewModel(
     }
 
     private fun handleAppearanceAndSystemIntent(intent: PocketRigIntent) {
+        if (!handleAppearanceIntent(intent)) {
+            handleSystemIntent(intent)
+        }
+    }
+
+    private fun handleAppearanceIntent(intent: PocketRigIntent): Boolean {
         when (intent) {
             is PocketRigIntent.SetDarkTheme -> repository.setDarkTheme(intent.enabled)
 
@@ -459,22 +466,52 @@ class PocketRigViewModel(
                 )
             }
 
+            is PocketRigIntent.SelectSurfacePreset -> {
+                repository.applySurfacePreset(intent.preset)
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = UiText.StringResource(
+                            R.string.toast_surface_preset_title,
+                            UiText.StringResource(intent.preset.labelRes())
+                        ),
+                        description = UiText.StringResource(intent.preset.descRes()),
+                        tone = RigToastTone.SUCCESS
+                    )
+                )
+            }
+
+            is PocketRigIntent.SetSurfaceEffect -> {
+                repository.setSurfaceEffect(intent.target, intent.effect)
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = UiText.StringResource(
+                            R.string.toast_surface_updated_title,
+                            UiText.StringResource(intent.target.labelRes())
+                        ),
+                        description = UiText.StringResource(
+                            R.string.toast_surface_updated_desc,
+                            UiText.StringResource(intent.effect.labelRes())
+                        ),
+                        tone = RigToastTone.INFO
+                    )
+                )
+            }
+
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleSystemIntent(intent: PocketRigIntent) {
+        when (intent) {
             PocketRigIntent.AttemptAutoGrant -> handleAttemptAutoGrant()
-
             PocketRigIntent.CopyAdbCommand -> handleCopyAdbCommand()
-
             PocketRigIntent.CopyWirelessAdbCommand -> handleCopyWirelessAdb()
-
             is PocketRigIntent.RequestQuickTile -> sendEffect(PocketRigEffect.PromptAddQuickTile(intent.type))
-
             is PocketRigIntent.RequestPinWidget -> sendEffect(PocketRigEffect.PromptPinWidget(intent.type))
-
             PocketRigIntent.OpenWriteSettingsPermission -> sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-
             PocketRigIntent.OpenDeveloperOptions -> sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-
             PocketRigIntent.Refresh -> observeRigState.refresh()
-
             else -> Unit
         }
     }

@@ -41,9 +41,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.glass.ChromaticAberrationMode
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -67,6 +72,7 @@ fun MinimalTopBar(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
+    val surfaceEffect = LocalRigSurfaceEffects.current.topBar
     val statusDotColor by animateColorAsState(
         targetValue = when (activeProfile) {
             RigProfile.POCKET_SAFE -> palette.acidLime
@@ -122,17 +128,35 @@ fun MinimalTopBar(
             fallbackColor(canvasTop.copy(alpha = 0.92f))
         }
     }
+    val topBarBlurTint = canvasTop.copy(alpha = if (isLightCanvas) 0.66f else 0.60f)
+    val topBarBlurStyle = remember(canvasTop, topBarBlurTint) {
+        HazeBlurStyle {
+            blurRadius(18.dp)
+            backgroundColor(canvasTop)
+            colorEffects(listOf(HazeColorEffect.tint(topBarBlurTint)))
+        }
+    }
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (glassProgress > 0.01f) {
+            val backdropModifier = when (surfaceEffect) {
+                RigSurfaceEffect.LIQUID_GLASS -> Modifier.hazeGlass(
+                    input = HazeInput.Sources(hazeState),
+                    style = topBarGlassStyle
+                )
+
+                RigSurfaceEffect.BLUR -> Modifier.hazeBlur(
+                    input = HazeInput.Sources(hazeState),
+                    style = topBarBlurStyle
+                )
+
+                RigSurfaceEffect.MATERIAL -> Modifier.background(canvasTop)
+            }
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer { alpha = glassProgress }
-                    .hazeGlass(
-                        input = HazeInput.Sources(hazeState),
-                        style = topBarGlassStyle
-                    )
+                    .then(backdropModifier)
             )
         }
 

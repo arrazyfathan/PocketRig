@@ -8,6 +8,9 @@ import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
@@ -83,6 +86,8 @@ sealed interface PocketRigIntent {
     data class SelectColorTheme(val theme: RigColorTheme) : PocketRigIntent
     data class SelectAppIconTheme(val theme: RigColorTheme) : PocketRigIntent
     data class SelectToastPosition(val position: RigToastPosition) : PocketRigIntent
+    data class SelectSurfacePreset(val preset: RigSurfacePreset) : PocketRigIntent
+    data class SetSurfaceEffect(val target: RigSurfaceTarget, val effect: RigSurfaceEffect) : PocketRigIntent
     data object AttemptAutoGrant : PocketRigIntent
     data object CopyAdbCommand : PocketRigIntent
     data object CopyWirelessAdbCommand : PocketRigIntent

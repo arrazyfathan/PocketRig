@@ -47,33 +47,44 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
+import com.arrazyfathan.pocketrig.presentation.util.descRes
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
+import com.arrazyfathan.pocketrig.presentation.util.shortLabelRes
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 
 private enum class AppearanceSheetTab(@StringRes val labelRes: Int) {
     COLOR_THEME(R.string.appearance_tab_theme),
+    EFFECTS(R.string.appearance_tab_effects),
     APP_ICON(R.string.appearance_tab_icon)
 }
 
 /**
- * Appearance Picker Bottom Sheet with two separate tabs:
- * 1. App Theme: Changes colors & widget immediately with zero restart.
- * 2. App Icon: Lets you customize the home screen launcher icon, with a clear restart warning.
+ * Appearance Picker Bottom Sheet with three separate tabs:
+ * 1. Theme: Changes colors, wallpaper dynamic color, & toast position with zero restart.
+ * 2. Effects: Tune Liquid Glass, Blur, or Material Solid via presets or per surface.
+ * 3. App Icon: Customize the home screen launcher icon, with a clear restart warning.
  */
 @Composable
 fun ThemePickerBottomSheet(
     selectedColorTheme: RigColorTheme,
     selectedAppIconTheme: RigColorTheme,
     selectedToastPosition: RigToastPosition,
+    surfaceEffects: RigSurfaceEffectsConfig,
     isDynamicColor: Boolean,
     supportsDynamicColor: Boolean,
     onSelectColorTheme: (RigColorTheme) -> Unit,
     onSelectAppIconTheme: (RigColorTheme) -> Unit,
     onSelectToastPosition: (RigToastPosition) -> Unit,
+    onSelectSurfacePreset: (RigSurfacePreset) -> Unit,
+    onSetSurfaceEffect: (RigSurfaceTarget, RigSurfaceEffect) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -103,10 +114,10 @@ fun ThemePickerBottomSheet(
                 )
                 Text(
                     text = stringResource(
-                        if (activeTab == AppearanceSheetTab.COLOR_THEME) {
-                            R.string.appearance_desc_theme
-                        } else {
-                            R.string.appearance_desc_icon
+                        when (activeTab) {
+                            AppearanceSheetTab.COLOR_THEME -> R.string.appearance_desc_theme
+                            AppearanceSheetTab.EFFECTS -> R.string.appearance_desc_effects
+                            AppearanceSheetTab.APP_ICON -> R.string.appearance_desc_icon
                         }
                     ),
                     style = MaterialTheme.typography.bodyMedium,
@@ -143,112 +154,171 @@ fun ThemePickerBottomSheet(
                 }
             }
 
-            if (activeTab == AppearanceSheetTab.COLOR_THEME) {
-                if (supportsDynamicColor) {
+            when (activeTab) {
+                AppearanceSheetTab.COLOR_THEME -> {
+                    if (supportsDynamicColor) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(ContinuousRoundedCornerShape(18.dp))
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .clickable { onToggleDynamicColor(!isDynamicColor) }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.appearance_dynamic_color_title),
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = stringResource(R.string.appearance_dynamic_color_subtitle),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White.copy(alpha = 0.62f)
+                                )
+                            }
+                            GoClubSwitch(
+                                checked = isDynamicColor,
+                                onCheckedChange = null,
+                                activeTrackColor = palette.switchActiveTrack,
+                                inactiveTrackColor = Color.White.copy(alpha = 0.22f)
+                            )
+                        }
+                    }
+
+                    // 3x3 Color Theme Grid (`Aa` Gradient Swatches)
+                    val rows = RigColorTheme.entries.chunked(3)
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        rows.forEach { rowThemes ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                rowThemes.forEach { theme ->
+                                    val themePalette = paletteForTheme(theme)
+                                    val isSelected = !isDynamicColor && theme == selectedColorTheme
+                                    val tileShape = ContinuousRoundedCornerShape(22.dp)
+
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable { onSelectColorTheme(theme) },
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .aspectRatio(1f)
+                                                .shadow(
+                                                    elevation = if (isSelected) 8.dp else 2.dp,
+                                                    shape = tileShape,
+                                                    ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
+                                                    spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
+                                                )
+                                                .clip(tileShape)
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        colors = listOf(
+                                                            themePalette.swatchTop,
+                                                            themePalette.swatchBottom
+                                                        )
+                                                    )
+                                                )
+                                                .border(
+                                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                                    color = if (isSelected) {
+                                                        Color.White
+                                                    } else {
+                                                        Color.White.copy(alpha = 0.16f)
+                                                    },
+                                                    shape = tileShape
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.appearance_swatch_sample),
+                                                fontFamily = GabaritoFontFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 32.sp,
+                                                letterSpacing = (-0.8).sp,
+                                                color = themePalette.swatchAaColor.copy(
+                                                    alpha = if (isSelected) 0.4f else 1f
+                                                )
+                                            )
+
+                                            if (isSelected) {
+                                                SelectedCheckBadge()
+                                            }
+                                        }
+
+                                        Text(
+                                            text = stringResource(theme.labelRes()),
+                                            style = MaterialTheme.typography.labelLargeEmphasized,
+                                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Stacked Toast Notification Position (Top vs Bottom)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(ContinuousRoundedCornerShape(18.dp))
                             .background(Color.White.copy(alpha = 0.08f))
-                            .clickable { onToggleDynamicColor(!isDynamicColor) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = stringResource(R.string.appearance_dynamic_color_title),
+                                text = stringResource(R.string.appearance_toast_position_title),
                                 style = MaterialTheme.typography.titleMediumEmphasized,
                                 color = Color.White
                             )
                             Text(
-                                text = stringResource(R.string.appearance_dynamic_color_subtitle),
+                                text = stringResource(R.string.appearance_toast_position_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.62f)
                             )
                         }
-                        GoClubSwitch(
-                            checked = isDynamicColor,
-                            onCheckedChange = null,
-                            activeTrackColor = palette.switchActiveTrack,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.22f)
-                        )
-                    }
-                }
 
-                // 3x3 Color Theme Grid (`Aa` Gradient Swatches)
-                val rows = RigColorTheme.entries.chunked(3)
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    rows.forEach { rowThemes ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            rowThemes.forEach { theme ->
-                                val themePalette = paletteForTheme(theme)
-                                val isSelected = !isDynamicColor && theme == selectedColorTheme
-                                val tileShape = ContinuousRoundedCornerShape(22.dp)
-
-                                Column(
+                            RigToastPosition.entries.forEach { pos ->
+                                val isSelected = pos == selectedToastPosition
+                                Box(
                                     modifier = Modifier
-                                        .weight(1f)
-                                        .clickable { onSelectColorTheme(theme) },
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(if (isSelected) palette.primaryAccent else Color.Transparent)
+                                        .clickable { onSelectToastPosition(pos) }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(1f)
-                                            .shadow(
-                                                elevation = if (isSelected) 8.dp else 2.dp,
-                                                shape = tileShape,
-                                                ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
-                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
-                                            )
-                                            .clip(tileShape)
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    colors = listOf(
-                                                        themePalette.swatchTop,
-                                                        themePalette.swatchBottom
-                                                    )
-                                                )
-                                            )
-                                            .border(
-                                                width = if (isSelected) 2.5.dp else 1.dp,
-                                                color = if (isSelected) {
-                                                    Color.White
-                                                } else {
-                                                    Color.White.copy(alpha = 0.16f)
-                                                },
-                                                shape = tileShape
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.appearance_swatch_sample),
-                                            fontFamily = GabaritoFontFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 32.sp,
-                                            letterSpacing = (-0.8).sp,
-                                            color = themePalette.swatchAaColor.copy(
-                                                alpha = if (isSelected) 0.4f else 1f
-                                            )
-                                        )
-
-                                        if (isSelected) {
-                                            SelectedCheckBadge()
-                                        }
-                                    }
-
                                     Text(
-                                        text = stringResource(theme.labelRes()),
-                                        style = MaterialTheme.typography.labelLargeEmphasized,
-                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
+                                        text = stringResource(pos.labelRes()),
+                                        style = MaterialTheme.typography.labelMediumEmphasized,
+                                        color = if (isSelected) {
+                                            palette.onPrimaryAccent
+                                        } else {
+                                            Color.White.copy(alpha = 0.7f)
+                                        }
                                     )
                                 }
                             }
@@ -256,156 +326,113 @@ fun ThemePickerBottomSheet(
                     }
                 }
 
-                // Stacked Toast Notification Position (Top vs Bottom)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(ContinuousRoundedCornerShape(18.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.appearance_toast_position_title),
-                            style = MaterialTheme.typography.titleMediumEmphasized,
-                            color = Color.White
-                        )
-                        Text(
-                            text = stringResource(R.string.appearance_toast_position_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.62f)
-                        )
-                    }
+                AppearanceSheetTab.EFFECTS -> {
+                    SurfaceEffectsTabContent(
+                        surfaceEffects = surfaceEffects,
+                        onSelectPreset = onSelectSurfacePreset,
+                        onSetSurfaceEffect = onSetSurfaceEffect
+                    )
+                }
 
+                AppearanceSheetTab.APP_ICON -> {
+                    // Clear Warning Banner Explaining Android Launcher Icon Restart Behavior
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
-                            .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            .fillMaxWidth()
+                            .clip(ContinuousRoundedCornerShape(16.dp))
+                            .background(Color(0x2EFFB020))
+                            .border(
+                                width = 1.dp,
+                                color = Color(0x66FFB020),
+                                shape = ContinuousRoundedCornerShape(16.dp)
+                            )
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RigToastPosition.entries.forEach { pos ->
-                            val isSelected = pos == selectedToastPosition
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (isSelected) palette.primaryAccent else Color.Transparent)
-                                    .clickable { onSelectToastPosition(pos) }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(pos.labelRes()),
-                                    style = MaterialTheme.typography.labelMediumEmphasized,
-                                    color = if (isSelected) palette.onPrimaryAccent else Color.White.copy(alpha = 0.7f)
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                // Clear Warning Banner Explaining Android Launcher Icon Restart Behavior
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(ContinuousRoundedCornerShape(16.dp))
-                        .background(Color(0x2EFFB020))
-                        .border(
-                            width = 1.dp,
-                            color = Color(0x66FFB020),
-                            shape = ContinuousRoundedCornerShape(16.dp)
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = null,
+                            tint = Color(0xFFFFCA61),
+                            modifier = Modifier.size(19.dp)
                         )
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Info,
-                        contentDescription = null,
-                        tint = Color(0xFFFFCA61),
-                        modifier = Modifier.size(19.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.appearance_icon_restart_notice),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFFFE7B8)
-                    )
-                }
+                        Text(
+                            text = stringResource(R.string.appearance_icon_restart_notice),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFFFE7B8)
+                        )
+                    }
 
-                // 3x3 App Icon Grid showing the actual Stadium-Cusp Logo on each primary gradient
-                val rows = RigColorTheme.entries.chunked(3)
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    rows.forEach { rowThemes ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            rowThemes.forEach { theme ->
-                                val themePalette = paletteForTheme(theme)
-                                val isSelected = theme == selectedAppIconTheme
-                                val tileShape = ContinuousRoundedCornerShape(24.dp)
+                    // 3x3 App Icon Grid showing the actual Stadium-Cusp Logo on each primary gradient
+                    val rows = RigColorTheme.entries.chunked(3)
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        rows.forEach { rowThemes ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                rowThemes.forEach { theme ->
+                                    val themePalette = paletteForTheme(theme)
+                                    val isSelected = theme == selectedAppIconTheme
+                                    val tileShape = ContinuousRoundedCornerShape(24.dp)
 
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable {
-                                            onSelectAppIconTheme(theme)
-                                            onDismiss()
-                                        },
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Box(
+                                    Column(
                                         modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(1f)
-                                            .shadow(
-                                                elevation = if (isSelected) 8.dp else 2.dp,
-                                                shape = tileShape,
-                                                ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
-                                                spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
-                                            )
-                                            .clip(tileShape)
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    colors = listOf(
-                                                        themePalette.swatchTop,
-                                                        themePalette.swatchBottom
+                                            .weight(1f)
+                                            .clickable {
+                                                onSelectAppIconTheme(theme)
+                                                onDismiss()
+                                            },
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .aspectRatio(1f)
+                                                .shadow(
+                                                    elevation = if (isSelected) 8.dp else 2.dp,
+                                                    shape = tileShape,
+                                                    ambientColor = themePalette.primaryAccent.copy(alpha = 0.4f),
+                                                    spotColor = themePalette.primaryAccent.copy(alpha = 0.5f)
+                                                )
+                                                .clip(tileShape)
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        colors = listOf(
+                                                            themePalette.swatchTop,
+                                                            themePalette.swatchBottom
+                                                        )
                                                     )
                                                 )
+                                                .border(
+                                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                                    color = if (isSelected) {
+                                                        Color.White
+                                                    } else {
+                                                        Color.White.copy(alpha = 0.16f)
+                                                    },
+                                                    shape = tileShape
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            PocketRigLogoMarkPreview(
+                                                isDarkMark = theme.isLightCanvas,
+                                                alpha = if (isSelected) 0.45f else 1f,
+                                                modifier = Modifier.size(44.dp)
                                             )
-                                            .border(
-                                                width = if (isSelected) 2.5.dp else 1.dp,
-                                                color = if (isSelected) {
-                                                    Color.White
-                                                } else {
-                                                    Color.White.copy(alpha = 0.16f)
-                                                },
-                                                shape = tileShape
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        PocketRigLogoMarkPreview(
-                                            isDarkMark = theme.isLightCanvas,
-                                            alpha = if (isSelected) 0.45f else 1f,
-                                            modifier = Modifier.size(44.dp)
-                                        )
 
-                                        if (isSelected) {
-                                            SelectedCheckBadge()
+                                            if (isSelected) {
+                                                SelectedCheckBadge()
+                                            }
                                         }
-                                    }
 
-                                    Text(
-                                        text = stringResource(theme.labelRes()),
-                                        style = MaterialTheme.typography.labelLargeEmphasized,
-                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
-                                    )
+                                        Text(
+                                            text = stringResource(theme.labelRes()),
+                                            style = MaterialTheme.typography.labelLargeEmphasized,
+                                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.68f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -414,6 +441,165 @@ fun ThemePickerBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(2.dp))
+        }
+    }
+}
+
+@Composable
+private fun SurfaceEffectsTabContent(
+    surfaceEffects: RigSurfaceEffectsConfig,
+    onSelectPreset: (RigSurfacePreset) -> Unit,
+    onSetSurfaceEffect: (RigSurfaceTarget, RigSurfaceEffect) -> Unit
+) {
+    val palette = LocalRigPalette.current
+    val activePreset = surfaceEffects.activePreset
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // 1. Quick Presets (All UI)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.effects_presets_title),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = Color.White
+                )
+                if (activePreset == null) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.primaryAccent.copy(alpha = 0.28f))
+                            .border(
+                                width = 1.dp,
+                                color = palette.primaryAccent.copy(alpha = 0.7f),
+                                shape = RoundedCornerShape(999.dp)
+                            )
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.common_custom),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
+            val presetRows = RigSurfacePreset.entries.chunked(2)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                presetRows.forEach { rowPresets ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        rowPresets.forEach { preset ->
+                            val isSelected = activePreset == preset
+                            val cardShape = ContinuousRoundedCornerShape(18.dp)
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(cardShape)
+                                    .background(
+                                        if (isSelected) {
+                                            palette.primaryAccent.copy(alpha = 0.24f)
+                                        } else {
+                                            Color.White.copy(alpha = 0.08f)
+                                        }
+                                    )
+                                    .border(
+                                        width = if (isSelected) 1.5.dp else 1.dp,
+                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.12f),
+                                        shape = cardShape
+                                    )
+                                    .clickable { onSelectPreset(preset) }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(preset.labelRes()),
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = stringResource(preset.descRes()),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White.copy(alpha = 0.66f),
+                                    maxLines = 2
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Per-Surface Overrides (Bottom Nav, Toasts, Cards, Top Bar)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = stringResource(R.string.effects_per_surface_title),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = Color.White
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(ContinuousRoundedCornerShape(18.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                RigSurfaceTarget.entries.forEach { target ->
+                    val currentEffect = surfaceEffects.effectFor(target)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(target.labelRes()),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            RigSurfaceEffect.entries.forEach { effect ->
+                                val isSelected = currentEffect == effect
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(if (isSelected) palette.primaryAccent else Color.Transparent)
+                                        .clickable { onSetSurfaceEffect(target, effect) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = stringResource(effect.shortLabelRes()),
+                                        style = MaterialTheme.typography.labelMediumEmphasized,
+                                        color = if (isSelected) {
+                                            palette.onPrimaryAccent
+                                        } else {
+                                            Color.White.copy(alpha = 0.72f)
+                                        },
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

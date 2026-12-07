@@ -95,7 +95,8 @@ class MainActivity : ComponentActivity() {
             PocketRigTheme(
                 colorTheme = uiState.rig.colorTheme,
                 darkTheme = uiState.rig.isDarkTheme,
-                dynamicColor = uiState.rig.isDynamicColor
+                dynamicColor = uiState.rig.isDynamicColor,
+                surfaceEffects = uiState.rig.surfaceEffects
             ) {
                 PocketRigRoute(
                     viewModel = viewModel,
