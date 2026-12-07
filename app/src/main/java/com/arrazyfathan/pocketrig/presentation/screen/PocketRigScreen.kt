@@ -369,6 +369,7 @@ fun PocketRigScreen(
                     .padding(bottom = 96.dp, start = 18.dp, end = 18.dp)
         }
         RigToastStackHost(
+            hazeState = hazeState,
             controller = toastController,
             position = rig.toastPosition,
             modifier = toastModifier

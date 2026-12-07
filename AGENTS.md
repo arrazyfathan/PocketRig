@@ -76,7 +76,7 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 
 ### Interactive Components & Notifications
 - **Toggle Switches (`GoClubSwitch`):** Default to `palette.switchActiveTrack` with automatic luminance-aware thumb contrast, crisp 1dp border, and ON `|` indicator.
-- **Stacked Toasts (`RigToastStackHost`):** Use `PocketRigEffect.ShowToast(title, description, tone)` instead of Material `SnackbarHost`. Supports `RigToastPosition.TOP` / `RigToastPosition.BOTTOM`, stacked depth, tap-to-expand, and momentum-based swipe-to-dismiss.
+- **Stacked Toasts (`RigToastStackHost`):** Use `PocketRigEffect.ShowToast(title, description, tone)` instead of Material `SnackbarHost`. Backed by `Modifier.hazeGlassContainer` (`haze-glass 2.2.0`) with shared `rememberFrostedLiquidGlassStyle(ContinuousRoundedCornerShape(22.dp))` so stacked toasts fuse optically and liquid-separate on expand. Supports `RigToastPosition.TOP` / `RigToastPosition.BOTTOM`, stacked depth, tap-to-expand, and momentum-based swipe-to-dismiss.
   - **Compose Safety Rules:**
     - Never pass an underdamped `animateDpAsState` directly into `Modifier.padding(...)` — springs can overshoot below `0.dp` and throw `IllegalArgumentException: Padding must be non-negative`. Use `Spring.DampingRatioNoBouncy` + `.coerceAtLeast(0.dp)` or `heightIn(min = ...)`.
     - Never include `isDismissing` as a restart key in an auto-dismiss `LaunchedEffect`, or setting `isDismissing = true` will cancel its own exit animation and `onDismiss()`.

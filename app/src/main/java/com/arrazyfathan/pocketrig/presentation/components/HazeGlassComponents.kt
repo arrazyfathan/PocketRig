@@ -76,6 +76,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.ChromaticAberrationMode
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.GlassStyleScope
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.SurfaceProfile
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -83,43 +84,69 @@ import kotlin.math.roundToInt
 
 internal val LiquidGlassDarkInk = Color(0xFF141624)
 
+private fun GlassStyleScope.applyFrostedLiquidGlassOptics(tintAlpha: Float, isDark: Boolean) {
+    surfaceProfile(SurfaceProfile.Squircle)
+    lightPosition(Alignment.TopStart)
+    optics {
+        copy(
+            blurRadius = OpticalSizeValue.Fixed(18.dp),
+            refractionStrength = 0.28f,
+            refractionDetailIntensity = 0.20f
+        )
+    }
+    chromaticAberrationMode(ChromaticAberrationMode.Simple)
+    chromaticAberrationStrength(0.06f)
+    specularIntensity(if (isDark) 0.58f else 0.72f)
+    ambientResponse(if (isDark) 0.62f else 0.75f)
+    chromaMultiplier(1.06f)
+    whitePoint(if (isDark) -0.04f else 0.10f)
+    contrast(if (isDark) 0.06f else 0.03f)
+    rimHighlight(
+        intensity = if (isDark) 0.48f else 0.85f,
+        width = 1.dp,
+        sides = if (isDark) 0.20f else 0.22f
+    )
+    edgeOutline(
+        color = Color.White.copy(alpha = if (isDark) 0.28f else 0.88f),
+        width = 0.75.dp,
+        topAndBottomStrength = if (isDark) 0.90f else 1.0f
+    )
+    tint(
+        if (isDark) {
+            Color(0xFF141826).copy(alpha = tintAlpha)
+        } else {
+            Color.White.copy(alpha = tintAlpha)
+        }
+    )
+    fallbackColor(if (isDark) Color(0xEB141826) else Color(0xECF7F8FC))
+    pressed {
+        lightingIntensity(0.32f)
+        refractionMultiplier(1.08f)
+        whitePointDelta(0.05f)
+    }
+}
+
 @Composable
-internal fun rememberFrostedLiquidGlassStyle(shape: RoundedCornerShape): GlassStyle = remember(shape) {
+internal fun rememberFrostedLiquidGlassStyle(
+    shape: RoundedCornerShape,
+    tintAlpha: Float = 0.62f,
+    isDark: Boolean = false
+): GlassStyle = remember(shape, tintAlpha, isDark) {
     GlassStyle.regular.then {
         shape(shape)
-        surfaceProfile(SurfaceProfile.Squircle)
-        lightPosition(Alignment.TopStart)
-        optics {
-            copy(
-                blurRadius = OpticalSizeValue.Fixed(18.dp),
-                refractionStrength = 0.28f,
-                refractionDetailIntensity = 0.20f
-            )
-        }
-        chromaticAberrationMode(ChromaticAberrationMode.Simple)
-        chromaticAberrationStrength(0.06f)
-        specularIntensity(0.72f)
-        ambientResponse(0.75f)
-        chromaMultiplier(1.06f)
-        whitePoint(0.10f)
-        contrast(0.03f)
-        rimHighlight(
-            intensity = 0.85f,
-            width = 1.dp,
-            sides = 0.22f
-        )
-        edgeOutline(
-            color = Color.White.copy(alpha = 0.88f),
-            width = 0.75.dp,
-            topAndBottomStrength = 1.0f
-        )
-        tint(Color.White.copy(alpha = 0.62f))
-        fallbackColor(Color(0xECF7F8FC))
-        pressed {
-            lightingIntensity(0.32f)
-            refractionMultiplier(1.08f)
-            whitePointDelta(0.05f)
-        }
+        applyFrostedLiquidGlassOptics(tintAlpha = tintAlpha, isDark = isDark)
+    }
+}
+
+@Composable
+internal fun rememberFrostedLiquidGlassStyle(
+    shape: ContinuousRoundedCornerShape,
+    tintAlpha: Float = 0.62f,
+    isDark: Boolean = false
+): GlassStyle = remember(shape, tintAlpha, isDark) {
+    GlassStyle.regular.then {
+        shape(shape)
+        applyFrostedLiquidGlassOptics(tintAlpha = tintAlpha, isDark = isDark)
     }
 }
 
