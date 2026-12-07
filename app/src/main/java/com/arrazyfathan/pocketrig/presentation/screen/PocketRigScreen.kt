@@ -603,11 +603,7 @@ private fun InspectorTabContent(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
-    val hasActiveQaFlags =
-        rig.isShowTapsEnabled ||
-            rig.isPointerLocationEnabled ||
-            rig.isForceRtlEnabled ||
-            abs(rig.fontScale - 1.0f) >= 0.03f
+    val hasActiveQaFlags = rig.hasActiveQaControls
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -688,6 +684,38 @@ private fun InspectorTabContent(
                     checked = rig.isForceRtlEnabled,
                     onCheckedChange = { onIntent(PocketRigIntent.SetForceRtl(it)) },
                     icon = RigIcons.RtlMirror,
+                    activeSwitchColor = palette.tangerine
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.section_lifecycle_anr_stress),
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = palette.onCanvasPrimary
+        )
+
+        GoCobaltGlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_dont_keep_activities_title),
+                    subtitle = stringResource(R.string.control_dont_keep_activities_subtitle),
+                    checked = rig.isDontKeepActivitiesEnabled,
+                    onCheckedChange = { onIntent(PocketRigIntent.SetDontKeepActivities(it)) },
+                    icon = RigIcons.ActivityDestroy,
+                    activeSwitchColor = palette.tangerine
+                )
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_background_anrs_title),
+                    subtitle = stringResource(R.string.control_background_anrs_subtitle),
+                    checked = rig.isShowBackgroundAnrsEnabled,
+                    onCheckedChange = { onIntent(PocketRigIntent.SetShowBackgroundAnrs(it)) },
+                    icon = RigIcons.AnrAlert,
                     activeSwitchColor = palette.tangerine
                 )
             }

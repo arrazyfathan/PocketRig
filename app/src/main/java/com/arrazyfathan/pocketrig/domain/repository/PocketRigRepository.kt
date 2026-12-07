@@ -26,6 +26,8 @@ interface PocketRigRepository {
     fun setShowTaps(enabled: Boolean): Boolean
     fun setPointerLocation(enabled: Boolean): Boolean
     fun setForceRtl(enabled: Boolean): Boolean
+    fun setDontKeepActivities(enabled: Boolean): Boolean
+    fun setShowBackgroundAnrs(enabled: Boolean): Boolean
     fun setFontScale(scale: Float): Boolean
 
     fun setTargetScale(scale: Float)

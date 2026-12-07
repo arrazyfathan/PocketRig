@@ -5,6 +5,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,5 +69,15 @@ class PocketRigMviTest {
             "adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SETTINGS",
             RigState.ADB_GRANT_COMMAND
         )
+        assertFalse(defaultState.rig.isDontKeepActivitiesEnabled)
+        assertFalse(defaultState.rig.isShowBackgroundAnrsEnabled)
+        assertFalse(defaultState.rig.hasActiveQaControls)
+    }
+
+    @Test
+    fun `hasActiveQaControls reflects Lifecycle and ANR Stress flags`() {
+        assertFalse(RigState().hasActiveQaControls)
+        assertTrue(RigState(isDontKeepActivitiesEnabled = true).hasActiveQaControls)
+        assertTrue(RigState(isShowBackgroundAnrsEnabled = true).hasActiveQaControls)
     }
 }

@@ -65,6 +65,8 @@ sealed interface PocketRigIntent {
     data class SetShowTaps(val enabled: Boolean) : PocketRigIntent
     data class SetPointerLocation(val enabled: Boolean) : PocketRigIntent
     data class SetForceRtl(val enabled: Boolean) : PocketRigIntent
+    data class SetDontKeepActivities(val enabled: Boolean) : PocketRigIntent
+    data class SetShowBackgroundAnrs(val enabled: Boolean) : PocketRigIntent
     data class SelectFontScale(val scale: Float) : PocketRigIntent
     data object ResetQaOverlays : PocketRigIntent
 

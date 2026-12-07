@@ -100,6 +100,10 @@ class PocketRigViewModel(
 
             is PocketRigIntent.SetForceRtl -> handleForceRtl(intent.enabled)
 
+            is PocketRigIntent.SetDontKeepActivities -> handleDontKeepActivities(intent.enabled)
+
+            is PocketRigIntent.SetShowBackgroundAnrs -> handleShowBackgroundAnrs(intent.enabled)
+
             is PocketRigIntent.SelectFontScale -> handleSelectFontScale(intent.scale)
 
             PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays()
@@ -325,6 +329,58 @@ class PocketRigViewModel(
         }
     }
 
+    private fun handleDontKeepActivities(enabled: Boolean) {
+        withSecurePermission {
+            if (updateQaInspector.setDontKeepActivities(enabled)) {
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = UiText.StringResource(
+                            if (enabled) {
+                                R.string.toast_dont_keep_activities_on_title
+                            } else {
+                                R.string.toast_dont_keep_activities_off_title
+                            }
+                        ),
+                        description = UiText.StringResource(
+                            if (enabled) {
+                                R.string.toast_dont_keep_activities_on_desc
+                            } else {
+                                R.string.toast_dont_keep_activities_off_desc
+                            }
+                        ),
+                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
+                    )
+                )
+            }
+        }
+    }
+
+    private fun handleShowBackgroundAnrs(enabled: Boolean) {
+        withSecurePermission {
+            if (updateQaInspector.setShowBackgroundAnrs(enabled)) {
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = UiText.StringResource(
+                            if (enabled) {
+                                R.string.toast_background_anrs_on_title
+                            } else {
+                                R.string.toast_background_anrs_off_title
+                            }
+                        ),
+                        description = UiText.StringResource(
+                            if (enabled) {
+                                R.string.toast_background_anrs_on_desc
+                            } else {
+                                R.string.toast_background_anrs_off_desc
+                            }
+                        ),
+                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
+                    )
+                )
+            }
+        }
+    }
+
     private fun handleSelectFontScale(scale: Float) {
         if (!requireWriteSettings(R.string.toast_write_settings_font_desc)) return
         updateQaInspector.setFontScale(scale)
@@ -339,6 +395,8 @@ class PocketRigViewModel(
         }
         if (current.hasPermission) {
             updateQaInspector.setForceRtl(false)
+            updateQaInspector.setDontKeepActivities(false)
+            updateQaInspector.setShowBackgroundAnrs(false)
         }
         sendEffect(
             PocketRigEffect.ShowToast(

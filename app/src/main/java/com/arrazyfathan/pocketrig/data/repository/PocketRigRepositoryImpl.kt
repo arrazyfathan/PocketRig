@@ -47,6 +47,8 @@ class PocketRigRepositoryImpl(
                 systemSettings.isPointerLocationEnabled = false
                 systemSettings.fontScale = 1.0f
                 systemSettings.isForceRtlEnabled = false
+                systemSettings.isDontKeepActivitiesEnabled = false
+                systemSettings.isShowBackgroundAnrsEnabled = false
                 systemSettings.isStayAwakeOnChargeEnabled = false
                 systemSettings.isWirelessDebuggingEnabled = false
                 systemSettings.isUsbDebuggingEnabled = false
@@ -69,6 +71,8 @@ class PocketRigRepositoryImpl(
                 systemSettings.isShowTapsEnabled = false
                 systemSettings.isPointerLocationEnabled = false
                 systemSettings.isForceRtlEnabled = false
+                systemSettings.isDontKeepActivitiesEnabled = false
+                systemSettings.isShowBackgroundAnrsEnabled = false
 
                 prefs.isPerChannelScaleEnabled = false
                 prefs.targetScale = dailyScale
@@ -160,6 +164,20 @@ class PocketRigRepositoryImpl(
     override fun setForceRtl(enabled: Boolean): Boolean {
         if (!systemSettings.hasSecureSettingsPermission()) return false
         val ok = systemSettings.writeForceRtl(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setDontKeepActivities(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeDontKeepActivities(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setShowBackgroundAnrs(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeShowBackgroundAnrs(enabled)
         syncAndRefresh()
         return ok
     }
@@ -269,18 +287,9 @@ class PocketRigRepositoryImpl(
         }
     }
 
-    private fun detectActiveProfile(
-        devEnabled: Boolean,
-        showTaps: Boolean,
-        pointerLocation: Boolean,
-        forceRtl: Boolean,
-        targetScale: Float,
-        fontScale: Float
-    ): RigProfile {
+    private fun detectActiveProfile(devEnabled: Boolean, hasActiveQaFlags: Boolean): RigProfile {
         if (!devEnabled) return RigProfile.POCKET_SAFE
-        val isQaActive =
-            showTaps || pointerLocation || forceRtl || targetScale >= 1.9f || abs(fontScale - 1.0f) > 0.05f
-        return if (isQaActive) RigProfile.QA_INSPECTOR else RigProfile.DESK_RIG
+        return if (hasActiveQaFlags) RigProfile.QA_INSPECTOR else RigProfile.DESK_RIG
     }
 
     private fun readSnapshot(): RigState {
@@ -288,8 +297,17 @@ class PocketRigRepositoryImpl(
         val showTaps = systemSettings.isShowTapsEnabled
         val pointerLocation = systemSettings.isPointerLocationEnabled
         val forceRtl = systemSettings.isForceRtlEnabled
+        val dontKeepActivities = systemSettings.isDontKeepActivitiesEnabled
+        val showBackgroundAnrs = systemSettings.isShowBackgroundAnrsEnabled
         val targetScale = prefs.targetScale
         val fontScale = systemSettings.fontScale
+        val hasActiveQaFlags = showTaps ||
+            pointerLocation ||
+            forceRtl ||
+            dontKeepActivities ||
+            showBackgroundAnrs ||
+            targetScale >= 1.9f ||
+            abs(fontScale - 1.0f) > 0.05f
 
         return RigState(
             hasPermission = systemSettings.hasSecureSettingsPermission(),
@@ -301,11 +319,7 @@ class PocketRigRepositoryImpl(
             toastPosition = prefs.toastPosition,
             activeProfile = detectActiveProfile(
                 devEnabled = devEnabled,
-                showTaps = showTaps,
-                pointerLocation = pointerLocation,
-                forceRtl = forceRtl,
-                targetScale = targetScale,
-                fontScale = fontScale
+                hasActiveQaFlags = hasActiveQaFlags
             ),
             isDevOptionsEnabled = devEnabled,
             isUsbDebuggingEnabled = systemSettings.isUsbDebuggingEnabled,
@@ -316,6 +330,8 @@ class PocketRigRepositoryImpl(
             isShowTapsEnabled = showTaps,
             isPointerLocationEnabled = pointerLocation,
             isForceRtlEnabled = forceRtl,
+            isDontKeepActivitiesEnabled = dontKeepActivities,
+            isShowBackgroundAnrsEnabled = showBackgroundAnrs,
             fontScale = fontScale,
             localIpAddress = systemSettings.getLocalWifiIpAddress(),
             isAutoLockEnabled = prefs.isAutoLockEnabled,

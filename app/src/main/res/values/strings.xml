@@ -120,6 +120,11 @@
     <string name="control_pointer_location_subtitle">Shows live X/Y touch coordinates, crosshairs, and swipe paths on screen</string>
     <string name="control_force_rtl_title">Force Right-to-Left (RTL) Layout</string>
     <string name="control_force_rtl_subtitle">Mirrors every screen layout to test Arabic, Hebrew, and RTL localization</string>
+    <string name="section_lifecycle_anr_stress">Lifecycle &amp; ANR Stress</string>
+    <string name="control_dont_keep_activities_title">Don\'t Keep Activities</string>
+    <string name="control_dont_keep_activities_subtitle">Destroys every activity when you leave it to test SavedStateHandle &amp; state restoration</string>
+    <string name="control_background_anrs_title">Show Background ANRs</string>
+    <string name="control_background_anrs_subtitle">Shows an immediate ANR dialog when a background service or worker freezes</string>
     <string name="inspector_font_scale_desc">Test how apps adapt to larger or smaller system text sizes</string>
     <string name="inspector_font_scale_reset">Reset 1.0x</string>
 
@@ -217,8 +222,18 @@
     <string name="toast_rtl_disabled_title">Force RTL Disabled</string>
     <string name="toast_rtl_disabled_desc">Screen layouts restored to Left-to-Right.</string>
 
+    <string name="toast_dont_keep_activities_on_title">Don\'t Keep Activities On</string>
+    <string name="toast_dont_keep_activities_on_desc">Activities will be destroyed on leave. Pocket Safe turns this off automatically.</string>
+    <string name="toast_dont_keep_activities_off_title">Don\'t Keep Activities Off</string>
+    <string name="toast_dont_keep_activities_off_desc">Normal activity retention restored.</string>
+
+    <string name="toast_background_anrs_on_title">Background ANR Alerts On</string>
+    <string name="toast_background_anrs_on_desc">Background service and worker freezes will now show ANR dialogs.</string>
+    <string name="toast_background_anrs_off_title">Background ANR Alerts Off</string>
+    <string name="toast_background_anrs_off_desc">Background ANR dialogs are hidden again.</string>
+
     <string name="toast_qa_reset_title">QA Overlays Reset</string>
-    <string name="toast_qa_reset_desc">Touch taps, pointer coordinates, RTL &amp; text size restored.</string>
+    <string name="toast_qa_reset_desc">Touch taps, pointer coordinates, RTL, text size &amp; stress flags restored.</string>
 
     <string name="toast_theme_applied_title">%1$s Theme Applied</string>
     <string name="toast_theme_applied_desc">Colors updated instantly without restarting Pocket Rig.</string>

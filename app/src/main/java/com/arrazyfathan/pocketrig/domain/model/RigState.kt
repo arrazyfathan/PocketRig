@@ -20,6 +20,8 @@ data class RigState(
     val isShowTapsEnabled: Boolean = false,
     val isPointerLocationEnabled: Boolean = false,
     val isForceRtlEnabled: Boolean = false,
+    val isDontKeepActivitiesEnabled: Boolean = false,
+    val isShowBackgroundAnrsEnabled: Boolean = false,
     val fontScale: Float = 1.0f,
     val localIpAddress: String? = null,
     val isAutoLockEnabled: Boolean = true,
@@ -35,6 +37,14 @@ data class RigState(
     val autoRevertMinutes: Int = 0,
     val isShizukuInstalled: Boolean = false
 ) {
+    val hasActiveQaControls: Boolean
+        get() = isShowTapsEnabled ||
+            isPointerLocationEnabled ||
+            isForceRtlEnabled ||
+            isDontKeepActivitiesEnabled ||
+            isShowBackgroundAnrsEnabled ||
+            abs(fontScale - 1.0f) >= 0.03f
+
     companion object {
         const val ADB_GRANT_COMMAND =
             "adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SETTINGS"

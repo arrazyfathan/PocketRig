@@ -33,6 +33,7 @@ class SystemSettingsDataSource(private val context: Context) {
             }
         }
         contentResolver.registerContentObserver(Settings.Global.CONTENT_URI, true, observer)
+        contentResolver.registerContentObserver(Settings.Secure.CONTENT_URI, true, observer)
         contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
         awaitClose {
             contentResolver.unregisterContentObserver(observer)
@@ -143,6 +144,22 @@ class SystemSettingsDataSource(private val context: Context) {
             writeForceRtl(value)
         }
 
+    var isDontKeepActivitiesEnabled: Boolean
+        get() = runCatching {
+            Settings.Global.getInt(contentResolver, Settings.Global.ALWAYS_FINISH_ACTIVITIES, 0) == 1
+        }.getOrDefault(false)
+        set(value) {
+            writeDontKeepActivities(value)
+        }
+
+    var isShowBackgroundAnrsEnabled: Boolean
+        get() = runCatching {
+            Settings.Secure.getInt(contentResolver, KEY_ANR_SHOW_BACKGROUND, 0) == 1
+        }.getOrDefault(false)
+        set(value) {
+            writeShowBackgroundAnrs(value)
+        }
+
     var fontScale: Float
         get() = runCatching {
             Settings.System.getFloat(contentResolver, Settings.System.FONT_SCALE, 1.0f)
@@ -166,6 +183,32 @@ class SystemSettingsDataSource(private val context: Context) {
         // Also update runtime system property via root if available so layout flips immediately
         runRootCommand("setprop $KEY_FORCE_RTL $intVal")
         return written
+    }
+
+    fun writeDontKeepActivities(enabled: Boolean): Boolean {
+        if (!hasSecureSettingsPermission()) return false
+        return try {
+            Settings.Global.putInt(
+                contentResolver,
+                Settings.Global.ALWAYS_FINISH_ACTIVITIES,
+                if (enabled) 1 else 0
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun writeShowBackgroundAnrs(enabled: Boolean): Boolean {
+        if (!hasSecureSettingsPermission()) return false
+        return try {
+            Settings.Secure.putInt(
+                contentResolver,
+                KEY_ANR_SHOW_BACKGROUND,
+                if (enabled) 1 else 0
+            )
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun writeFontScale(scale: Float): Boolean = writeSystemFloat(Settings.System.FONT_SCALE, scale)
@@ -269,6 +312,7 @@ class SystemSettingsDataSource(private val context: Context) {
         const val KEY_SHOW_TOUCHES = "show_touches"
         const val KEY_POINTER_LOCATION = "pointer_location"
         const val KEY_FORCE_RTL = "debug.force_rtl"
+        const val KEY_ANR_SHOW_BACKGROUND = "anr_show_background"
 
         private const val PLUGGED_USB_AC =
             BatteryManager.BATTERY_PLUGGED_AC or BatteryManager.BATTERY_PLUGGED_USB

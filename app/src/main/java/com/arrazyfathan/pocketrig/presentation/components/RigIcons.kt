@@ -763,4 +763,56 @@ object RigIcons {
             }
         }
     }
+
+    /** Don't Keep Activities: app window frame with destroy X */
+    val ActivityDestroy: ImageVector by lazy {
+        icon("ActivityDestroy") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(6f, 4f)
+                horizontalLineTo(18f)
+                arcTo(3f, 3f, 0f, false, true, 21f, 7f)
+                verticalLineTo(17f)
+                arcTo(3f, 3f, 0f, false, true, 18f, 20f)
+                horizontalLineTo(6f)
+                arcTo(3f, 3f, 0f, false, true, 3f, 17f)
+                verticalLineTo(7f)
+                arcTo(3f, 3f, 0f, false, true, 6f, 4f)
+                close()
+                moveTo(9.2f, 9.2f)
+                lineTo(14.8f, 14.8f)
+                moveTo(14.8f, 9.2f)
+                lineTo(9.2f, 14.8f)
+            }
+        }
+    }
+
+    /** Show Background ANRs: rounded clock/alert ring with exclamation mark */
+    val AnrAlert: ImageVector by lazy {
+        icon("AnrAlert") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(12f, 3.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+                close()
+                moveTo(12f, 8.2f)
+                verticalLineTo(12.6f)
+            }
+            path(fill = stroke) {
+                moveTo(12f, 15.1f)
+                arcTo(1.25f, 1.25f, 0f, true, true, 12f, 17.6f)
+                arcTo(1.25f, 1.25f, 0f, true, true, 12f, 15.1f)
+                close()
+            }
+        }
+    }
 }
