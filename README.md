@@ -83,6 +83,7 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
      - **Bold Text** *(Android 12+ / API 31+)* (`font_weight_adjustment`) and **High-Contrast Text** (`high_text_contrast_enabled`) toggles for legibility and contrast audits.
    - Built-in `Allow Modify System Settings` card when `WRITE_SETTINGS` has not yet been granted.
    - **Text Size Stress-Tester**: Graduated stepped bar gauge (`0.85x`, `1.0x`, `1.15x`, `1.3x`, `1.5x`) with 1-tap `Reset 1.0x`.
+   - **Live Device & Breakpoint Telemetry**: Collapsible card showing live device model, Android release & API level, viewport `dp`, `swXXXdp` + Material 3 `WindowWidthClass` (`Compact` / `Medium` / `Expanded`), density/DPI bucket, refresh rate (`Hz`), and live QA/a11y state — with 1-tap **Copy** as a formatted Markdown snippet for bug reports (100% offline, zero extra permissions).
 3. **Motion**
    - **System Animation Speed**: Stepped bar gauge (`0.0x`, `0.25x`, `0.5x`, `1.0x`, `2.0x`, `5.0x`) with status badge (`Instant`, `Snappy`, `Default`, `Slow-Mo`).
    - **Interactive Preview Bar**: Tap `Test (<ms>)` or the preview track to visually feel the exact current animation duration.
@@ -329,6 +330,7 @@ pocket-rig/
         │   │   ├── domain/
         │   │   │   ├── model/
         │   │   │   │   ├── AppUpdateInfo.kt         # Release metadata, SemVer & download state
+        │   │   │   │   ├── DeviceTelemetry.kt       # Viewport, WindowWidthClass & density bucket models
         │   │   │   │   ├── PermissionGrantResult.kt # Root / Shizuku permission grant outcome
         │   │   │   │   ├── RigColorTheme.kt         # 9 selectable UI & launcher icon themes
         │   │   │   │   ├── RigColorVisionMode.kt    # Daltonizer color-blindness simulator modes
@@ -369,6 +371,7 @@ pocket-rig/
         │   │   │   ├── components/
         │   │   │   │   ├── AppUpdateComponents.kt   # Update banner & release notes bottom sheet
         │   │   │   │   ├── CustomAutoRevertBottomSheet.kt
+        │   │   │   │   ├── DeviceTelemetryCard.kt   # Collapsible live telemetry card & Markdown copy
         │   │   │   │   ├── HazeGlassComponents.kt   # Adaptive Glass/Blur/Material nav, cards, switch, gauge
         │   │   │   │   ├── MinimalTopBar.kt         # Edge-to-edge top bar & app icon status badge
         │   │   │   │   ├── MinimalHeroCard.kt       # Gliding 3-mode switcher, Safe & Home, timer chips
@@ -383,6 +386,8 @@ pocket-rig/
         │   │   │   │   ├── Type.kt                  # Gabarito, Geist & Geist Mono typography
         │   │   │   │   └── Theme.kt                 # 9 palettes & splash theme mapping
         │   │   │   └── util/
+        │   │   │       ├── DeviceTelemetryReader.kt # Activity configuration & Display telemetry reader
+        │   │   │       ├── DeviceTelemetryText.kt   # Telemetry UI & Markdown UiText formatters
         │   │   │       ├── RigStringMappers.kt      # Context-free UiText resource mappers
         │   │   │       └── UiText.kt                # String / plural / dynamic UI text abstraction
         │   │   ├── service/
@@ -407,6 +412,7 @@ pocket-rig/
         │       └── xml/                             # App shortcuts, FileProvider paths & Glance widget XMLs
         └── test/java/com/arrazyfathan/pocketrig/
             ├── AppUpdateTest.kt                     # SemVer comparison & updater state tests
+            ├── DeviceTelemetryTest.kt               # Breakpoints, density buckets & Markdown formatter tests
             ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification
             ├── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
             ├── RigColorVisionModeTest.kt            # Color Vision Simulator daltonizer mapping tests
