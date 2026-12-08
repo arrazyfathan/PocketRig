@@ -1,5 +1,6 @@
 package com.arrazyfathan.pocketrig
 
+import android.Manifest
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.app.StatusBarManager
@@ -7,12 +8,14 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.net.Uri
+import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -25,6 +28,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
@@ -35,6 +39,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigIntent
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigViewModel
@@ -72,6 +77,25 @@ class MainActivity : ComponentActivity() {
     }
     private val usbDisconnectReceiver = UsbDisconnectReceiver()
     private var pendingInstallApkPath: String? = null
+    private var pendingOfflineStartAfterNotifPrompt = false
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val shouldContinue = pendingOfflineStartAfterNotifPrompt
+        pendingOfflineStartAfterNotifPrompt = false
+        viewModel.onIntent(
+            PocketRigIntent.OnNotificationPermissionResult(
+                granted = granted,
+                continueOfflineStart = shouldContinue
+            )
+        )
+    }
+    private val vpnConsentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val granted = result.resultCode == RESULT_OK
+        viewModel.onIntent(PocketRigIntent.OnVpnConsentResult(granted = granted))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val initialTheme = repository.getCurrentState().colorTheme
@@ -148,6 +172,9 @@ class MainActivity : ComponentActivity() {
                     onRequestPinWidget = ::handlePinHomeWidget,
                     onOpenWriteSettings = ::openWriteSettingsScreen,
                     onOpenDeveloperOptions = ::openDeveloperOptionsScreen,
+                    onRequestVpnConsent = ::handleRequestVpnConsent,
+                    onRequestNotificationPermission = ::handleRequestNotificationPermission,
+                    onOpenNotificationSettings = ::openNotificationSettingsScreen,
                     onNavigateToHome = ::navigateToHomeScreen,
                     onInstallApk = ::handleInstallApk
                 )
@@ -222,6 +249,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShortcutIntent(intent: Intent?) {
         val action = intent?.action ?: return
+        if (action == ACTION_OPEN_INSPECTOR) {
+            viewModel.onIntent(PocketRigIntent.SelectTab(RigSectionTab.INSPECTOR))
+            return
+        }
         if (!repository.getCurrentState().hasPermission) return
 
         val targetProfile =
@@ -300,6 +331,46 @@ class MainActivity : ComponentActivity() {
             } catch (_: Exception) {
                 // Ignore when Settings cannot be opened
             }
+        }
+    }
+
+    private fun handleRequestVpnConsent() {
+        val prepareIntent = VpnService.prepare(this)
+        if (prepareIntent != null) {
+            vpnConsentLauncher.launch(prepareIntent)
+        } else {
+            viewModel.onIntent(PocketRigIntent.OnVpnConsentResult(granted = true))
+        }
+    }
+
+    private fun handleRequestNotificationPermission(continueOfflineStart: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                pendingOfflineStartAfterNotifPrompt = continueOfflineStart
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        viewModel.onIntent(
+            PocketRigIntent.OnNotificationPermissionResult(
+                granted = true,
+                continueOfflineStart = continueOfflineStart
+            )
+        )
+    }
+
+    private fun openNotificationSettingsScreen() {
+        try {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            // Ignore when notification settings cannot be opened
         }
     }
 
@@ -401,6 +472,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SWITCH_POCKET_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_POCKET_MODE"
         const val ACTION_SWITCH_DESK_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_DESK_MODE"
         const val ACTION_SWITCH_QA_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_QA_MODE"
+        const val ACTION_OPEN_INSPECTOR = "com.arrazyfathan.pocketrig.action.OPEN_INSPECTOR"
         private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -64,7 +65,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -78,6 +81,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.components.AppIconThumbnail
 import com.arrazyfathan.pocketrig.presentation.components.AppUpdateBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.CustomAutoRevertBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.DeviceTelemetryCard
@@ -96,6 +100,7 @@ import com.arrazyfathan.pocketrig.presentation.components.MinimalUpdateBanner
 import com.arrazyfathan.pocketrig.presentation.components.RigIcons
 import com.arrazyfathan.pocketrig.presentation.components.RigToastController
 import com.arrazyfathan.pocketrig.presentation.components.RigToastStackHost
+import com.arrazyfathan.pocketrig.presentation.components.TargetAppPickerBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.ThemePickerBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.rememberRigToastController
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigEffect
@@ -122,6 +127,9 @@ fun PocketRigRoute(
     onRequestPinWidget: (WidgetPinType) -> Unit,
     onOpenWriteSettings: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
+    onRequestVpnConsent: () -> Unit,
+    onRequestNotificationPermission: (Boolean) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onNavigateToHome: () -> Unit,
     onInstallApk: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -133,6 +141,9 @@ fun PocketRigRoute(
     val latestOnRequestPinWidget by rememberUpdatedState(onRequestPinWidget)
     val latestOnOpenWriteSettings by rememberUpdatedState(onOpenWriteSettings)
     val latestOnOpenDeveloperOptions by rememberUpdatedState(onOpenDeveloperOptions)
+    val latestOnRequestVpnConsent by rememberUpdatedState(onRequestVpnConsent)
+    val latestOnRequestNotificationPermission by rememberUpdatedState(onRequestNotificationPermission)
+    val latestOnOpenNotificationSettings by rememberUpdatedState(onOpenNotificationSettings)
     val latestOnNavigateToHome by rememberUpdatedState(onNavigateToHome)
     val latestOnInstallApk by rememberUpdatedState(onInstallApk)
 
@@ -172,6 +183,18 @@ fun PocketRigRoute(
 
                 PocketRigEffect.LaunchDeveloperOptions -> {
                     latestOnOpenDeveloperOptions()
+                }
+
+                PocketRigEffect.RequestVpnConsent -> {
+                    latestOnRequestVpnConsent()
+                }
+
+                is PocketRigEffect.RequestNotificationPermission -> {
+                    latestOnRequestNotificationPermission(effect.continueOfflineStart)
+                }
+
+                PocketRigEffect.LaunchNotificationSettings -> {
+                    latestOnOpenNotificationSettings()
                 }
 
                 is PocketRigEffect.InstallApk -> {
@@ -442,6 +465,21 @@ fun PocketRigScreen(
                 onCancelDownload = { dispatch(PocketRigIntent.CancelUpdateDownload) },
                 onInstallNow = { dispatch(PocketRigIntent.InstallDownloadedUpdate, true) },
                 onDismiss = { dispatch(PocketRigIntent.DismissUpdateSheet) }
+            )
+        }
+
+        // 8. Target App Picker Bottom Sheet (Per-App Offline / Timeout Simulator)
+        if (state.networkQa.isAppPickerVisible) {
+            TargetAppPickerBottomSheet(
+                installedApps = state.networkQa.installedApps,
+                selectedPackages = rig.targetNetworkPackages,
+                recentPackages = rig.recentNetworkPackages,
+                isLoading = state.networkQa.isLoadingApps,
+                onTogglePackage = { pkg ->
+                    dispatch(PocketRigIntent.ToggleTargetNetworkPackage(pkg))
+                },
+                onClearAll = { dispatch(PocketRigIntent.ClearTargetNetworkPackages) },
+                onDismiss = { dispatch(PocketRigIntent.DismissTargetAppPicker) }
             )
         }
     }
@@ -745,6 +783,13 @@ private fun InspectorTabContent(
             }
         }
 
+        NetworkQaSection(
+            rig = rig,
+            onOpenTargetPicker = { onIntent(PocketRigIntent.OpenTargetAppPicker) },
+            onToggleOfflineSimulator = { onIntent(PocketRigIntent.SetOfflineNetworkSimulation(it)) },
+            onEnableNotifications = { onIntent(PocketRigIntent.RequestNotificationPermission) }
+        )
+
         Text(
             text = stringResource(R.string.section_accessibility_vision_qa),
             style = MaterialTheme.typography.titleLargeEmphasized,
@@ -851,6 +896,150 @@ private fun InspectorTabContent(
                 rig = rig,
                 onCopy = { onIntent(PocketRigIntent.CopyDeviceTelemetry) }
             )
+        }
+    }
+}
+
+@Composable
+private fun NetworkQaSection(
+    rig: RigState,
+    onOpenTargetPicker: () -> Unit,
+    onToggleOfflineSimulator: (Boolean) -> Unit,
+    onEnableNotifications: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalRigPalette.current
+    val context = LocalContext.current
+    val targetPackages = rig.targetNetworkPackages
+    val resolvedTargets = remember(targetPackages, context) {
+        val pm = context.packageManager
+        targetPackages.map { pkg ->
+            val label = runCatching {
+                val appInfo = pm.getApplicationInfo(pkg, 0)
+                pm.getApplicationLabel(appInfo).toString().takeIf { it.isNotBlank() } ?: pkg
+            }.getOrDefault(pkg)
+            pkg to label
+        }.sortedBy { (_, label) -> label.lowercase() }
+    }
+
+    val targetSubtitle = if (targetPackages.isEmpty()) {
+        stringResource(R.string.control_network_targets_empty)
+    } else {
+        pluralStringResource(R.plurals.network_targets_selected_summary, targetPackages.size, targetPackages.size)
+    }
+
+    val offlineSubtitle = when {
+        !rig.networkSimulationMode.isActive -> stringResource(R.string.control_network_offline_subtitle_idle)
+
+        resolvedTargets.size == 1 -> stringResource(
+            R.string.control_network_offline_subtitle_active_single,
+            resolvedTargets.first().second
+        )
+
+        resolvedTargets.size > 1 -> stringResource(
+            R.string.control_network_offline_subtitle_active_multiple,
+            resolvedTargets.first().second,
+            resolvedTargets.size - 1
+        )
+
+        else -> stringResource(R.string.control_network_offline_subtitle_idle)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.section_network_qa),
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = palette.onCanvasPrimary
+        )
+
+        GoCobaltGlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = ContinuousRoundedCornerShape(26.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                GoGlassActionRow(
+                    title = stringResource(R.string.control_network_targets_title),
+                    subtitle = targetSubtitle,
+                    actionLabel = stringResource(
+                        if (targetPackages.isEmpty()) {
+                            R.string.control_network_targets_action_select
+                        } else {
+                            R.string.control_network_targets_action_edit
+                        }
+                    ),
+                    icon = RigIcons.TargetApps,
+                    onClick = onOpenTargetPicker
+                )
+
+                if (resolvedTargets.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 18.dp, end = 18.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        resolvedTargets.forEach { (pkg, label) ->
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.controlIconBg)
+                                    .clickable(onClick = onOpenTargetPicker)
+                                    .padding(start = 6.dp, end = 11.dp, top = 5.dp, bottom = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                AppIconThumbnail(
+                                    packageName = pkg,
+                                    label = label,
+                                    size = 18.dp,
+                                    cornerRadius = 5.dp
+                                )
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = palette.onCanvasPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_network_offline_title),
+                    subtitle = offlineSubtitle,
+                    checked = rig.networkSimulationMode.isActive,
+                    onCheckedChange = onToggleOfflineSimulator,
+                    icon = RigIcons.NetworkOffline,
+                    activeSwitchColor = palette.tangerine
+                )
+
+                Text(
+                    text = stringResource(R.string.control_network_vpn_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onCanvasSecondary,
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp)
+                )
+
+                if (!rig.hasNotificationPermission) {
+                    GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                    GoGlassActionRow(
+                        title = stringResource(R.string.control_network_notif_banner_title),
+                        subtitle = stringResource(R.string.control_network_notif_banner_subtitle),
+                        actionLabel = stringResource(R.string.control_network_notif_banner_action),
+                        icon = RigIcons.Bell,
+                        onClick = onEnableNotifications
+                    )
+                }
+            }
         }
     }
 }

@@ -14,6 +14,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.domain.model.TargetAppInfo
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
 
@@ -37,6 +38,13 @@ data class AppUpdateUiState(
 )
 
 @Immutable
+data class NetworkQaUiState(
+    val installedApps: List<TargetAppInfo> = emptyList(),
+    val isLoadingApps: Boolean = false,
+    val isAppPickerVisible: Boolean = false
+)
+
+@Immutable
 data class PocketRigUiState(
     val rig: RigState = RigState(),
     val selectedTab: RigSectionTab = RigSectionTab.WORKSTATION,
@@ -50,6 +58,7 @@ data class PocketRigUiState(
     val supportsBoldText: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val update: AppUpdateUiState = AppUpdateUiState(),
+    val networkQa: NetworkQaUiState = NetworkQaUiState(),
     val deviceTelemetry: DeviceTelemetry? = null
 )
 
@@ -82,6 +91,17 @@ sealed interface PocketRigIntent {
     data object ResetQaOverlays : PocketRigIntent
     data class UpdateDeviceTelemetry(val telemetry: DeviceTelemetry) : PocketRigIntent
     data object CopyDeviceTelemetry : PocketRigIntent
+
+    // Network QA Intents
+    data object OpenTargetAppPicker : PocketRigIntent
+    data object DismissTargetAppPicker : PocketRigIntent
+    data class ToggleTargetNetworkPackage(val packageName: String) : PocketRigIntent
+    data object ClearTargetNetworkPackages : PocketRigIntent
+    data class SetOfflineNetworkSimulation(val enabled: Boolean) : PocketRigIntent
+    data class OnVpnConsentResult(val granted: Boolean) : PocketRigIntent
+    data object RequestNotificationPermission : PocketRigIntent
+    data class OnNotificationPermissionResult(val granted: Boolean, val continueOfflineStart: Boolean) :
+        PocketRigIntent
 
     // Motion Engine Intents
     data class SelectAnimationScale(val scale: Float) : PocketRigIntent
@@ -127,5 +147,8 @@ sealed interface PocketRigEffect {
     data class PromptPinWidget(val type: WidgetPinType) : PocketRigEffect
     data object LaunchWriteSettingsScreen : PocketRigEffect
     data object LaunchDeveloperOptions : PocketRigEffect
+    data object RequestVpnConsent : PocketRigEffect
+    data class RequestNotificationPermission(val continueOfflineStart: Boolean) : PocketRigEffect
+    data object LaunchNotificationSettings : PocketRigEffect
     data class InstallApk(val apkFilePath: String) : PocketRigEffect
 }

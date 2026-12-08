@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
+import com.arrazyfathan.pocketrig.domain.usecase.UpdateNetworkQaUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
@@ -11,13 +12,16 @@ import com.arrazyfathan.pocketrig.presentation.util.descRes
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
 
 /**
- * Focused intent handler for QA Inspector & Accessibility / Vision QA controls,
+ * Focused intent handler for QA Inspector, Accessibility / Vision QA, and Network QA controls,
  * keeping [PocketRigViewModel] concise and modular.
  */
 class QaInspectorIntentHandler(
     private val observeRigState: ObserveRigStateUseCase,
-    private val updateQaInspector: UpdateQaInspectorUseCase
+    private val updateQaInspector: UpdateQaInspectorUseCase,
+    private val updateNetworkQa: UpdateNetworkQaUseCase
 ) {
+    private var hasPromptedNotificationPermission = false
+
     fun handle(
         intent: PocketRigIntent,
         withSecurePermission: (() -> Unit) -> Unit,
@@ -47,6 +51,20 @@ class QaInspectorIntentHandler(
             is PocketRigIntent.SelectFontScale -> handleSelectFontScale(intent.scale, sendEffect)
 
             PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays(sendEffect)
+
+            is PocketRigIntent.ToggleTargetNetworkPackage -> handleToggleTargetPackage(intent.packageName)
+
+            PocketRigIntent.ClearTargetNetworkPackages -> updateNetworkQa.setTargetPackages(emptySet())
+
+            is PocketRigIntent.SetOfflineNetworkSimulation ->
+                handleSetOfflineNetworkSimulation(intent.enabled, sendEffect)
+
+            is PocketRigIntent.OnVpnConsentResult -> handleVpnConsentResult(intent.granted, sendEffect)
+
+            PocketRigIntent.RequestNotificationPermission -> handleRequestNotificationPermission(sendEffect)
+
+            is PocketRigIntent.OnNotificationPermissionResult ->
+                handleNotificationPermissionResult(intent.continueOfflineStart, sendEffect)
 
             else -> return false
         }
@@ -268,6 +286,7 @@ class QaInspectorIntentHandler(
             updateQaInspector.setHighContrastText(false)
             updateQaInspector.setBoldText(false)
         }
+        updateNetworkQa.stopOfflineSimulation()
         sendEffect(
             PocketRigEffect.ShowToast(
                 title = UiText.StringResource(R.string.toast_qa_reset_title),
@@ -275,6 +294,108 @@ class QaInspectorIntentHandler(
                 tone = RigToastTone.SUCCESS
             )
         )
+    }
+
+    private fun handleToggleTargetPackage(packageName: String) {
+        val current = observeRigState.current().targetNetworkPackages
+        val updated = if (packageName in current) current - packageName else current + packageName
+        updateNetworkQa.setTargetPackages(updated)
+    }
+
+    private fun handleSetOfflineNetworkSimulation(enabled: Boolean, sendEffect: (PocketRigEffect) -> Unit) {
+        if (!enabled) {
+            updateNetworkQa.stopOfflineSimulation()
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_offline_off_title),
+                    description = UiText.StringResource(R.string.toast_network_offline_off_desc),
+                    tone = RigToastTone.INFO
+                )
+            )
+            return
+        }
+
+        val current = observeRigState.current()
+        if (current.targetNetworkPackages.isEmpty()) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_select_app_title),
+                    description = UiText.StringResource(R.string.toast_network_select_app_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+            return
+        }
+
+        if (!current.hasNotificationPermission && !hasPromptedNotificationPermission) {
+            hasPromptedNotificationPermission = true
+            sendEffect(PocketRigEffect.RequestNotificationPermission(continueOfflineStart = true))
+            return
+        }
+
+        proceedStartOfflineSimulation(sendEffect)
+    }
+
+    private fun handleRequestNotificationPermission(sendEffect: (PocketRigEffect) -> Unit) {
+        if (!hasPromptedNotificationPermission) {
+            hasPromptedNotificationPermission = true
+            sendEffect(PocketRigEffect.RequestNotificationPermission(continueOfflineStart = false))
+        } else {
+            sendEffect(PocketRigEffect.LaunchNotificationSettings)
+        }
+    }
+
+    private fun handleNotificationPermissionResult(
+        continueOfflineStart: Boolean,
+        sendEffect: (PocketRigEffect) -> Unit
+    ) {
+        observeRigState.refresh()
+        if (continueOfflineStart) {
+            proceedStartOfflineSimulation(sendEffect)
+        }
+    }
+
+    private fun proceedStartOfflineSimulation(sendEffect: (PocketRigEffect) -> Unit) {
+        if (updateNetworkQa.needsVpnConsent()) {
+            sendEffect(PocketRigEffect.RequestVpnConsent)
+            return
+        }
+
+        if (updateNetworkQa.startOfflineSimulation()) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_offline_on_title),
+                    description = UiText.StringResource(R.string.toast_network_offline_on_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+        } else {
+            sendEffect(PocketRigEffect.RequestVpnConsent)
+        }
+    }
+
+    private fun handleVpnConsentResult(granted: Boolean, sendEffect: (PocketRigEffect) -> Unit) {
+        if (!granted) {
+            updateNetworkQa.stopOfflineSimulation()
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_vpn_denied_title),
+                    description = UiText.StringResource(R.string.toast_network_vpn_denied_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+            return
+        }
+
+        if (updateNetworkQa.startOfflineSimulation()) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_offline_on_title),
+                    description = UiText.StringResource(R.string.toast_network_offline_on_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+        }
     }
 
     private fun requireWriteSettings(@StringRes descriptionRes: Int, sendEffect: (PocketRigEffect) -> Unit): Boolean {

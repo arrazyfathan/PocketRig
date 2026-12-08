@@ -5,6 +5,7 @@ import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
 import com.arrazyfathan.pocketrig.data.remote.GitHubReleaseDataSource
 import com.arrazyfathan.pocketrig.data.repository.AppUpdateRepositoryImpl
 import com.arrazyfathan.pocketrig.data.repository.PocketRigRepositoryImpl
+import com.arrazyfathan.pocketrig.data.system.InstalledAppsDataSource
 import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.repository.AppUpdateRepository
@@ -15,6 +16,7 @@ import com.arrazyfathan.pocketrig.domain.usecase.GrantPermissionUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateMotionScaleUseCase
+import com.arrazyfathan.pocketrig.domain.usecase.UpdateNetworkQaUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.mvi.AppUpdateController
@@ -37,6 +39,7 @@ val dataModule = module {
             systemSettings = get()
         )
     }
+    single { InstalledAppsDataSource(androidContext()) }
     single { GitHubReleaseDataSource(androidContext()) }
     single<AppUpdateRepository> {
         AppUpdateRepositoryImpl(
@@ -49,7 +52,8 @@ val dataModule = module {
             context = androidContext(),
             prefs = get(),
             systemSettings = get(),
-            permissionGranter = get()
+            permissionGranter = get(),
+            installedApps = get()
         )
     }
 }
@@ -59,6 +63,7 @@ val domainModule = module {
     factoryOf(::SwitchRigProfileUseCase)
     factoryOf(::UpdateWorkstationUseCase)
     factoryOf(::UpdateQaInspectorUseCase)
+    factoryOf(::UpdateNetworkQaUseCase)
     factoryOf(::UpdateMotionScaleUseCase)
     factoryOf(::GrantPermissionUseCase)
     factoryOf(::CheckAppUpdateUseCase)

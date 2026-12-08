@@ -5,6 +5,7 @@ import kotlin.math.abs
 data class RigState(
     val hasPermission: Boolean = false,
     val hasWriteSettingsPermission: Boolean = false,
+    val hasNotificationPermission: Boolean = true,
     val isDarkTheme: Boolean = false,
     val isDynamicColor: Boolean = false,
     val colorTheme: RigColorTheme = RigColorTheme.COBALT,
@@ -39,7 +40,10 @@ data class RigState(
     val transitionAnimationScale: Float = 0.5f,
     val animatorDurationScale: Float = 0.5f,
     val autoRevertMinutes: Int = 0,
-    val isShizukuInstalled: Boolean = false
+    val isShizukuInstalled: Boolean = false,
+    val networkSimulationMode: NetworkSimulationMode = NetworkSimulationMode.OFF,
+    val targetNetworkPackages: Set<String> = emptySet(),
+    val recentNetworkPackages: List<String> = emptyList()
 ) {
     val hasActiveQaControls: Boolean
         get() = isShowTapsEnabled ||
@@ -50,7 +54,8 @@ data class RigState(
             colorVisionMode != RigColorVisionMode.OFF ||
             isHighContrastTextEnabled ||
             isBoldTextEnabled ||
-            abs(fontScale - 1.0f) >= 0.03f
+            abs(fontScale - 1.0f) >= 0.03f ||
+            networkSimulationMode.isActive
 
     companion object {
         const val ADB_GRANT_COMMAND =

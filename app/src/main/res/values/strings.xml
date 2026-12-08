@@ -431,4 +431,61 @@
     <string name="clipboard_label_device_telemetry">Device telemetry</string>
     <string name="toast_device_telemetry_copied_title">Telemetry copied</string>
     <string name="toast_device_telemetry_copied_desc">Paste the Markdown into your bug report.</string>
+
+    <!-- Network QA — Per-App Offline / Timeout Simulator -->
+    <string name="section_network_qa">Network QA</string>
+    <string name="control_network_targets_title">Target Apps</string>
+    <string name="control_network_targets_empty">Select one or more apps to isolate from the network</string>
+    <string name="control_network_targets_action_select">Select</string>
+    <string name="control_network_targets_action_edit">Edit</string>
+    <string name="control_network_offline_title">Offline / Timeout Simulator</string>
+    <string name="control_network_offline_subtitle_idle">Drops packets for selected apps only — Wi-Fi &amp; Wireless ADB stay online</string>
+    <string name="control_network_offline_subtitle_active_single">Blocking network traffic for %1$s</string>
+    <string name="control_network_offline_subtitle_active_multiple">Blocking network traffic for %1$s and %2$d more</string>
+    <string name="control_network_vpn_notice">Uses a local on-device VPN tunnel (zero outbound sockets). Any active personal or work VPN will pause while enabled.</string>
+
+    <string name="network_picker_title">Target Apps</string>
+    <string name="network_picker_subtitle">Choose which apps to isolate when Offline Simulator is turned on.</string>
+    <string name="network_picker_search_placeholder">Search apps or package name…</string>
+    <string name="network_picker_clear_all">Clear</string>
+    <string name="network_picker_section_recent">Recently Tested</string>
+    <string name="network_picker_section_all">Installed Apps</string>
+    <string name="network_picker_debug_badge" translatable="false">DEBUG</string>
+    <string name="network_picker_empty">No matching launchable apps found.</string>
+    <string name="network_picker_loading">Loading installed apps…</string>
+    <string name="network_picker_done">Done</string>
+    <string name="network_picker_done_count">Done (%1$d)</string>
+
+    <string name="vpn_session_name">Pocket Rig Offline Simulator</string>
+    <string name="vpn_notification_channel_name">Network QA Simulator</string>
+    <string name="vpn_notification_channel_desc">Persistent status while Per-App Offline Simulator is active</string>
+    <string name="vpn_notification_title">Offline Simulator Active</string>
+    <string name="vpn_notification_adb_online_hint">Wi-Fi &amp; Wireless ADB remain online</string>
+    <string name="vpn_notification_desc_generic">Isolating selected apps from network traffic</string>
+    <string name="vpn_notification_desc_single">Blocking %1$s</string>
+    <string name="vpn_notification_desc_multiple">Blocking %1$s +%2$d more</string>
+    <string name="vpn_notification_overflow_badge">+%1$d</string>
+    <plurals name="vpn_notification_more_apps">
+        <item quantity="one">+%1$d more isolated app</item>
+        <item quantity="other">+%1$d more isolated apps</item>
+    </plurals>
+    <string name="vpn_notification_action_restore">Restore Online</string>
+    <string name="control_network_notif_banner_title">Status Notification Disabled</string>
+    <string name="control_network_notif_banner_subtitle">Enable notifications to see which apps are restricted offline and restore in 1 tap</string>
+    <string name="control_network_notif_banner_action">Enable</string>
+
+    <string name="toast_network_select_app_title">Select a Target App First</string>
+    <string name="toast_network_select_app_desc">Pick at least one app to isolate before enabling Offline Simulator.</string>
+    <string name="toast_network_offline_on_title">Offline Simulator Active</string>
+    <string name="toast_network_offline_on_desc">Selected apps are now isolated. Wi-Fi &amp; Wireless ADB stay connected.</string>
+    <string name="toast_network_offline_off_title">Connectivity Restored</string>
+    <string name="toast_network_offline_off_desc">Local VPN stopped — all isolated apps are back online.</string>
+    <string name="toast_network_vpn_denied_title">VPN Permission Denied</string>
+    <string name="toast_network_vpn_denied_desc">Allow Android\'s local VPN prompt to isolate target app traffic.</string>
+    <string name="toast_network_vpn_revoked_title">Offline Simulator Stopped</string>
+    <string name="toast_network_vpn_revoked_desc">VPN connection was revoked by another VPN or system settings.</string>
+    <plurals name="network_targets_selected_summary">
+        <item quantity="one">%1$d app selected for isolation</item>
+        <item quantity="other">%1$d apps selected for isolation</item>
+    </plurals>
 </resources>

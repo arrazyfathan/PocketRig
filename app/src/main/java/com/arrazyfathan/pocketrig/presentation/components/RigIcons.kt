@@ -954,4 +954,149 @@ object RigIcons {
             }
         }
     }
+
+    /** Offline / Timeout Simulator: Wi-Fi arcs crossed out with a diagonal slash */
+    val NetworkOffline: ImageVector by lazy {
+        icon("NetworkOffline") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                // Slash from top-left to bottom-right
+                moveTo(3f, 3f)
+                lineTo(21f, 21f)
+                // Outer arc right segment
+                moveTo(12f, 5.5f)
+                curveTo(15.4f, 5.5f, 18.5f, 6.8f, 20.8f, 9f)
+                // Outer arc left segment
+                moveTo(3.2f, 9f)
+                curveTo(4.3f, 7.9f, 5.7f, 7.1f, 7.2f, 6.5f)
+                // Middle arc right segment
+                moveTo(14.5f, 10.6f)
+                curveTo(15.8f, 11.1f, 17f, 11.8f, 18f, 12.8f)
+                // Middle arc left segment
+                moveTo(6f, 12.8f)
+                curveTo(7.2f, 11.6f, 8.7f, 10.8f, 10.4f, 10.5f)
+                // Inner arc
+                moveTo(9f, 16.2f)
+                curveTo(10.6f, 14.8f, 13.4f, 14.8f, 15f, 16.2f)
+            }
+            path(fill = stroke) {
+                moveTo(12f, 18.4f)
+                arcTo(1.3f, 1.3f, 0f, true, true, 12f, 21f)
+                arcTo(1.3f, 1.3f, 0f, true, true, 12f, 18.4f)
+                close()
+            }
+        }
+    }
+
+    /** Target Apps picker: 2x2 rounded app tiles */
+    val TargetApps: ImageVector by lazy {
+        icon("TargetApps") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                // Top-left tile
+                moveTo(5.5f, 4f)
+                horizontalLineTo(9f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 10.5f, 5.5f)
+                verticalLineTo(9f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 9f, 10.5f)
+                horizontalLineTo(5.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 4f, 9f)
+                verticalLineTo(5.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 5.5f, 4f)
+                close()
+                // Top-right tile
+                moveTo(15f, 4f)
+                horizontalLineTo(18.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 20f, 5.5f)
+                verticalLineTo(9f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 18.5f, 10.5f)
+                horizontalLineTo(15f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 13.5f, 9f)
+                verticalLineTo(5.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 15f, 4f)
+                close()
+                // Bottom-left tile
+                moveTo(5.5f, 13.5f)
+                horizontalLineTo(9f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 10.5f, 15f)
+                verticalLineTo(18.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 9f, 20f)
+                horizontalLineTo(5.5f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 4f, 18.5f)
+                verticalLineTo(15f)
+                arcTo(1.5f, 1.5f, 0f, false, true, 5.5f, 13.5f)
+                close()
+                // Bottom-right check mark
+                moveTo(13.8f, 16.8f)
+                lineTo(15.8f, 18.8f)
+                lineTo(20f, 14.5f)
+            }
+        }
+    }
+
+    /** Search magnifying glass */
+    val Search: ImageVector by lazy {
+        icon("Search") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(11f, 4.5f)
+                arcTo(6.5f, 6.5f, 0f, true, true, 11f, 17.5f)
+                arcTo(6.5f, 6.5f, 0f, true, true, 11f, 4.5f)
+                close()
+                moveTo(15.8f, 15.8f)
+                lineTo(20f, 20f)
+            }
+        }
+    }
+
+    /** Clear / Close X mark */
+    val Close: ImageVector by lazy {
+        icon("Close") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(6f, 6f)
+                lineTo(18f, 18f)
+                moveTo(18f, 6f)
+                lineTo(6f, 18f)
+            }
+        }
+    }
+
+    /** Notification bell */
+    val Bell: ImageVector by lazy {
+        icon("Bell") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(18f, 15.5f)
+                verticalLineTo(10f)
+                arcTo(6f, 6f, 0f, false, false, 6f, 10f)
+                verticalLineTo(15.5f)
+                lineTo(4.5f, 17.5f)
+                horizontalLineTo(19.5f)
+                close()
+                moveTo(10f, 20f)
+                arcTo(2.2f, 2.2f, 0f, false, false, 14f, 20f)
+            }
+        }
+    }
 }

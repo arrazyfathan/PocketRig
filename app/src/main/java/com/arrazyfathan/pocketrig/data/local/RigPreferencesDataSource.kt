@@ -145,6 +145,39 @@ class RigPreferencesDataSource(context: Context) {
         get() = prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null)
         set(value) = prefs.edit().putString(KEY_DISMISSED_UPDATE_VERSION, value).apply()
 
+    var targetNetworkPackages: Set<String>
+        get() = prefs.getStringSet(KEY_TARGET_NETWORK_PACKAGES, emptySet())
+            ?.filter { it.isNotBlank() }
+            ?.toSet()
+            .orEmpty()
+        set(value) = prefs.edit()
+            .putStringSet(KEY_TARGET_NETWORK_PACKAGES, value.filter { it.isNotBlank() }.toSet())
+            .apply()
+
+    var recentNetworkPackages: List<String>
+        get() = prefs.getString(KEY_RECENT_NETWORK_PACKAGES, "")
+            .orEmpty()
+            .split(RECENT_PACKAGES_DELIMITER)
+            .filter { it.isNotBlank() }
+        set(value) {
+            val normalized = value
+                .filter { it.isNotBlank() }
+                .distinct()
+                .take(MAX_RECENT_NETWORK_PACKAGES)
+            prefs.edit()
+                .putString(KEY_RECENT_NETWORK_PACKAGES, normalized.joinToString(RECENT_PACKAGES_DELIMITER))
+                .apply()
+        }
+
+    fun recordRecentNetworkPackages(packages: Collection<String>) {
+        if (packages.isEmpty()) return
+        val merged = buildList {
+            addAll(packages.filter { it.isNotBlank() })
+            addAll(recentNetworkPackages)
+        }
+        recentNetworkPackages = merged
+    }
+
     companion object {
         private const val PREFS_NAME = "pocket_rig_prefs"
         private const val KEY_AUTO_LOCK = "auto_lock_enabled"
@@ -169,5 +202,9 @@ class RigPreferencesDataSource(context: Context) {
         private const val KEY_AUTO_REVERT_MINUTES = "auto_revert_minutes"
         private const val KEY_AUTO_REVERT_DEADLINE = "auto_revert_deadline_ms"
         private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
+        private const val KEY_TARGET_NETWORK_PACKAGES = "target_network_packages"
+        private const val KEY_RECENT_NETWORK_PACKAGES = "recent_network_packages"
+        private const val RECENT_PACKAGES_DELIMITER = ","
+        private const val MAX_RECENT_NETWORK_PACKAGES = 8
     }
 }

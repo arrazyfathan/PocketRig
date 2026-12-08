@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notification_text_primary">#FF11131D</color>
+    <color name="notification_text_secondary">#FF5B6075</color>
+    <color name="notification_chip_bg">#1A11131D</color>
+    <color name="notification_restore_bg">#FFFF6B35</color>
+    <color name="notification_restore_text">#FFFFFFFF</color>
+</resources>

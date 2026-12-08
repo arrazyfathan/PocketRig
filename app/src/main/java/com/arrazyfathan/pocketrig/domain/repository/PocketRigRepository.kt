@@ -1,5 +1,6 @@
 package com.arrazyfathan.pocketrig.domain.repository
 
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -9,10 +10,12 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.domain.model.TargetAppInfo
 import kotlinx.coroutines.flow.Flow
 
 interface PocketRigRepository {
     val stateFlow: Flow<RigState>
+    val networkRevokedEvents: Flow<Unit>
 
     fun getCurrentState(): RigState
     fun refresh()
@@ -51,6 +54,13 @@ interface PocketRigRepository {
     fun setToastPosition(position: RigToastPosition)
     fun applySurfacePreset(preset: RigSurfacePreset)
     fun setSurfaceEffect(target: RigSurfaceTarget, effect: RigSurfaceEffect)
+
+    fun setTargetNetworkPackages(packages: Set<String>)
+    fun needsVpnConsent(): Boolean
+    fun startOfflineNetworkSimulation(): Boolean
+    fun stopOfflineNetworkSimulation()
+    fun onNetworkSimulationStateChanged(mode: NetworkSimulationMode, revoked: Boolean = false)
+    suspend fun getInstalledTargetApps(): List<TargetAppInfo>
 
     suspend fun attemptSelfGrant(): PermissionGrantResult
 }

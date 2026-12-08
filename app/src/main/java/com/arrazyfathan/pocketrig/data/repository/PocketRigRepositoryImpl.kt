@@ -1,9 +1,16 @@
 package com.arrazyfathan.pocketrig.data.repository
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.net.VpnService
+import android.os.Build
+import androidx.core.content.ContextCompat
 import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
+import com.arrazyfathan.pocketrig.data.system.InstalledAppsDataSource
 import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -14,14 +21,18 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
 import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.domain.model.TargetAppInfo
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.service.AppIconManager
 import com.arrazyfathan.pocketrig.service.AutoRevertJobService
+import com.arrazyfathan.pocketrig.service.RigNetworkGuardVpnService
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -29,11 +40,15 @@ class PocketRigRepositoryImpl(
     private val context: Context,
     private val prefs: RigPreferencesDataSource,
     private val systemSettings: SystemSettingsDataSource,
-    private val permissionGranter: PermissionGranterDataSource
+    private val permissionGranter: PermissionGranterDataSource,
+    private val installedApps: InstalledAppsDataSource
 ) : PocketRigRepository {
 
     private val _stateFlow = MutableStateFlow(readSnapshot())
     override val stateFlow: Flow<RigState> = _stateFlow.asStateFlow()
+
+    private val _networkRevokedEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val networkRevokedEvents: Flow<Unit> = _networkRevokedEvents.asSharedFlow()
 
     override fun getCurrentState(): RigState = readSnapshot()
 
@@ -66,6 +81,7 @@ class PocketRigRepositoryImpl(
                 prefs.targetScale = dailyScale
                 prefs.autoRevertDeadlineMillis = 0L
                 AutoRevertJobService.cancel(context)
+                RigNetworkGuardVpnService.stop(context)
             }
 
             RigProfile.DESK_RIG -> {
@@ -271,6 +287,7 @@ class PocketRigRepositoryImpl(
         val nextTheme = if (enabled) RigColorTheme.OBSIDIAN else RigColorTheme.COBALT
         prefs.colorTheme = nextTheme
         prefs.isDynamicColorEnabled = false
+        RigNetworkGuardVpnService.refreshNotification(context)
         syncAndRefresh()
     }
 
@@ -286,6 +303,7 @@ class PocketRigRepositoryImpl(
             theme == RigColorTheme.EMERALD ||
             theme == RigColorTheme.CYBER_CYAN
         prefs.isDynamicColorEnabled = false
+        RigNetworkGuardVpnService.refreshNotification(context)
         syncAndRefresh()
     }
 
@@ -309,6 +327,49 @@ class PocketRigRepositoryImpl(
         prefs.surfaceEffects = prefs.surfaceEffects.withTarget(target, effect)
         refresh()
     }
+
+    override fun setTargetNetworkPackages(packages: Set<String>) {
+        val sanitized = packages.filter { it.isNotBlank() && it != context.packageName }.toSet()
+        prefs.targetNetworkPackages = sanitized
+        if (sanitized.isNotEmpty()) {
+            prefs.recordRecentNetworkPackages(sanitized)
+        }
+        if (RigNetworkGuardVpnService.currentMode.isActive) {
+            if (sanitized.isEmpty()) {
+                RigNetworkGuardVpnService.stop(context)
+            } else {
+                RigNetworkGuardVpnService.start(context, sanitized)
+            }
+        }
+        refresh()
+    }
+
+    override fun needsVpnConsent(): Boolean = VpnService.prepare(context) != null
+
+    override fun startOfflineNetworkSimulation(): Boolean {
+        val targets = prefs.targetNetworkPackages
+            .filter { it != context.packageName }
+            .toSet()
+        if (targets.isEmpty() || needsVpnConsent()) return false
+        prefs.recordRecentNetworkPackages(targets)
+        RigNetworkGuardVpnService.start(context, targets)
+        syncAndRefresh()
+        return true
+    }
+
+    override fun stopOfflineNetworkSimulation() {
+        RigNetworkGuardVpnService.stop(context)
+        syncAndRefresh()
+    }
+
+    override fun onNetworkSimulationStateChanged(mode: NetworkSimulationMode, revoked: Boolean) {
+        if (revoked) {
+            _networkRevokedEvents.tryEmit(Unit)
+        }
+        syncAndRefresh()
+    }
+
+    override suspend fun getInstalledTargetApps(): List<TargetAppInfo> = installedApps.getLaunchableApps()
 
     override suspend fun attemptSelfGrant(): PermissionGrantResult {
         val result = permissionGranter.attemptSelfGrant()
@@ -346,6 +407,7 @@ class PocketRigRepositoryImpl(
         val boldText = systemSettings.isBoldTextEnabled
         val targetScale = prefs.targetScale
         val fontScale = systemSettings.fontScale
+        val networkMode = RigNetworkGuardVpnService.currentMode
         val hasActiveQaFlags = showTaps ||
             pointerLocation ||
             forceRtl ||
@@ -355,11 +417,13 @@ class PocketRigRepositoryImpl(
             highContrastText ||
             boldText ||
             targetScale >= 1.9f ||
-            abs(fontScale - 1.0f) > 0.05f
+            abs(fontScale - 1.0f) > 0.05f ||
+            networkMode.isActive
 
         return RigState(
             hasPermission = systemSettings.hasSecureSettingsPermission(),
             hasWriteSettingsPermission = systemSettings.hasWriteSettingsPermission(),
+            hasNotificationPermission = hasPostNotificationsPermission(),
             isDarkTheme = prefs.isDarkThemeEnabled,
             isDynamicColor = prefs.isDynamicColorEnabled,
             colorTheme = prefs.colorTheme,
@@ -397,8 +461,19 @@ class PocketRigRepositoryImpl(
             transitionAnimationScale = systemSettings.transitionAnimationScale,
             animatorDurationScale = systemSettings.animatorDurationScale,
             autoRevertMinutes = prefs.autoRevertMinutes,
-            isShizukuInstalled = permissionGranter.isShizukuInstalled()
+            isShizukuInstalled = permissionGranter.isShizukuInstalled(),
+            networkSimulationMode = networkMode,
+            targetNetworkPackages = prefs.targetNetworkPackages,
+            recentNetworkPackages = prefs.recentNetworkPackages
         )
+    }
+
+    private fun hasPostNotificationsPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
     }
 
     private fun syncAndRefresh() {

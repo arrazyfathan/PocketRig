@@ -75,6 +75,18 @@ class PocketRigViewModel(
             }
         }
 
+        viewModelScope.launch {
+            repository.networkRevokedEvents.collect {
+                sendEffect(
+                    PocketRigEffect.ShowToast(
+                        title = UiText.StringResource(R.string.toast_network_vpn_revoked_title),
+                        description = UiText.StringResource(R.string.toast_network_vpn_revoked_desc),
+                        tone = RigToastTone.WARNING
+                    )
+                )
+            }
+        }
+
         updateController.checkForUpdates(
             scope = viewModelScope,
             userInitiated = false,
@@ -99,6 +111,21 @@ class PocketRigViewModel(
             }
 
             PocketRigIntent.CopyDeviceTelemetry -> handleCopyDeviceTelemetry()
+
+            PocketRigIntent.OpenTargetAppPicker -> handleOpenTargetAppPicker()
+
+            PocketRigIntent.DismissTargetAppPicker -> {
+                _uiState.update { current ->
+                    current.copy(networkQa = current.networkQa.copy(isAppPickerVisible = false))
+                }
+            }
+
+            is PocketRigIntent.SetOfflineNetworkSimulation -> {
+                if (intent.enabled && observeRigState.current().targetNetworkPackages.isEmpty()) {
+                    handleOpenTargetAppPicker()
+                }
+                qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
+            }
 
             else -> if (!qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect) &&
                 !handleWorkstationAndMotionIntent(intent) &&
@@ -427,6 +454,28 @@ class PocketRigViewModel(
                 tone = RigToastTone.SUCCESS
             )
         )
+    }
+
+    private fun handleOpenTargetAppPicker() {
+        _uiState.update { current ->
+            current.copy(
+                networkQa = current.networkQa.copy(
+                    isAppPickerVisible = true,
+                    isLoadingApps = current.networkQa.installedApps.isEmpty()
+                )
+            )
+        }
+        viewModelScope.launch {
+            val apps = repository.getInstalledTargetApps()
+            _uiState.update { current ->
+                current.copy(
+                    networkQa = current.networkQa.copy(
+                        installedApps = apps,
+                        isLoadingApps = false
+                    )
+                )
+            }
+        }
     }
 
     private fun handleCopyAdbCommand() {
