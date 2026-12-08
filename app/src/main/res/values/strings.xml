@@ -407,4 +407,28 @@
     <string name="toast_update_download_cancelled_desc">You can resume installing v%1$s anytime from the top banner.</string>
     <string name="sys_toast_allow_install_unknown_apps">Allow \'Install unknown apps\' for Pocket Rig to complete the update</string>
     <string name="sys_toast_install_failed">Couldn\'t open the Android package installer</string>
+    <!-- Inspector device telemetry -->
+    <string name="device_telemetry_title">Device &amp; Breakpoint Telemetry</string>
+    <string name="device_telemetry_expand">Expand telemetry</string>
+    <string name="device_telemetry_collapse">Collapse telemetry</string>
+    <string name="device_telemetry_copy">Copy</string>
+    <string name="device_telemetry_device">Device</string>
+    <string name="device_telemetry_viewport">Viewport</string>
+    <string name="device_telemetry_display">Display</string>
+    <string name="device_telemetry_qa">A11y / QA</string>
+    <string name="device_telemetry_compact">Compact</string>
+    <string name="device_telemetry_medium">Medium</string>
+    <string name="device_telemetry_expanded">Expanded</string>
+    <string name="device_telemetry_device_value">%1$s (Android %2$s · API %3$d)</string>
+    <string name="device_telemetry_viewport_value">%1$d × %2$d dp (sw%3$ddp · %4$s)</string>
+    <string name="device_telemetry_display_value">%1$d dpi (%2$s) · %3$s</string>
+    <string name="device_telemetry_refresh_rate">%1$s Hz</string>
+    <string name="device_telemetry_refresh_unavailable">Refresh rate unavailable</string>
+    <string name="device_telemetry_qa_value">Font %1$sx · Bold %2$s · Contrast %3$s · Vision %4$s · RTL %5$s · Anim %6$s · DKA %7$s</string>
+    <string name="device_telemetry_viewport_markdown">%1$d × %2$d dp (`sw%3$ddp` · %4$s)</string>
+    <string name="device_telemetry_display_markdown">%1$d dpi (`%2$s`) · %3$s</string>
+    <string name="device_telemetry_markdown">- **Device:** %1$s\n- **Viewport:** %2$s\n- **Display:** %3$s\n- **A11y / QA:** %4$s</string>
+    <string name="clipboard_label_device_telemetry">Device telemetry</string>
+    <string name="toast_device_telemetry_copied_title">Telemetry copied</string>
+    <string name="toast_device_telemetry_copied_desc">Paste the Markdown into your bug report.</string>
 </resources>

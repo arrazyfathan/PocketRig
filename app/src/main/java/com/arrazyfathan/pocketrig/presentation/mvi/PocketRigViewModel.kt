@@ -16,6 +16,7 @@ import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
 import com.arrazyfathan.pocketrig.presentation.util.descRes
+import com.arrazyfathan.pocketrig.presentation.util.formatDeviceTelemetryMarkdown
 import com.arrazyfathan.pocketrig.presentation.util.formatDurationShortUiText
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import com.arrazyfathan.pocketrig.presentation.util.messageRes
@@ -92,6 +93,12 @@ class PocketRigViewModel(
             PocketRigIntent.TogglePrimaryMode -> handleTogglePrimaryMode()
 
             PocketRigIntent.SafeExitToHome -> handleSafeExitToHome()
+
+            is PocketRigIntent.UpdateDeviceTelemetry -> {
+                _uiState.update { it.copy(deviceTelemetry = intent.telemetry) }
+            }
+
+            PocketRigIntent.CopyDeviceTelemetry -> handleCopyDeviceTelemetry()
 
             else -> if (!qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect) &&
                 !handleWorkstationAndMotionIntent(intent) &&
@@ -402,6 +409,24 @@ class PocketRigViewModel(
                 )
             )
         }
+    }
+
+    private fun handleCopyDeviceTelemetry() {
+        val state = _uiState.value
+        val telemetry = state.deviceTelemetry ?: return
+        sendEffect(
+            PocketRigEffect.CopyToClipboard(
+                label = UiText.StringResource(R.string.clipboard_label_device_telemetry),
+                text = formatDeviceTelemetryMarkdown(telemetry, state.rig)
+            )
+        )
+        sendEffect(
+            PocketRigEffect.ShowToast(
+                title = UiText.StringResource(R.string.toast_device_telemetry_copied_title),
+                description = UiText.StringResource(R.string.toast_device_telemetry_copied_desc),
+                tone = RigToastTone.SUCCESS
+            )
+        )
     }
 
     private fun handleCopyAdbCommand() {

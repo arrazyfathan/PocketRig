@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.BuildConfig
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.DeviceTelemetry
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
@@ -79,6 +80,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.components.AppUpdateBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.CustomAutoRevertBottomSheet
+import com.arrazyfathan.pocketrig.presentation.components.DeviceTelemetryCard
 import com.arrazyfathan.pocketrig.presentation.components.GoCobaltGlassCard
 import com.arrazyfathan.pocketrig.presentation.components.GoDashedDivider
 import com.arrazyfathan.pocketrig.presentation.components.GoFloatingWhiteNavBar
@@ -147,7 +149,9 @@ fun PocketRigRoute(
 
                 is PocketRigEffect.CopyToClipboard -> {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    clipboard?.setPrimaryClip(ClipData.newPlainText(effect.label.resolve(context), effect.text))
+                    clipboard?.setPrimaryClip(
+                        ClipData.newPlainText(effect.label.resolve(context), effect.text.resolve(context))
+                    )
                 }
 
                 PocketRigEffect.NavigateToHome -> {
@@ -312,6 +316,7 @@ fun PocketRigScreen(
                                     rig = rig,
                                     fontScalePresets = state.fontScalePresets,
                                     supportsBoldText = state.supportsBoldText,
+                                    deviceTelemetry = state.deviceTelemetry,
                                     onIntent = { dispatch(it) }
                                 )
                             }
@@ -617,6 +622,7 @@ private fun InspectorTabContent(
     rig: RigState,
     fontScalePresets: List<Float>,
     supportsBoldText: Boolean,
+    deviceTelemetry: DeviceTelemetry?,
     onIntent: (PocketRigIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -837,6 +843,14 @@ private fun InspectorTabContent(
                     activeColor = palette.sheetInk
                 )
             }
+        }
+
+        if (deviceTelemetry != null) {
+            DeviceTelemetryCard(
+                telemetry = deviceTelemetry,
+                rig = rig,
+                onCopy = { onIntent(PocketRigIntent.CopyDeviceTelemetry) }
+            )
         }
     }
 }

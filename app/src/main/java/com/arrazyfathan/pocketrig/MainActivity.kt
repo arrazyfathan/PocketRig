@@ -7,12 +7,16 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
+import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -40,6 +44,7 @@ import com.arrazyfathan.pocketrig.presentation.screen.PocketRigRoute
 import com.arrazyfathan.pocketrig.presentation.theme.PocketRigTheme
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
 import com.arrazyfathan.pocketrig.presentation.theme.splashThemeRes
+import com.arrazyfathan.pocketrig.presentation.util.readDeviceTelemetry
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import com.arrazyfathan.pocketrig.service.DevModeTileService
 import com.arrazyfathan.pocketrig.service.ProfileCycleTileService
@@ -55,6 +60,16 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : ComponentActivity() {
     private val viewModel: PocketRigViewModel by viewModel()
     private val repository: PocketRigRepository by inject()
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+
+        override fun onDisplayChanged(displayId: Int) {
+            if (window.decorView.display?.displayId == displayId) {
+                refreshDeviceTelemetry()
+            }
+        }
+    }
     private val usbDisconnectReceiver = UsbDisconnectReceiver()
     private var pendingInstallApkPath: String? = null
 
@@ -110,6 +125,7 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         handleShortcutIntent(intent)
+        refreshDeviceTelemetry()
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -154,8 +170,28 @@ class MainActivity : ComponentActivity() {
         handleShortcutIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        getSystemService(DisplayManager::class.java)?.registerDisplayListener(
+            displayListener,
+            Handler(Looper.getMainLooper())
+        )
+    }
+
+    override fun onStop() {
+        getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
+        super.onStop()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshDeviceTelemetry()
+        viewModel.onIntent(PocketRigIntent.Refresh)
+    }
+
     override fun onResume() {
         super.onResume()
+        refreshDeviceTelemetry()
         viewModel.onIntent(PocketRigIntent.Refresh)
         ContextCompat.registerReceiver(
             this,
@@ -178,6 +214,10 @@ class MainActivity : ComponentActivity() {
             // Receiver already unregistered
         }
         super.onPause()
+    }
+
+    private fun refreshDeviceTelemetry() {
+        viewModel.onIntent(PocketRigIntent.UpdateDeviceTelemetry(readDeviceTelemetry()))
     }
 
     private fun handleShortcutIntent(intent: Intent?) {

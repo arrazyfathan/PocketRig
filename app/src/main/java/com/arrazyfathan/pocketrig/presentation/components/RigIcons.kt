@@ -57,6 +57,77 @@ object RigIcons {
         }
     }
 
+    val DeviceInfo: ImageVector by lazy {
+        icon("DeviceInfo") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(8f, 2f)
+                horizontalLineTo(16f)
+                arcTo(2f, 2f, 0f, false, true, 18f, 4f)
+                verticalLineTo(20f)
+                arcTo(2f, 2f, 0f, false, true, 16f, 22f)
+                horizontalLineTo(8f)
+                arcTo(2f, 2f, 0f, false, true, 6f, 20f)
+                verticalLineTo(4f)
+                arcTo(2f, 2f, 0f, false, true, 8f, 2f)
+                close()
+                moveTo(12f, 8f)
+                verticalLineTo(8.1f)
+                moveTo(12f, 12f)
+                verticalLineTo(16f)
+            }
+        }
+    }
+
+    val Copy: ImageVector by lazy {
+        icon("Copy") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(7f, 17f)
+                horizontalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 3f, 15f)
+                verticalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 5f, 3f)
+                horizontalLineTo(15f)
+                arcTo(2f, 2f, 0f, false, true, 17f, 5f)
+                verticalLineTo(7f)
+                moveTo(11f, 7f)
+                horizontalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 21f, 9f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 19f, 21f)
+                horizontalLineTo(11f)
+                arcTo(2f, 2f, 0f, false, true, 9f, 19f)
+                verticalLineTo(9f)
+                arcTo(2f, 2f, 0f, false, true, 11f, 7f)
+                close()
+            }
+        }
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        icon("ChevronDown") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(6f, 9f)
+                lineTo(12f, 15f)
+                lineTo(18f, 9f)
+            }
+        }
+    }
+
     /** Inspector tab: stacked UI overlay layers */
     val Layers: ImageVector by lazy {
         icon("Layers") {

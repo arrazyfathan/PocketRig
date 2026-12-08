@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.runtime.Immutable
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
+import com.arrazyfathan.pocketrig.domain.model.DeviceTelemetry
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
@@ -48,7 +49,8 @@ data class PocketRigUiState(
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val supportsBoldText: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
-    val update: AppUpdateUiState = AppUpdateUiState()
+    val update: AppUpdateUiState = AppUpdateUiState(),
+    val deviceTelemetry: DeviceTelemetry? = null
 )
 
 sealed interface PocketRigIntent {
@@ -78,6 +80,8 @@ sealed interface PocketRigIntent {
     data class SetBoldText(val enabled: Boolean) : PocketRigIntent
     data class SelectFontScale(val scale: Float) : PocketRigIntent
     data object ResetQaOverlays : PocketRigIntent
+    data class UpdateDeviceTelemetry(val telemetry: DeviceTelemetry) : PocketRigIntent
+    data object CopyDeviceTelemetry : PocketRigIntent
 
     // Motion Engine Intents
     data class SelectAnimationScale(val scale: Float) : PocketRigIntent
@@ -115,7 +119,9 @@ sealed interface PocketRigIntent {
 sealed interface PocketRigEffect {
     data class ShowToast(val title: UiText, val description: UiText, val tone: RigToastTone = RigToastTone.INFO) :
         PocketRigEffect
-    data class CopyToClipboard(val label: UiText, val text: String) : PocketRigEffect
+    data class CopyToClipboard(val label: UiText, val text: UiText) : PocketRigEffect {
+        constructor(label: UiText, text: String) : this(label, UiText.DynamicString(text))
+    }
     data object NavigateToHome : PocketRigEffect
     data class PromptAddQuickTile(val type: QuickTileType) : PocketRigEffect
     data class PromptPinWidget(val type: WidgetPinType) : PocketRigEffect
