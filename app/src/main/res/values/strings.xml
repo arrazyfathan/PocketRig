@@ -121,6 +121,22 @@
     <string name="control_force_rtl_title">Force Right-to-Left (RTL) Layout</string>
     <string name="control_force_rtl_subtitle">Mirrors every screen layout to test Arabic, Hebrew, and RTL localization</string>
     <string name="section_lifecycle_anr_stress">Lifecycle &amp; ANR Stress</string>
+    <string name="section_accessibility_vision_qa">Accessibility &amp; Vision QA</string>
+    <string name="control_color_vision_title">Color Vision Simulator</string>
+    <string name="vision_mode_off">Off</string>
+    <string name="vision_mode_grayscale">Grayscale</string>
+    <string name="vision_mode_protan">Protan</string>
+    <string name="vision_mode_deutan">Deutan</string>
+    <string name="vision_mode_tritan">Tritan</string>
+    <string name="vision_mode_off_desc">Full color display — no vision filter active</string>
+    <string name="vision_mode_grayscale_desc">Monochromacy — check contrast without relying on color</string>
+    <string name="vision_mode_protan_desc">Protanomaly — red-weak color vision simulation</string>
+    <string name="vision_mode_deutan_desc">Deuteranomaly — green-weak color vision simulation</string>
+    <string name="vision_mode_tritan_desc">Tritanomaly — blue-yellow color vision simulation</string>
+    <string name="control_bold_text_title">Bold Text</string>
+    <string name="control_bold_text_subtitle">Increase system font weight to audit text truncation</string>
+    <string name="control_high_contrast_title">High-Contrast Text</string>
+    <string name="control_high_contrast_subtitle">Outline &amp; sharpen system typography for WCAG readability</string>
     <string name="control_dont_keep_activities_title">Don\'t Keep Activities</string>
     <string name="control_dont_keep_activities_subtitle">Destroys every activity when you leave it to test SavedStateHandle &amp; state restoration</string>
     <string name="control_background_anrs_title">Show Background ANRs</string>
@@ -260,7 +276,17 @@
     <string name="toast_background_anrs_off_desc">Background ANR dialogs are hidden again.</string>
 
     <string name="toast_qa_reset_title">QA Overlays Reset</string>
-    <string name="toast_qa_reset_desc">Touch taps, pointer coordinates, RTL, text size &amp; stress flags restored.</string>
+    <string name="toast_qa_reset_desc">Touch taps, pointer coordinates, RTL, vision, text &amp; stress flags restored.</string>
+    <string name="toast_color_vision_on_title">Vision Filter: %1$s</string>
+    <string name="toast_color_vision_off_title">Color Vision Reset</string>
+    <string name="toast_high_contrast_on_title">High-Contrast Text Enabled</string>
+    <string name="toast_high_contrast_off_title">High-Contrast Text Disabled</string>
+    <string name="toast_high_contrast_on_desc">System typography contrast enhancement is active.</string>
+    <string name="toast_high_contrast_off_desc">Standard system text rendering restored.</string>
+    <string name="toast_bold_text_on_title">Bold Text Enabled</string>
+    <string name="toast_bold_text_off_title">Bold Text Disabled</string>
+    <string name="toast_bold_text_on_desc">System font weight boosted (+300) for truncation QA.</string>
+    <string name="toast_bold_text_off_desc">Standard system font weight restored.</string>
 
     <string name="toast_theme_applied_title">%1$s Theme Applied</string>
     <string name="toast_theme_applied_desc">Colors updated instantly without restarting Pocket Rig.</string>

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
@@ -45,6 +46,8 @@ data class PocketRigUiState(
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
     val supportsDynamicColor: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    val supportsBoldText: Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val update: AppUpdateUiState = AppUpdateUiState()
 )
 
@@ -70,6 +73,9 @@ sealed interface PocketRigIntent {
     data class SetForceRtl(val enabled: Boolean) : PocketRigIntent
     data class SetDontKeepActivities(val enabled: Boolean) : PocketRigIntent
     data class SetShowBackgroundAnrs(val enabled: Boolean) : PocketRigIntent
+    data class SelectColorVisionMode(val mode: RigColorVisionMode) : PocketRigIntent
+    data class SetHighContrastText(val enabled: Boolean) : PocketRigIntent
+    data class SetBoldText(val enabled: Boolean) : PocketRigIntent
     data class SelectFontScale(val scale: Float) : PocketRigIntent
     data object ResetQaOverlays : PocketRigIntent
 

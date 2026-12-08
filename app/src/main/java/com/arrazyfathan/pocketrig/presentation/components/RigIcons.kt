@@ -815,4 +815,72 @@ object RigIcons {
             }
         }
     }
+
+    /** Color Vision Simulator: clean eye silhouette with iris circle */
+    val EyeVision: ImageVector by lazy {
+        icon("EyeVision") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(2.5f, 12f)
+                curveTo(4.8f, 7.6f, 8.2f, 5.5f, 12f, 5.5f)
+                curveTo(15.8f, 5.5f, 19.2f, 7.6f, 21.5f, 12f)
+                curveTo(19.2f, 16.4f, 15.8f, 18.5f, 12f, 18.5f)
+                curveTo(8.2f, 18.5f, 4.8f, 16.4f, 2.5f, 12f)
+                close()
+                moveTo(12f, 9f)
+                arcTo(3f, 3f, 0f, true, true, 12f, 15f)
+                arcTo(3f, 3f, 0f, true, true, 12f, 9f)
+                close()
+            }
+        }
+    }
+
+    /** Bold Text: strong typographic B glyph */
+    val BoldText: ImageVector by lazy {
+        icon("BoldText") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(7f, 4.5f)
+                verticalLineTo(19.5f)
+                moveTo(7f, 4.5f)
+                horizontalLineTo(13.2f)
+                arcTo(3.6f, 3.6f, 0f, false, true, 13.2f, 11.7f)
+                horizontalLineTo(7f)
+                moveTo(7f, 11.7f)
+                horizontalLineTo(14.2f)
+                arcTo(3.9f, 3.9f, 0f, false, true, 14.2f, 19.5f)
+                horizontalLineTo(7f)
+            }
+        }
+    }
+
+    /** High-Contrast Text: split contrast circle */
+    val ContrastText: ImageVector by lazy {
+        icon("ContrastText") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(12f, 3.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 12f, 20.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 12f, 3.5f)
+                close()
+            }
+            path(fill = stroke) {
+                moveTo(12f, 4.2f)
+                arcTo(7.8f, 7.8f, 0f, false, true, 12f, 19.8f)
+                close()
+            }
+        }
+    }
 }

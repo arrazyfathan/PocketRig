@@ -19,6 +19,7 @@ import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.mvi.AppUpdateController
 import com.arrazyfathan.pocketrig.presentation.mvi.PocketRigViewModel
+import com.arrazyfathan.pocketrig.presentation.mvi.QaInspectorIntentHandler
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
 import org.koin.core.context.GlobalContext
@@ -66,6 +67,7 @@ val domainModule = module {
 
 val presentationModule = module {
     factoryOf(::AppUpdateController)
+    factoryOf(::QaInspectorIntentHandler)
     viewModelOf(::PocketRigViewModel)
 }
 

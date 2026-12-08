@@ -2,6 +2,7 @@ package com.arrazyfathan.pocketrig.domain.repository
 
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
@@ -31,6 +32,9 @@ interface PocketRigRepository {
     fun setForceRtl(enabled: Boolean): Boolean
     fun setDontKeepActivities(enabled: Boolean): Boolean
     fun setShowBackgroundAnrs(enabled: Boolean): Boolean
+    fun setColorVisionMode(mode: RigColorVisionMode): Boolean
+    fun setHighContrastText(enabled: Boolean): Boolean
+    fun setBoldText(enabled: Boolean): Boolean
     fun setFontScale(scale: Float): Boolean
 
     fun setTargetScale(scale: Float)

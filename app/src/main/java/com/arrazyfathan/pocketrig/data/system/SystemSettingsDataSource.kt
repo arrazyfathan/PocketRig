@@ -7,9 +7,11 @@ import android.database.ContentObserver
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import java.net.Inet4Address
 import kotlin.math.abs
 import kotlinx.coroutines.channels.awaitClose
@@ -160,6 +162,40 @@ class SystemSettingsDataSource(private val context: Context) {
             writeShowBackgroundAnrs(value)
         }
 
+    var colorVisionMode: RigColorVisionMode
+        get() {
+            val enabled = runCatching {
+                Settings.Secure.getInt(contentResolver, KEY_DALTONIZER_ENABLED, 0) == 1
+            }.getOrDefault(false)
+            val code = runCatching {
+                Settings.Secure.getInt(contentResolver, KEY_DALTONIZER_MODE, -1)
+            }.getOrDefault(-1)
+            return RigColorVisionMode.fromSystemSettings(enabled = enabled, code = code)
+        }
+        set(value) {
+            writeColorVisionMode(value)
+        }
+
+    var isHighContrastTextEnabled: Boolean
+        get() = runCatching {
+            Settings.Secure.getInt(contentResolver, KEY_HIGH_TEXT_CONTRAST, 0) == 1
+        }.getOrDefault(false)
+        set(value) {
+            writeHighContrastText(value)
+        }
+
+    var isBoldTextEnabled: Boolean
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                Settings.Secure.getInt(contentResolver, KEY_FONT_WEIGHT_ADJUSTMENT, 0) > 0
+            }.getOrDefault(false)
+        } else {
+            false
+        }
+        set(value) {
+            writeBoldText(value)
+        }
+
     var fontScale: Float
         get() = runCatching {
             Settings.System.getFloat(contentResolver, Settings.System.FONT_SCALE, 1.0f)
@@ -205,6 +241,48 @@ class SystemSettingsDataSource(private val context: Context) {
                 contentResolver,
                 KEY_ANR_SHOW_BACKGROUND,
                 if (enabled) 1 else 0
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun writeColorVisionMode(mode: RigColorVisionMode): Boolean {
+        if (!hasSecureSettingsPermission()) return false
+        return try {
+            val code = mode.daltonizerCode
+            if (code == null) {
+                Settings.Secure.putInt(contentResolver, KEY_DALTONIZER_ENABLED, 0)
+            } else {
+                val wroteMode = Settings.Secure.putInt(contentResolver, KEY_DALTONIZER_MODE, code)
+                val wroteEnabled = Settings.Secure.putInt(contentResolver, KEY_DALTONIZER_ENABLED, 1)
+                wroteMode && wroteEnabled
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun writeHighContrastText(enabled: Boolean): Boolean {
+        if (!hasSecureSettingsPermission()) return false
+        return try {
+            Settings.Secure.putInt(
+                contentResolver,
+                KEY_HIGH_TEXT_CONTRAST,
+                if (enabled) 1 else 0
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun writeBoldText(enabled: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !hasSecureSettingsPermission()) return false
+        return try {
+            Settings.Secure.putInt(
+                contentResolver,
+                KEY_FONT_WEIGHT_ADJUSTMENT,
+                if (enabled) BOLD_FONT_WEIGHT_ADJUSTMENT else 0
             )
         } catch (_: Exception) {
             false
@@ -313,7 +391,12 @@ class SystemSettingsDataSource(private val context: Context) {
         const val KEY_POINTER_LOCATION = "pointer_location"
         const val KEY_FORCE_RTL = "debug.force_rtl"
         const val KEY_ANR_SHOW_BACKGROUND = "anr_show_background"
+        const val KEY_DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
+        const val KEY_DALTONIZER_MODE = "accessibility_display_daltonizer"
+        const val KEY_HIGH_TEXT_CONTRAST = "high_text_contrast_enabled"
+        const val KEY_FONT_WEIGHT_ADJUSTMENT = "font_weight_adjustment"
 
+        private const val BOLD_FONT_WEIGHT_ADJUSTMENT = 300
         private const val PLUGGED_USB_AC =
             BatteryManager.BATTERY_PLUGGED_AC or BatteryManager.BATTERY_PLUGGED_USB
     }

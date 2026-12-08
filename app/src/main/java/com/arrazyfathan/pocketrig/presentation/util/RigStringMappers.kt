@@ -5,6 +5,7 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateError
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
@@ -44,6 +45,24 @@ fun RigColorTheme.labelRes(): Int = when (this) {
     RigColorTheme.SUNSET -> R.string.theme_sunset
     RigColorTheme.VIOLET -> R.string.theme_violet
     RigColorTheme.CYBER_CYAN -> R.string.theme_cyan
+}
+
+@StringRes
+fun RigColorVisionMode.labelRes(): Int = when (this) {
+    RigColorVisionMode.OFF -> R.string.vision_mode_off
+    RigColorVisionMode.MONOCHROMACY -> R.string.vision_mode_grayscale
+    RigColorVisionMode.PROTANOMALY -> R.string.vision_mode_protan
+    RigColorVisionMode.DEUTERANOMALY -> R.string.vision_mode_deutan
+    RigColorVisionMode.TRITANOMALY -> R.string.vision_mode_tritan
+}
+
+@StringRes
+fun RigColorVisionMode.descRes(): Int = when (this) {
+    RigColorVisionMode.OFF -> R.string.vision_mode_off_desc
+    RigColorVisionMode.MONOCHROMACY -> R.string.vision_mode_grayscale_desc
+    RigColorVisionMode.PROTANOMALY -> R.string.vision_mode_protan_desc
+    RigColorVisionMode.DEUTERANOMALY -> R.string.vision_mode_deutan_desc
+    RigColorVisionMode.TRITANOMALY -> R.string.vision_mode_tritan_desc
 }
 
 @StringRes

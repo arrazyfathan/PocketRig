@@ -1,6 +1,5 @@
 package com.arrazyfathan.pocketrig.presentation.mvi
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arrazyfathan.pocketrig.R
@@ -13,7 +12,6 @@ import com.arrazyfathan.pocketrig.domain.usecase.GrantPermissionUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.SwitchRigProfileUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateMotionScaleUseCase
-import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateWorkstationUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
@@ -37,7 +35,7 @@ class PocketRigViewModel(
     private val observeRigState: ObserveRigStateUseCase,
     private val switchRigProfile: SwitchRigProfileUseCase,
     private val updateWorkstation: UpdateWorkstationUseCase,
-    private val updateQaInspector: UpdateQaInspectorUseCase,
+    private val qaInspectorHandler: QaInspectorIntentHandler,
     private val updateMotionScale: UpdateMotionScaleUseCase,
     private val grantPermission: GrantPermissionUseCase,
     private val updateController: AppUpdateController
@@ -95,21 +93,10 @@ class PocketRigViewModel(
 
             PocketRigIntent.SafeExitToHome -> handleSafeExitToHome()
 
-            is PocketRigIntent.SetShowTaps -> handleShowTaps(intent.enabled)
-
-            is PocketRigIntent.SetPointerLocation -> handlePointerLocation(intent.enabled)
-
-            is PocketRigIntent.SetForceRtl -> handleForceRtl(intent.enabled)
-
-            is PocketRigIntent.SetDontKeepActivities -> handleDontKeepActivities(intent.enabled)
-
-            is PocketRigIntent.SetShowBackgroundAnrs -> handleShowBackgroundAnrs(intent.enabled)
-
-            is PocketRigIntent.SelectFontScale -> handleSelectFontScale(intent.scale)
-
-            PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays()
-
-            else -> if (!handleWorkstationAndMotionIntent(intent) && !handleUpdateIntent(intent)) {
+            else -> if (!qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect) &&
+                !handleWorkstationAndMotionIntent(intent) &&
+                !handleUpdateIntent(intent)
+            ) {
                 handleAppearanceAndSystemIntent(intent)
             }
         }
@@ -280,130 +267,6 @@ class PocketRigViewModel(
                 title = title,
                 description = desc,
                 tone = if (minutes > 0) RigToastTone.SUCCESS else RigToastTone.INFO
-            )
-        )
-    }
-
-    private fun handleShowTaps(enabled: Boolean) {
-        if (!requireWriteSettings(R.string.toast_write_settings_show_taps_desc)) return
-        if (!updateQaInspector.setShowTaps(enabled)) {
-            sendEffect(
-                PocketRigEffect.ShowToast(
-                    title = UiText.StringResource(R.string.toast_restricted_title),
-                    description = UiText.StringResource(R.string.toast_restricted_show_taps_desc),
-                    tone = RigToastTone.WARNING
-                )
-            )
-            sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-        }
-    }
-
-    private fun handlePointerLocation(enabled: Boolean) {
-        if (!requireWriteSettings(R.string.toast_write_settings_pointer_desc)) return
-        if (!updateQaInspector.setPointerLocation(enabled)) {
-            sendEffect(
-                PocketRigEffect.ShowToast(
-                    title = UiText.StringResource(R.string.toast_restricted_title),
-                    description = UiText.StringResource(R.string.toast_restricted_pointer_desc),
-                    tone = RigToastTone.WARNING
-                )
-            )
-            sendEffect(PocketRigEffect.LaunchDeveloperOptions)
-        }
-    }
-
-    private fun handleForceRtl(enabled: Boolean) {
-        withSecurePermission {
-            if (updateQaInspector.setForceRtl(enabled)) {
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = UiText.StringResource(
-                            if (enabled) R.string.toast_rtl_enabled_title else R.string.toast_rtl_disabled_title
-                        ),
-                        description = UiText.StringResource(
-                            if (enabled) R.string.toast_rtl_enabled_desc else R.string.toast_rtl_disabled_desc
-                        ),
-                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
-                    )
-                )
-            }
-        }
-    }
-
-    private fun handleDontKeepActivities(enabled: Boolean) {
-        withSecurePermission {
-            if (updateQaInspector.setDontKeepActivities(enabled)) {
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = UiText.StringResource(
-                            if (enabled) {
-                                R.string.toast_dont_keep_activities_on_title
-                            } else {
-                                R.string.toast_dont_keep_activities_off_title
-                            }
-                        ),
-                        description = UiText.StringResource(
-                            if (enabled) {
-                                R.string.toast_dont_keep_activities_on_desc
-                            } else {
-                                R.string.toast_dont_keep_activities_off_desc
-                            }
-                        ),
-                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
-                    )
-                )
-            }
-        }
-    }
-
-    private fun handleShowBackgroundAnrs(enabled: Boolean) {
-        withSecurePermission {
-            if (updateQaInspector.setShowBackgroundAnrs(enabled)) {
-                sendEffect(
-                    PocketRigEffect.ShowToast(
-                        title = UiText.StringResource(
-                            if (enabled) {
-                                R.string.toast_background_anrs_on_title
-                            } else {
-                                R.string.toast_background_anrs_off_title
-                            }
-                        ),
-                        description = UiText.StringResource(
-                            if (enabled) {
-                                R.string.toast_background_anrs_on_desc
-                            } else {
-                                R.string.toast_background_anrs_off_desc
-                            }
-                        ),
-                        tone = if (enabled) RigToastTone.WARNING else RigToastTone.SUCCESS
-                    )
-                )
-            }
-        }
-    }
-
-    private fun handleSelectFontScale(scale: Float) {
-        if (!requireWriteSettings(R.string.toast_write_settings_font_desc)) return
-        updateQaInspector.setFontScale(scale)
-    }
-
-    private fun handleResetQaOverlays() {
-        val current = observeRigState.current()
-        if (current.hasWriteSettingsPermission) {
-            updateQaInspector.setShowTaps(false)
-            updateQaInspector.setPointerLocation(false)
-            updateQaInspector.setFontScale(1.0f)
-        }
-        if (current.hasPermission) {
-            updateQaInspector.setForceRtl(false)
-            updateQaInspector.setDontKeepActivities(false)
-            updateQaInspector.setShowBackgroundAnrs(false)
-        }
-        sendEffect(
-            PocketRigEffect.ShowToast(
-                title = UiText.StringResource(R.string.toast_qa_reset_title),
-                description = UiText.StringResource(R.string.toast_qa_reset_desc),
-                tone = RigToastTone.SUCCESS
             )
         )
     }
@@ -585,20 +448,7 @@ class PocketRigViewModel(
         }
     }
 
-    private fun requireWriteSettings(@StringRes descriptionRes: Int): Boolean {
-        if (observeRigState.current().hasWriteSettingsPermission) return true
-        sendEffect(
-            PocketRigEffect.ShowToast(
-                title = UiText.StringResource(R.string.toast_write_settings_required_title),
-                description = UiText.StringResource(descriptionRes),
-                tone = RigToastTone.WARNING
-            )
-        )
-        sendEffect(PocketRigEffect.LaunchWriteSettingsScreen)
-        return false
-    }
-
-    private inline fun withSecurePermission(action: () -> Unit) {
+    private fun withSecurePermission(action: () -> Unit) {
         if (!observeRigState.current().hasPermission) {
             observeRigState.refresh()
             sendEffect(

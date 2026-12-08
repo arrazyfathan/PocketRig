@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.BuildConfig
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
@@ -101,6 +105,8 @@ import com.arrazyfathan.pocketrig.presentation.mvi.WidgetPinType
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.PocketRigTheme
+import com.arrazyfathan.pocketrig.presentation.util.descRes
+import com.arrazyfathan.pocketrig.presentation.util.labelRes
 import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -305,6 +311,7 @@ fun PocketRigScreen(
                                 InspectorTabContent(
                                     rig = rig,
                                     fontScalePresets = state.fontScalePresets,
+                                    supportsBoldText = state.supportsBoldText,
                                     onIntent = { dispatch(it) }
                                 )
                             }
@@ -609,6 +616,7 @@ private fun WorkstationTabContent(
 private fun InspectorTabContent(
     rig: RigState,
     fontScalePresets: List<Float>,
+    supportsBoldText: Boolean,
     onIntent: (PocketRigIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -731,6 +739,48 @@ private fun InspectorTabContent(
             }
         }
 
+        Text(
+            text = stringResource(R.string.section_accessibility_vision_qa),
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = palette.onCanvasPrimary
+        )
+
+        GoCobaltGlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = ContinuousRoundedCornerShape(26.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ColorVisionSimulatorRow(
+                    selectedMode = rig.colorVisionMode,
+                    onSelectMode = { onIntent(PocketRigIntent.SelectColorVisionMode(it)) }
+                )
+
+                if (supportsBoldText) {
+                    GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                    GoGlassControlRow(
+                        title = stringResource(R.string.control_bold_text_title),
+                        subtitle = stringResource(R.string.control_bold_text_subtitle),
+                        checked = rig.isBoldTextEnabled,
+                        onCheckedChange = { onIntent(PocketRigIntent.SetBoldText(it)) },
+                        icon = RigIcons.BoldText,
+                        activeSwitchColor = palette.tangerine
+                    )
+                }
+
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_high_contrast_title),
+                    subtitle = stringResource(R.string.control_high_contrast_subtitle),
+                    checked = rig.isHighContrastTextEnabled,
+                    onCheckedChange = { onIntent(PocketRigIntent.SetHighContrastText(it)) },
+                    icon = RigIcons.ContrastText,
+                    activeSwitchColor = palette.tangerine
+                )
+            }
+        }
+
         GoOffWhiteDeckCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ContinuousRoundedCornerShape(30.dp)
@@ -786,6 +836,97 @@ private fun InspectorTabContent(
                     onSelect = { onIntent(PocketRigIntent.SelectFontScale(it)) },
                     activeColor = palette.sheetInk
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorVisionSimulatorRow(
+    selectedMode: RigColorVisionMode,
+    onSelectMode: (RigColorVisionMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalRigPalette.current
+    val isActive = selectedMode.isEnabled
+    val iconTint = if (palette.isLightCanvas && isActive) {
+        palette.onPrimaryAccent
+    } else {
+        palette.onCanvasPrimary
+    }
+    val selectedPillBg = palette.onCanvasPrimary
+    val selectedPillText = if (palette.isLightCanvas) palette.onPrimaryAccent else palette.canvasTop
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (isActive) palette.controlIconBgActive else palette.controlIconBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = RigIcons.EyeVision,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.control_color_vision_title),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = palette.onCanvasPrimary
+                )
+                Text(
+                    text = stringResource(selectedMode.descRes()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onCanvasSecondary
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            RigColorVisionMode.entries.forEach { mode ->
+                val isSelected = mode == selectedMode
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (isSelected) selectedPillBg else palette.controlIconBg)
+                        .clickable { onSelectMode(mode) }
+                        .padding(horizontal = 13.dp, vertical = 7.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(mode.labelRes()),
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        color = if (isSelected) {
+                            selectedPillText
+                        } else {
+                            palette.onCanvasPrimary.copy(alpha = 0.85f)
+                        },
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

@@ -6,6 +6,7 @@ import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
@@ -53,6 +54,9 @@ class PocketRigRepositoryImpl(
                 systemSettings.isForceRtlEnabled = false
                 systemSettings.isDontKeepActivitiesEnabled = false
                 systemSettings.isShowBackgroundAnrsEnabled = false
+                systemSettings.colorVisionMode = RigColorVisionMode.OFF
+                systemSettings.isHighContrastTextEnabled = false
+                systemSettings.isBoldTextEnabled = false
                 systemSettings.isStayAwakeOnChargeEnabled = false
                 systemSettings.isWirelessDebuggingEnabled = false
                 systemSettings.isUsbDebuggingEnabled = false
@@ -77,6 +81,9 @@ class PocketRigRepositoryImpl(
                 systemSettings.isForceRtlEnabled = false
                 systemSettings.isDontKeepActivitiesEnabled = false
                 systemSettings.isShowBackgroundAnrsEnabled = false
+                systemSettings.colorVisionMode = RigColorVisionMode.OFF
+                systemSettings.isHighContrastTextEnabled = false
+                systemSettings.isBoldTextEnabled = false
 
                 prefs.isPerChannelScaleEnabled = false
                 prefs.targetScale = dailyScale
@@ -182,6 +189,27 @@ class PocketRigRepositoryImpl(
     override fun setShowBackgroundAnrs(enabled: Boolean): Boolean {
         if (!systemSettings.hasSecureSettingsPermission()) return false
         val ok = systemSettings.writeShowBackgroundAnrs(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setColorVisionMode(mode: RigColorVisionMode): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeColorVisionMode(mode)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setHighContrastText(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeHighContrastText(enabled)
+        syncAndRefresh()
+        return ok
+    }
+
+    override fun setBoldText(enabled: Boolean): Boolean {
+        if (!systemSettings.hasSecureSettingsPermission()) return false
+        val ok = systemSettings.writeBoldText(enabled)
         syncAndRefresh()
         return ok
     }
@@ -313,6 +341,9 @@ class PocketRigRepositoryImpl(
         val forceRtl = systemSettings.isForceRtlEnabled
         val dontKeepActivities = systemSettings.isDontKeepActivitiesEnabled
         val showBackgroundAnrs = systemSettings.isShowBackgroundAnrsEnabled
+        val colorVisionMode = systemSettings.colorVisionMode
+        val highContrastText = systemSettings.isHighContrastTextEnabled
+        val boldText = systemSettings.isBoldTextEnabled
         val targetScale = prefs.targetScale
         val fontScale = systemSettings.fontScale
         val hasActiveQaFlags = showTaps ||
@@ -320,6 +351,9 @@ class PocketRigRepositoryImpl(
             forceRtl ||
             dontKeepActivities ||
             showBackgroundAnrs ||
+            colorVisionMode != RigColorVisionMode.OFF ||
+            highContrastText ||
+            boldText ||
             targetScale >= 1.9f ||
             abs(fontScale - 1.0f) > 0.05f
 
@@ -347,6 +381,9 @@ class PocketRigRepositoryImpl(
             isForceRtlEnabled = forceRtl,
             isDontKeepActivitiesEnabled = dontKeepActivities,
             isShowBackgroundAnrsEnabled = showBackgroundAnrs,
+            colorVisionMode = colorVisionMode,
+            isHighContrastTextEnabled = highContrastText,
+            isBoldTextEnabled = boldText,
             fontScale = fontScale,
             localIpAddress = systemSettings.getLocalWifiIpAddress(),
             isAutoLockEnabled = prefs.isAutoLockEnabled,

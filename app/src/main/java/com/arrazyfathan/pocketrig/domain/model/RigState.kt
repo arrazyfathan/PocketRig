@@ -23,6 +23,9 @@ data class RigState(
     val isForceRtlEnabled: Boolean = false,
     val isDontKeepActivitiesEnabled: Boolean = false,
     val isShowBackgroundAnrsEnabled: Boolean = false,
+    val colorVisionMode: RigColorVisionMode = RigColorVisionMode.OFF,
+    val isHighContrastTextEnabled: Boolean = false,
+    val isBoldTextEnabled: Boolean = false,
     val fontScale: Float = 1.0f,
     val localIpAddress: String? = null,
     val isAutoLockEnabled: Boolean = true,
@@ -44,6 +47,9 @@ data class RigState(
             isForceRtlEnabled ||
             isDontKeepActivitiesEnabled ||
             isShowBackgroundAnrsEnabled ||
+            colorVisionMode != RigColorVisionMode.OFF ||
+            isHighContrastTextEnabled ||
+            isBoldTextEnabled ||
             abs(fontScale - 1.0f) >= 0.03f
 
     companion object {
