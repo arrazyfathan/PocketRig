@@ -7,15 +7,15 @@
 [![CI Quality & Tests](https://github.com/arrazyfathan/PocketRig/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arrazyfathan/PocketRig/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/arrazyfathan/PocketRig?label=Release&color=272BFF)](https://github.com/arrazyfathan/PocketRig/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-API%2026%E2%80%9337-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203%20Expressive-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-**Pocket Rig** (`com.arrazyfathan.pocketrig`) is an Android developer utility built with **Kotlin**, **Jetpack Compose**, **Clean Architecture**, **MVI**, **Haze Blur/Glass**, and **Jetpack Glance** — designed for **Android engineers who use their personal daily-driver phone as their primary test device**.
+**Pocket Rig** (`com.arrazyfathan.pocketrig`) is an Android developer utility built with **Kotlin**, **Jetpack Compose**, **Clean Architecture**, **MVI**, **Haze Blur/Liquid Glass**, and **Jetpack Glance** — designed for **Android engineers who use their personal daily-driver phone as their primary test device**.
 
 When your daily phone doubles as your Android Studio rig, you constantly switch between two conflicting worlds:
 
-- **At your desk**: `Developer Options`, `USB / Wireless ADB`, `Stay Awake While Charging`, touch indicators, slow-motion animations, and RTL/font-scale QA overlays.
+- **At your desk**: `Developer Options`, `USB / Wireless ADB`, `Stay Awake While Charging`, touch indicators, slow-motion animations, lifecycle/ANR stress flags, and accessibility/RTL/font-scale QA overlays.
 - **In your pocket**: Banking apps, e-wallets, and corporate/payment apps that refuse to open when `Developer Options` or `ADB` is enabled — plus bedside charging where you don't want the screen awake all night.
 
 **Pocket Rig** transitions your phone between **Pocket Safe**, **Desk Rig**, and **QA Inspector** in one tap — from the app, home screen widgets, Quick Settings tiles, or launcher shortcuts.
@@ -24,19 +24,20 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 
 ## Table of Contents
 
-- [Mode Matrix](#-mode-matrix)
-- [Features](#-features)
+- [Mode Matrix](#mode-matrix)
+- [Features](#features)
   - [Three-Profile Switcher & Safe Exit](#1-three-profile-switcher--safe-exit)
   - [Workstation, Inspector & Motion Tabs](#2-workstation-inspector--motion-tabs)
   - [Home Screen Widgets, Quick Settings & Shortcuts](#3-home-screen-widgets-quick-settings--shortcuts)
-  - [Themes, App Icons & Design System](#4-themes-app-icons--design-system)
+  - [Themes, Surface Effects, App Icons & Design System](#4-themes-surface-effects-app-icons--design-system)
   - [Background Safeguards](#5-background-safeguards)
-- [Permissions & Platform Behavior](#-permissions--platform-behavior)
-- [Architecture & Tech Stack](#-architecture--tech-stack)
-- [Versioning & CI/CD Releases](#-versioning--cicd-releases)
-- [Build, Signing & Installation](#-build-signing--installation)
-- [Project Structure](#-project-structure)
-- [License](#-license)
+  - [In-App GitHub Releases Updater](#6-in-app-github-releases-updater)
+- [Permissions & Platform Behavior](#permissions--platform-behavior)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Versioning & CI/CD Releases](#versioning--cicd-releases)
+- [Build, Signing & Installation](#build-signing--installation)
+- [Project Structure](#project-structure)
+- [License](#license)
 
 ---
 
@@ -50,6 +51,9 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 | **Stay Awake While Charging** | OFF | ON *(if Auto-Stay-Awake enabled)* | Unchanged |
 | **Show Touch Taps** | OFF | OFF | ON |
 | **Pointer Coordinates & Force RTL** | OFF | OFF | Manual |
+| **Don't Keep Activities & Background ANRs** | OFF | OFF | Manual |
+| **Color Vision Simulator** | OFF | OFF | Manual *(Off / Grayscale / Protan / Deutan / Tritan)* |
+| **Bold Text (API 31+) & High-Contrast Text** | OFF | OFF | Manual |
 | **Font Scale** | Reset to `1.0x` | Unchanged | Manual (`0.85x–1.5x`) |
 | **Animation Speed** | Daily preferred *(e.g. `0.5x`, locked)* | Daily preferred | `2.0x` Slow-Mo |
 | **Auto-Revert Timer** | Cleared | Armed *(if configured)* | Armed *(if configured)* |
@@ -59,11 +63,12 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 ## Features
 
 ### 1. Three-Profile Switcher & Safe Exit
-- **Pocket Safe**: Disables `Developer Options`, `USB Debugging`, `Wireless Debugging`, `Stay Awake`, and all QA visual overlays while keeping your preferred daily animation speed (e.g., `0.5x`) locked.
+- **Gliding Hero Mode Switcher**: Spring-animated, drag-scrubbable 3-mode switcher (`Pocket` | `Desk` | `QA`) with a live pulsing active status dot.
+- **Pocket Safe**: Disables `Developer Options`, `USB Debugging`, `Wireless Debugging`, `Stay Awake`, and all QA visual, lifecycle, and accessibility overrides while keeping your preferred daily animation speed (e.g., `0.5x`) locked.
 - **Desk Rig**: Turns `Developer Options`, `USB Debugging`, and `Stay Awake While Charging` back on in one tap, and displays your live Wi-Fi IPv4 address for instant `adb connect <ip>:<port>`.
-- **QA Inspector**: Enables touch tap indicators (`Show Taps`) and slows system transitions to `2.0x` for recording PR demos, checking Compose motion choreography, and inspecting UI edge cases.
+- **QA Inspector**: Enables touch tap indicators (`Show Taps`) and slows system transitions to `2.0x` for recording PR demos, checking Compose motion choreography, and inspecting UI/accessibility edge cases.
 - **Safe & Home (`1-Tap Panic Lock`)**: Immediately switches to **Pocket Safe** and jumps straight to your Android home screen so you can open banking or payment apps without extra navigation.
-- **Auto-Return Timer**: Optional `Off`, `15m`, `30m`, or `60m` countdown that automatically shifts your device back to **Pocket Safe** via `AutoRevertJobService`.
+- **Auto-Return Timer**: Optional `Off`, `15m`, `30m`, `60m`, or **Custom Duration** (`1 min – 8 hours` via `CustomAutoRevertBottomSheet`) countdown that automatically shifts your device back to **Pocket Safe** via `AutoRevertJobService`.
 
 ### 2. Workstation, Inspector & Motion Tabs
 1. **Workstation**
@@ -71,7 +76,11 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
    - Automatic safeguards: `Return to Pocket Safe on USB Unplug` and `Restore ADB & Stay Awake in Desk Rig`.
    - 1-tap pinning shortcuts to add either home screen widget or either Quick Settings tile directly from the app.
 2. **Inspector**
-   - Visual debug overlays: `Show Touch Taps`, `Pointer Coordinates Overlay`, `Force Right-to-Left (RTL) Layout`, plus a 1-tap **Reset All** pill when any overlay is active.
+   - **Visual Debug Overlays**: `Show Touch Taps`, `Pointer Coordinates Overlay`, and `Force Right-to-Left (RTL) Layout`, plus a 1-tap **Reset All** pill whenever any QA control is active.
+   - **Lifecycle & ANR Stress**: `Don't Keep Activities` (`always_finish_activities`) and `Show Background ANRs` (`anr_show_background`) to catch process-death state-loss bugs and silent background freezes during QA.
+   - **Accessibility & Vision QA**:
+     - **Color Vision Simulator**: 1-tap horizontal pills (`Off`, `Grayscale`, `Protan`, `Deutan`, `Tritan`) wired to Android's `Settings.Secure` daltonizer (`accessibility_display_daltonizer`).
+     - **Bold Text** *(Android 12+ / API 31+)* (`font_weight_adjustment`) and **High-Contrast Text** (`high_text_contrast_enabled`) toggles for legibility and contrast audits.
    - Built-in `Allow Modify System Settings` card when `WRITE_SETTINGS` has not yet been granted.
    - **Text Size Stress-Tester**: Graduated stepped bar gauge (`0.85x`, `1.0x`, `1.15x`, `1.3x`, `1.5x`) with 1-tap `Reset 1.0x`.
 3. **Motion**
@@ -89,17 +98,20 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
   - **Rig Mode** (`ProfileCycleTileService`): Cycles through `Rig Mode (1/3)` (*Pocket Safe*), `Rig Mode (2/3)` (*Desk Rig*), and `Rig Mode (3/3)` (*QA Inspector*).
 - **Launcher App Shortcuts** (`shortcuts.xml`): Long-press the launcher icon for direct **Pocket Safe**, **Desk Rig**, or **QA Inspector** actions, each with its own dedicated vector icon.
 
-### 4. Themes, App Icons & Design System
+### 4. Themes, Surface Effects, App Icons & Design System
 - **9 Curated Color Themes**: `Cobalt`, `Midnight`, `Sky`, `Obsidian`, `Ceramic`, `Emerald`, `Sunset`, `Violet`, and `Cyber Cyan`, plus optional **Android 12+ Material You Dynamic Color** and **Light / Dark** toggle.
+- **Configurable Surface Effects & Performance Modes** (`Appearance → Effects`):
+  - Choose between **Liquid Glass** (`haze-glass`), **Regular Blur** (`haze-blur`), or **Material Solid** (authentic Material 3 Expressive surfaces with zero runtime blur/shader passes and automatic `hazeSource` gating).
+  - Switch via 1-tap presets — **Performance** (all Material), **Balanced** *(default: Liquid Glass Bottom Nav, Blur Top Bar & Toasts, Material Cards)*, **All Blur**, or **Max Glass** — or customize `Bottom Nav`, `Toasts`, `Cards`, and `Top Bar` independently.
 - **Separated App Theme vs. App Icon**:
   - Switching **App Theme** updates the entire UI instantaneously with zero restart.
-  - Switching **App Icon** lets you choose among 9 theme-matched stadium-cusp adaptive launcher icons (`<activity-alias>`) with an explicit warning that Android briefly restarts the app while refreshing the launcher.
-- **Theme-Aware Native Splash Screen**: Uses `androidx.core:core-splashscreen` with 9 theme-specific splash styles (`values/themes.xml` & `values-v31/themes.xml`) and `setSplashScreenTheme(...)` on Android 13+.
+  - Switching **App Icon** lets you choose among 9 theme-matched stadium-cusp adaptive launcher icons (`<activity-alias>`) with an explicit notice that Android briefly restarts the app while refreshing the launcher.
+- **Animated Theme-Aware Native Splash Screen**: Uses `androidx.core:core-splashscreen` with 9 theme-specific splash styles (`values/themes.xml` & `values-v31/themes.xml`), `setSplashScreenTheme(...)` on Android 13+, and a native `980ms` Circle-to-Stadium `AnimatedVectorDrawable` (`avd_splash_logo.xml` / `avd_splash_logo_dark.xml`) with core dot pop and double radar pulse.
 - **Modern Visual Polish**:
-  - Edge-to-edge scrolling behind a real **Haze Gaussian blur** top app bar (`dev.chrisbanes.haze:haze-blur`) featuring the Pocket Rig app icon badge with a live active-mode status dot.
-  - Compact **frosted white liquid-glass** floating bottom navigation capsule (`dev.chrisbanes.haze:haze-glass`) with an opaque primary active pill.
+  - App-wide continuous squircle geometry (`ContinuousRoundedCornerShape`), edge-to-edge top app bar with app icon status badge, and compact drag-scrubbable floating bottom navigation capsule.
+  - **Adaptive Stacked Toasts** (`RigToastStackHost`): Powered by `Modifier.hazeGlassContainer` (`haze-glass 2.2.0`) with configurable **Top / Bottom** placement, optical glass fusion, tap-to-expand, and momentum-based swipe-to-dismiss.
   - Bundled variable typography: **Gabarito** (headings/display), **Geist** (body/UI), and **Geist Mono** (telemetry/ADB commands).
-  - Handcrafted, zero-dependency 24dp semantic vector icon set (`RigIcons.kt`) and luminance-aware high-contrast toggle switches (`GoClubSwitch`).
+  - Centralized color token system (`Color.kt` single source of truth), full XML string resources (`UiText` + `RigStringMappers.kt`), handcrafted 24dp semantic vector icon set (`RigIcons.kt`), and luminance-aware toggle switches (`GoClubSwitch`).
 
 ### 5. Background Safeguards
 - **`UsbDisconnectReceiver`**: Listens for `ACTION_POWER_DISCONNECTED` and automatically shifts to **Pocket Safe** when enabled.
@@ -107,16 +119,21 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 - **`ScaleGuardJobService` & `BootReceiver`**: Direct-boot-aware `JobScheduler` `TriggerContentUri` guard that prevents Android Settings from resetting custom animation scales (`0.5x`) back to `1.0x` when Developer Options is turned off or after a reboot.
 - **`SurfaceSyncNotifier`**: Keeps both Glance widgets and both Quick Settings tiles synchronized whenever state changes from any surface.
 
+### 6. In-App GitHub Releases Updater
+- Checks `arrazyfathan/PocketRig` GitHub Releases for newer SemVer versions and surfaces an unobtrusive top banner (`MinimalUpdateBanner`) and changelog sheet (`AppUpdateBottomSheet`).
+- Downloads release APKs directly from GitHub Releases, verifies the `.sha256` checksum before installation, and hands off to Android's package installer via `FileProvider`.
+
 ---
 
 ## Permissions & Platform Behavior
 
-Pocket Rig runs **100% offline** with zero analytics, tracking, or internet permission. It uses two Android system permissions:
+Pocket Rig has **zero analytics SDKs, zero crash telemetry, and zero third-party tracking**. All core device-control features run **100% offline**.
 
 | Permission | What It Controls | How to Grant |
 | :--- | :--- | :--- |
-| `android.permission.WRITE_SECURE_SETTINGS` | `Developer Options`, `USB / Wireless ADB`, `Stay Awake`, `Animation Scales`, `Force RTL` | **Once via ADB** (no root required), **Shizuku**, or **Auto-Grant (Root)** inside the app. Persists across reboots and app updates. |
+| `android.permission.WRITE_SECURE_SETTINGS` | `Developer Options`, `USB / Wireless ADB`, `Stay Awake`, `Animation Scales`, `Force RTL`, `Don't Keep Activities`, `Show Background ANRs`, `Color Vision Simulator`, `High-Contrast Text`, `Bold Text (API 31+)` | **Once via ADB** (no root required), **Shizuku**, or **Auto-Grant (Root)** inside the app. Persists across reboots and app updates. |
 | `android.permission.WRITE_SETTINGS` | `Show Touch Taps`, `Pointer Coordinates`, `Text Size (Font Scale)` | **In-app prompt** — tap **Allow** on the Inspector tab to open Android's *Modify system settings* toggle (no PC needed). |
+| `android.permission.INTERNET` & `REQUEST_INSTALL_PACKAGES` | **Optional updater only**: GitHub Releases update checks and SHA-256-verified in-app APK downloads (`arrazyfathan/PocketRig`) | `INTERNET` is declared for update checks; `REQUEST_INSTALL_PACKAGES` is only prompted if you choose to install an update in-app. |
 
 ### Granting `WRITE_SECURE_SETTINGS` via ADB
 
@@ -134,27 +151,32 @@ adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SE
 
 - **Architecture**: **Clean Architecture** (`domain`, `data`, `presentation`, `service`, `widget`, `di`) + **MVI (Model-View-Intent)**
   - Single immutable UI state: `StateFlow<PocketRigUiState>`
-  - Single intent entrypoint: `PocketRigViewModel.onIntent(PocketRigIntent)`
+  - Single intent entrypoint: `PocketRigViewModel.onIntent(PocketRigIntent)` (with focused handlers such as `QaInspectorIntentHandler` and `AppUpdateController`)
   - Single-consumer one-shot effects: `Channel<PocketRigEffect>(Channel.BUFFERED).receiveAsFlow()`
 - **Core Stack**:
-  - **Kotlin** `2.4.21` · **Coroutines** `1.11.0`
+  - **Kotlin** `2.5.0` · **Coroutines** `1.11.0`
   - **Koin** `4.2.2` (Kotlin DSL DI: `koin-android`, `koin-androidx-compose`, `koin-test` graph verification)
-  - **Jetpack Compose** (`Compose BOM 2026.09.00`) · **Material 3 Expressive** (`1.5.0-alpha22`)
-  - **Haze** `2.1.0` (`haze`, `haze-blur`, `haze-glass`, `haze-glass-material3`)
+  - **Jetpack Compose** (`Compose BOM 2026.12.00`) · **Material 3 Expressive** (`1.5.0`)
+  - **Haze** `2.2.0` (`haze`, `haze-blur`, `haze-glass`, `haze-glass-material3`)
   - **Jetpack Glance AppWidget** `1.2.0`
   - **AndroidX Core SplashScreen** `1.2.0`
   - **Code Quality**: **Spotless** `8.12.0` (ktlint + `.editorconfig`), **Detekt** `2.0.0-alpha.6` + **Compose Rules** `0.6.8`, and **Android Lint**
-  - **AGP** `9.5.1` · **Gradle** `9.9.1` · `minSdk = 26` · `compileSdk / targetSdk = 37`
+  - **AGP** `9.5.3` · **Gradle** `9.9.3` · `minSdk = 26` · `compileSdk = 37.2` · `targetSdk = 37`
 
 ```mermaid
 flowchart LR
     UI["PocketRigScreen (Compose)"] -- "PocketRigIntent" --> VM["PocketRigViewModel (MVI)"]
     VM -- "StateFlow<PocketRigUiState>" --> UI
     VM -- "Flow<PocketRigEffect>" --> UI
+    VM --> QA["QaInspectorIntentHandler"]
+    VM --> UPD["AppUpdateController"]
     VM --> UC["Domain UseCases"]
+    QA --> UC
+    UPD --> UREPO["AppUpdateRepository"]
+    UREPO --> GH["GitHubReleaseDataSource"]
     UC --> REPO["PocketRigRepository"]
     REPO --> PREFS["RigPreferencesDataSource (Direct-Boot)"]
-    REPO --> SYS["SystemSettingsDataSource (Global / System)"]
+    REPO --> SYS["SystemSettingsDataSource (Global / Secure / System)"]
     REPO --> GRANT["PermissionGranterDataSource (Root / Shizuku)"]
     REPO --> ICON["AppIconManager (<activity-alias>)"]
     REPO --> SYNC["SurfaceSyncNotifier (QS Tiles & Glance Widgets)"]
@@ -167,17 +189,17 @@ flowchart LR
 ### Semantic Versioning (`version.properties`)
 Pocket Rig follows [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH[-PRERELEASE]`) with [version.properties](./version.properties) as the single source of truth:
 
-- `versionName` = `${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}` (plus optional `-${VERSION_PRERELEASE}`, e.g. `1.1.0-beta.1`)
-- `versionCode` = `MAJOR * 10000 + MINOR * 100 + PATCH` (e.g. `1.0.0 → 10000`, `1.2.3 → 10203`)
+- `versionName` = `${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}` (plus optional `-${VERSION_PRERELEASE}`, e.g. `1.4.0-beta.1`)
+- `versionCode` = `MAJOR * 10000 + MINOR * 100 + PATCH` (e.g. `1.0.0 → 10000`, `1.4.0 → 10400`)
 - CI builds override the version cleanly via `-PversionName=<semver>` (derived from the Git tag).
 
 ### Automated CI & GitHub Release Workflows
 - **CI Quality & Tests (`.github/workflows/ci.yml`)**: Runs `./gradlew qualityCheck` (Spotless ktlint check, Detekt + Compose rules, Android Lint, and Unit Tests including Koin DI graph verification) on every push and PR to `main`.
 - **Release Signed APK (`.github/workflows/release.yml`)**: Pushing any SemVer tag matching `v*.*.*` triggers the release pipeline:
-1. Validates the SemVer tag (`vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-prerelease`).
-2. Runs `./gradlew spotlessCheck :app:detekt :app:testDebugUnitTest`.
-3. Decodes the release keystore, builds a signed R8-optimized APK (`./gradlew assembleRelease`), and verifies the signature with `apksigner`.
-4. Publishes a GitHub Release using `release-notes/vX.Y.Z.md` as the description (with GitHub's auto-generated changelog appended below, or falling back to auto-generated notes if the file is absent), attaching `PocketRig-vX.Y.Z.apk` and `PocketRig-vX.Y.Z.apk.sha256` (tags containing `-` are automatically marked as Pre-release).
+  1. Validates the SemVer tag (`vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-prerelease`).
+  2. Runs `./gradlew spotlessCheck :app:detekt :app:testDebugUnitTest`.
+  3. Decodes the release keystore, builds a signed R8-optimized APK (`./gradlew assembleRelease`), and verifies the signature with `apksigner`.
+  4. Publishes a GitHub Release using `release-notes/vX.Y.Z.md` as the description (with GitHub's auto-generated changelog appended below, or falling back to auto-generated notes if the file is absent), attaching `PocketRig-vX.Y.Z.apk` and `PocketRig-vX.Y.Z.apk.sha256` (tags containing `-` are automatically marked as Pre-release).
 
 #### Required GitHub Repository Secrets
 Add these four secrets under **Settings → Secrets and variables → Actions**:
@@ -192,9 +214,9 @@ Add these four secrets under **Settings → Secrets and variables → Actions**:
 #### Cutting a Release
 
 ```bash
-# 1. Update version.properties (e.g. 1.0.0) and add release-notes/v1.0.0.md, then commit
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
+# 1. Update version.properties (e.g. 1.4.0) and add release-notes/v1.4.0.md, then commit
+git tag -a v1.4.0 -m "Release v1.4.0"
+git push origin v1.4.0
 ```
 
 ---
@@ -202,25 +224,42 @@ git push origin v1.0.0
 ## Build, Signing & Installation
 
 ### Prerequisites
-- Android Studio (latest supporting AGP `9.5.1` / Kotlin `2.4.21`)
-- JDK `17`
+- Android Studio (latest supporting AGP `9.5.3` / Kotlin `2.5.0`)
+- JDK `17` bytecode (`JDK 21` on CI)
 - Android SDK Platform `37`
 
-### 1. Build & Install Debug APK
+### 1. Quick Terminal Workflow (`Makefile`)
+
+The root [Makefile](./Makefile) wraps common build, emulator, permission, and verification commands:
 
 ```bash
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+make help       # List all available targets
+make emu        # Build, install, grant WRITE_SECURE_SETTINGS, and launch on Emulator (-e)
+make device     # Build, install, grant WRITE_SECURE_SETTINGS, and launch on USB device (-d)
+make run        # Build, install, grant permission, and launch on default ADB target
+make restart    # Force-stop and cold-relaunch (ideal for testing splash animation)
+make fresh      # Clear app data, re-grant WRITE_SECURE_SETTINGS, and relaunch
+make boot       # Boot first available AVD (or AVD=<name>) and wait for ADB
+make test       # Run unit tests only (fast feedback loop)
+make check      # Run formatCode + qualityCheck (Spotless, Detekt, Lint, Unit Tests)
+make logs       # Stream Pocket Rig logcat output
 ```
 
-### 2. Format Code & Run Full Quality Checks
+### 2. Gradle Commands
 
 ```bash
+# Build & install Debug APK
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
 # Auto-format Kotlin & Gradle files (Spotless / ktlint)
 ./gradlew formatCode
 
 # Run Spotless check, Detekt + Compose rules, Android Lint & Unit Tests
 ./gradlew qualityCheck
+
+# CLI Gradle sync
+./gradlew syncProject
 ```
 
 ### 3. Build Signed Release APK (R8 Optimized)
@@ -261,67 +300,91 @@ pocket-rig/
 │       └── detekt.yml                               # Compose-tuned Detekt static analysis config
 ├── AGENTS.md                                        # Architecture, DI & design system rules for contributors/agents
 ├── LICENSE                                          # MIT License
+├── Makefile                                         # Terminal shortcuts for emulator/device run, logs & checks
 ├── README.md
 ├── media/
 │   └── banner.png                                   # Product showcase banner & app screenshots
 ├── release-notes/
-│   └── v1.0.0.md                                    # Tag-matched GitHub Release notes
+│   ├── v1.0.0.md                                    # Tag-matched GitHub Release notes
+│   ├── v1.1.0.md
+│   ├── v1.2.0.md
+│   ├── v1.3.0.md
+│   └── v1.4.0.md
 ├── version.properties                               # Semantic Versioning source of truth
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle/
 │   └── libs.versions.toml                           # Version catalog
 └── app/
-    ├── build.gradle.kts                             # AGP 9.5.1, Compose, Haze, Glance & signing
+    ├── build.gradle.kts                             # AGP 9.5.3, Compose, Haze 2.2.0, Glance & signing
     ├── proguard-rules.pro                           # R8 rules for Glance ActionCallbacks
     └── src/
         ├── main/
-        │   ├── AndroidManifest.xml                  # Activity aliases, QS tiles, widgets & receivers
+        │   ├── AndroidManifest.xml                  # Activity aliases, QS tiles, widgets, FileProvider & receivers
         │   ├── java/com/arrazyfathan/pocketrig/
         │   │   ├── PocketRigApp.kt                  # Application entrypoint
-        │   │   ├── MainActivity.kt                  # Edge-to-edge host, splash theme & pin intents
+        │   │   ├── MainActivity.kt                  # Edge-to-edge host, AVD splash & pin/install intents
         │   │   ├── di/
         │   │   │   └── KoinModules.kt               # Koin 4 DSL modules (data, domain, presentation)
         │   │   ├── domain/
         │   │   │   ├── model/
+        │   │   │   │   ├── AppUpdateInfo.kt         # Release metadata, SemVer & download state
+        │   │   │   │   ├── PermissionGrantResult.kt # Root / Shizuku permission grant outcome
         │   │   │   │   ├── RigColorTheme.kt         # 9 selectable UI & launcher icon themes
+        │   │   │   │   ├── RigColorVisionMode.kt    # Daltonizer color-blindness simulator modes
         │   │   │   │   ├── RigProfile.kt            # POCKET_SAFE, DESK_RIG, QA_INSPECTOR
         │   │   │   │   ├── RigSectionTab.kt         # WORKSTATION, INSPECTOR, MOTION
-        │   │   │   │   └── RigState.kt              # Immutable domain state snapshot
+        │   │   │   │   ├── RigState.kt              # Immutable domain state snapshot
+        │   │   │   │   ├── RigSurfaceEffect.kt      # Liquid Glass / Blur / Material presets & config
+        │   │   │   │   └── RigToastPosition.kt      # Top / Bottom stacked toast placement
         │   │   │   ├── repository/
+        │   │   │   │   ├── AppUpdateRepository.kt
         │   │   │   │   └── PocketRigRepository.kt
         │   │   │   └── usecase/
+        │   │   │       ├── CheckAppUpdateUseCase.kt
+        │   │   │       ├── DownloadAppUpdateUseCase.kt
+        │   │   │       ├── GrantPermissionUseCase.kt
         │   │   │       ├── ObserveRigStateUseCase.kt
         │   │   │       ├── SwitchRigProfileUseCase.kt
-        │   │   │       ├── UpdateWorkstationUseCase.kt
-        │   │   │       ├── UpdateQaInspectorUseCase.kt
         │   │   │       ├── UpdateMotionScaleUseCase.kt
-        │   │   │       └── GrantPermissionUseCase.kt
+        │   │   │       ├── UpdateQaInspectorUseCase.kt
+        │   │   │       └── UpdateWorkstationUseCase.kt
         │   │   ├── data/
         │   │   │   ├── local/
         │   │   │   │   └── RigPreferencesDataSource.kt
+        │   │   │   ├── remote/
+        │   │   │   │   └── GitHubReleaseDataSource.kt
         │   │   │   ├── system/
         │   │   │   │   ├── SystemSettingsDataSource.kt
         │   │   │   │   └── PermissionGranterDataSource.kt
         │   │   │   └── repository/
+        │   │   │       ├── AppUpdateRepositoryImpl.kt
         │   │   │       └── PocketRigRepositoryImpl.kt
         │   │   ├── presentation/
         │   │   │   ├── mvi/
+        │   │   │   │   ├── AppUpdateController.kt   # Update check, download & install orchestration
         │   │   │   │   ├── PocketRigContract.kt     # UiState, Intent, Effect, Widget/Tile types
-        │   │   │   │   └── PocketRigViewModel.kt
+        │   │   │   │   ├── PocketRigViewModel.kt
+        │   │   │   │   └── QaInspectorIntentHandler.kt
         │   │   │   ├── components/
-        │   │   │   │   ├── HazeGlassComponents.kt   # Frosted nav bar, glass cards, switch, gauge
-        │   │   │   │   ├── MinimalTopBar.kt         # Haze-blurred top bar & app icon badge
-        │   │   │   │   ├── MinimalHeroCard.kt       # 3-mode switcher, Safe & Home, timer chips
+        │   │   │   │   ├── AppUpdateComponents.kt   # Update banner & release notes bottom sheet
+        │   │   │   │   ├── CustomAutoRevertBottomSheet.kt
+        │   │   │   │   ├── HazeGlassComponents.kt   # Adaptive Glass/Blur/Material nav, cards, switch, gauge
+        │   │   │   │   ├── MinimalTopBar.kt         # Edge-to-edge top bar & app icon status badge
+        │   │   │   │   ├── MinimalHeroCard.kt       # Gliding 3-mode switcher, Safe & Home, timer chips
         │   │   │   │   ├── MinimalControlRows.kt    # Control/action rows & permission banner
-        │   │   │   │   ├── ThemePickerBottomSheet.kt# Separate App Theme & App Icon picker
+        │   │   │   │   ├── RigToastStackHost.kt     # Haze Glass Container stacked toasts
+        │   │   │   │   ├── ThemePickerBottomSheet.kt# Theme, Surface Effects & App Icon picker
         │   │   │   │   └── RigIcons.kt              # Custom 24dp semantic vector icon set
         │   │   │   ├── screen/
         │   │   │   │   └── PocketRigScreen.kt
-        │   │   │   └── theme/
-        │   │   │       ├── Color.kt
-        │   │   │       ├── Type.kt                  # Gabarito, Geist & Geist Mono typography
-        │   │   │       └── Theme.kt                 # 9 palettes & splash theme mapping
+        │   │   │   ├── theme/
+        │   │   │   │   ├── Color.kt                 # Single source of truth for all color hex tokens
+        │   │   │   │   ├── Type.kt                  # Gabarito, Geist & Geist Mono typography
+        │   │   │   │   └── Theme.kt                 # 9 palettes & splash theme mapping
+        │   │   │   └── util/
+        │   │   │       ├── RigStringMappers.kt      # Context-free UiText resource mappers
+        │   │   │       └── UiText.kt                # String / plural / dynamic UI text abstraction
         │   │   ├── service/
         │   │   │   ├── AppIconManager.kt            # Dynamic <activity-alias> icon switcher
         │   │   │   ├── ScaleGuardJobService.kt      # Persistent animation scale guard
@@ -335,15 +398,19 @@ pocket-rig/
         │   │       ├── PocketRigAppWidget.kt        # 4x2 Switcher Glance widget
         │   │       └── PocketRigCircleWidget.kt     # 2x2 Minimal Circle 3-mode Glance widget
         │   └── res/
-        │       ├── drawable/                        # Adaptive icon layers, splash, shortcuts & widget BGs
+        │       ├── drawable/                        # Adaptive icon layers, AVD splash, shortcuts & widget BGs
         │       ├── font/                            # Gabarito, Geist & Geist Mono variable TTFs
         │       ├── layout/                          # RemoteViews widget picker preview layouts
         │       ├── mipmap-anydpi-v26/               # 9 theme-matched adaptive launcher icons
-        │       ├── values/                          # Strings & 9 splash screen themes
-        │       ├── values-v31/                      # Android 12+ splash screen background styles
-        │       └── xml/                             # App shortcuts & Glance widget provider XMLs
+        │       ├── values/                          # XML strings, plurals & 9 splash screen themes
+        │       ├── values-v31/                      # Android 12+ AVD splash screen styles
+        │       └── xml/                             # App shortcuts, FileProvider paths & Glance widget XMLs
         └── test/java/com/arrazyfathan/pocketrig/
-            └── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
+            ├── AppUpdateTest.kt                     # SemVer comparison & updater state tests
+            ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification
+            ├── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
+            ├── RigColorVisionModeTest.kt            # Color Vision Simulator daltonizer mapping tests
+            └── RigSurfaceEffectsConfigTest.kt       # Surface effect presets & hazeSource gating tests
 ```
 
 ---
