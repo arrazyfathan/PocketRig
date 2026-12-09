@@ -125,7 +125,7 @@ widget/        -> Jetpack Glance AppWidgets & ActionCallbacks
 ### Semantic Versioning & Releases
 - `version.properties` is the single source of truth (`VERSION_MAJOR`, `VERSION_MINOR`, `VERSION_PATCH`, optional `VERSION_PRERELEASE`).
 - `versionCode` is deterministically derived in `app/build.gradle.kts` as `MAJOR * 10000 + MINOR * 100 + PATCH`.
-- Every release tag (`vMAJOR.MINOR.PATCH[-prerelease]`) should have a matching handcrafted markdown file at `release-notes/vX.Y.Z.md`, which `.github/workflows/release.yml` automatically uses as the GitHub Release description alongside the signed `PocketRig-vX.Y.Z.apk` and `.sha256` checksum.
+- **Mandatory Release Notes on Every Release:** Whenever creating a new release (`vMAJOR.MINOR.PATCH[-prerelease]`), you **MUST** always generate a handcrafted markdown release notes file at `release-notes/vX.Y.Z.md` summarizing highlights, new features, fixes, and quality/test updates from the commits since the previous tag, include it in the `build(release): bump version to X.Y.Z` commit alongside `version.properties` (and `README.md`), and only then create and push the `vX.Y.Z` tag. `.github/workflows/release.yml` automatically uses `release-notes/vX.Y.Z.md` as the GitHub Release description alongside the signed `PocketRig-vX.Y.Z.apk` and `.sha256` checksum.
 - `.github/workflows/ci.yml` runs `./gradlew qualityCheck` on every push and pull request to `main`.
 
 ---
