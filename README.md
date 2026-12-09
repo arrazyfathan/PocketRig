@@ -52,6 +52,7 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 | **Show Touch Taps** | OFF | OFF | ON |
 | **Pointer Coordinates & Force RTL** | OFF | OFF | Manual |
 | **Don't Keep Activities & Background ANRs** | OFF | OFF | Manual |
+| **Network QA (Offline / Throttler VPN)** | OFF *(restores connectivity)* | Unchanged | Manual *(Offline · 2G · Slow 3G · Flaky · Custom)* |
 | **Color Vision Simulator** | OFF | OFF | Manual *(Off / Grayscale / Protan / Deutan / Tritan)* |
 | **Bold Text (API 31+) & High-Contrast Text** | OFF | OFF | Manual |
 | **Font Scale** | Reset to `1.0x` | Unchanged | Manual (`0.85x–1.5x`) |
@@ -78,6 +79,10 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 2. **Inspector**
    - **Visual Debug Overlays**: `Show Touch Taps`, `Pointer Coordinates Overlay`, and `Force Right-to-Left (RTL) Layout`, plus a 1-tap **Reset All** pill whenever any QA control is active.
    - **Lifecycle & ANR Stress**: `Don't Keep Activities` (`always_finish_activities`) and `Show Background ANRs` (`anr_show_background`) to catch process-death state-loss bugs and silent background freezes during QA.
+   - **Network QA Toolkit (Per-App Offline Simulator & On-Device Network Throttler)**:
+     - **Target App Picker** (`TargetAppPickerBottomSheet`): Searchable multi-select picker with pinned recently tested apps and `DEBUG` badges — isolates only selected apps via Android's `VpnService.addAllowedApplication(...)` while keeping Wi-Fi, Wireless ADB, and all other apps completely untouched.
+     - **Master ON/OFF Switch + Remembered Profile** (`NetworkQaCard`): 2×2 preset mini-cards (**Offline** `0 kbps`, **Edge / 2G** `50/20 kbps · +600ms`, **Slow 3G** `400/150 kbps · +250ms`, **Flaky** `1.5 Mbps · 12% loss`) + full-width **Custom** tile (`CustomNetworkThrottleBottomSheet` with download/upload kbps, RTT latency, jitter, packet loss sliders, and quick presets).
+     - **Pure Kotlin/JVM Local TUN Engine (`service/network/`)**: Zero native `.so` bloat (`0 KB` APK overhead), runs on ARM devices and `x86_64` emulators, hot-swaps between Offline and Throttling profiles in-place with zero TUN teardown, separates `TokenBucket` bandwidth pacing from propagation latency pipes, and shows a theme-colorized foreground notification with a 1-tap **Restore Online** stop button.
    - **Accessibility & Vision QA**:
      - **Color Vision Simulator**: 1-tap horizontal pills (`Off`, `Grayscale`, `Protan`, `Deutan`, `Tritan`) wired to Android's `Settings.Secure` daltonizer (`accessibility_display_daltonizer`).
      - **Bold Text** *(Android 12+ / API 31+)* (`font_weight_adjustment`) and **High-Contrast Text** (`high_text_contrast_enabled`) toggles for legibility and contrast audits.
@@ -128,13 +133,14 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 
 ## Permissions & Platform Behavior
 
-Pocket Rig has **zero analytics SDKs, zero crash telemetry, and zero third-party tracking**. All core device-control features run **100% offline**.
+Pocket Rig has **zero analytics SDKs, zero crash telemetry, zero third-party tracking, and zero remote VPN servers**. All core device-control features (including the Offline / Timeout blackhole simulator) run **100% offline**.
 
 | Permission | What It Controls | How to Grant |
 | :--- | :--- | :--- |
 | `android.permission.WRITE_SECURE_SETTINGS` | `Developer Options`, `USB / Wireless ADB`, `Stay Awake`, `Animation Scales`, `Force RTL`, `Don't Keep Activities`, `Show Background ANRs`, `Color Vision Simulator`, `High-Contrast Text`, `Bold Text (API 31+)` | **Once via ADB** (no root required), **Shizuku**, or **Auto-Grant (Root)** inside the app. Persists across reboots and app updates. |
 | `android.permission.WRITE_SETTINGS` | `Show Touch Taps`, `Pointer Coordinates`, `Text Size (Font Scale)` | **In-app prompt** — tap **Allow** on the Inspector tab to open Android's *Modify system settings* toggle (no PC needed). |
-| `android.permission.INTERNET` & `REQUEST_INSTALL_PACKAGES` | **Optional updater only**: GitHub Releases update checks and SHA-256-verified in-app APK downloads (`arrazyfathan/PocketRig`) | `INTERNET` is declared for update checks; `REQUEST_INSTALL_PACKAGES` is only prompted if you choose to install an update in-app. |
+| `android.permission.BIND_VPN_SERVICE` *(Android VPN Consent)* | **Per-App Network QA** (`RigNetworkGuardVpnService`): local on-device TUN tunnel for Offline blackhole and Network Throttler presets | **In-app Android VPN prompt** when toggling Network Simulation ON for the first time (no root or ADB required). |
+| `android.permission.INTERNET` & `REQUEST_INSTALL_PACKAGES` | **Strictly scoped (Single APK)**: (1) optional GitHub Releases update checks & SHA-256-verified APK downloads (`arrazyfathan/PocketRig`) and (2) local on-device `VpnService.protect()` socket forwarding when Network Throttler is active | `INTERNET` is declared in the single APK; `REQUEST_INSTALL_PACKAGES` is only prompted if you install an update in-app. |
 
 ### Granting `WRITE_SECURE_SETTINGS` via ADB
 
@@ -311,7 +317,8 @@ pocket-rig/
 │   ├── v1.2.0.md
 │   ├── v1.3.0.md
 │   ├── v1.4.0.md
-│   └── v1.5.0.md
+│   ├── v1.5.0.md
+│   └── v1.6.0.md
 ├── version.properties                               # Semantic Versioning source of truth
 ├── build.gradle.kts
 ├── settings.gradle.kts
@@ -332,6 +339,7 @@ pocket-rig/
         │   │   │   ├── model/
         │   │   │   │   ├── AppUpdateInfo.kt         # Release metadata, SemVer & download state
         │   │   │   │   ├── DeviceTelemetry.kt       # Viewport, WindowWidthClass & density bucket models
+        │   │   │   │   ├── NetworkSimulationMode.kt # Offline, 2G, Slow 3G, Flaky, Custom & throttle config
         │   │   │   │   ├── PermissionGrantResult.kt # Root / Shizuku permission grant outcome
         │   │   │   │   ├── RigColorTheme.kt         # 9 selectable UI & launcher icon themes
         │   │   │   │   ├── RigColorVisionMode.kt    # Daltonizer color-blindness simulator modes
@@ -339,7 +347,8 @@ pocket-rig/
         │   │   │   │   ├── RigSectionTab.kt         # WORKSTATION, INSPECTOR, MOTION
         │   │   │   │   ├── RigState.kt              # Immutable domain state snapshot
         │   │   │   │   ├── RigSurfaceEffect.kt      # Liquid Glass / Blur / Material presets & config
-        │   │   │   │   └── RigToastPosition.kt      # Top / Bottom stacked toast placement
+        │   │   │   │   ├── RigToastPosition.kt      # Top / Bottom stacked toast placement
+        │   │   │   │   └── TargetAppInfo.kt         # Launchable target app metadata for Network QA
         │   │   │   ├── repository/
         │   │   │   │   ├── AppUpdateRepository.kt
         │   │   │   │   └── PocketRigRepository.kt
@@ -350,6 +359,7 @@ pocket-rig/
         │   │   │       ├── ObserveRigStateUseCase.kt
         │   │   │       ├── SwitchRigProfileUseCase.kt
         │   │   │       ├── UpdateMotionScaleUseCase.kt
+        │   │   │       ├── UpdateNetworkQaUseCase.kt
         │   │   │       ├── UpdateQaInspectorUseCase.kt
         │   │   │       └── UpdateWorkstationUseCase.kt
         │   │   ├── data/
@@ -358,6 +368,7 @@ pocket-rig/
         │   │   │   ├── remote/
         │   │   │   │   └── GitHubReleaseDataSource.kt
         │   │   │   ├── system/
+        │   │   │   │   ├── InstalledAppsDataSource.kt
         │   │   │   │   ├── SystemSettingsDataSource.kt
         │   │   │   │   └── PermissionGranterDataSource.kt
         │   │   │   └── repository/
@@ -372,12 +383,15 @@ pocket-rig/
         │   │   │   ├── components/
         │   │   │   │   ├── AppUpdateComponents.kt   # Update banner & release notes bottom sheet
         │   │   │   │   ├── CustomAutoRevertBottomSheet.kt
+        │   │   │   │   ├── CustomNetworkThrottleBottomSheet.kt # Custom bandwidth, latency, jitter & loss sheet
         │   │   │   │   ├── DeviceTelemetryCard.kt   # Collapsible live telemetry card & Markdown copy
         │   │   │   │   ├── HazeGlassComponents.kt   # Adaptive Glass/Blur/Material nav, cards, switch, gauge
         │   │   │   │   ├── MinimalTopBar.kt         # Edge-to-edge top bar & app icon status badge
         │   │   │   │   ├── MinimalHeroCard.kt       # Gliding 3-mode switcher, Safe & Home, timer chips
         │   │   │   │   ├── MinimalControlRows.kt    # Control/action rows & permission banner
+        │   │   │   │   ├── NetworkQaCard.kt         # Master toggle, live pulse & 2x2 profile mini-cards
         │   │   │   │   ├── RigToastStackHost.kt     # Haze Glass Container stacked toasts
+        │   │   │   │   ├── TargetAppPickerBottomSheet.kt # Searchable multi-select target app picker
         │   │   │   │   ├── ThemePickerBottomSheet.kt# Theme, Surface Effects & App Icon picker
         │   │   │   │   └── RigIcons.kt              # Custom 24dp semantic vector icon set
         │   │   │   ├── screen/
@@ -392,7 +406,14 @@ pocket-rig/
         │   │   │       ├── RigStringMappers.kt      # Context-free UiText resource mappers
         │   │   │       └── UiText.kt                # String / plural / dynamic UI text abstraction
         │   │   ├── service/
+        │   │   │   ├── network/                     # Pure Kotlin/JVM user-space TUN throttling engine
+        │   │   │   │   ├── IpPacketCodec.kt         # IPv4/IPv6 + TCP/UDP parser, builder & RFC 1071 checksums
+        │   │   │   │   ├── NetworkShaper.kt         # TokenBucket rate limiter + propagation latency/loss
+        │   │   │   │   ├── TcpProxyForwarder.kt     # Full-duplex protected TCP proxy with delivery pipe
+        │   │   │   │   ├── TunPacketEngine.kt       # Unified Offline blackhole & hot-swap throttler loop
+        │   │   │   │   └── UdpForwarder.kt          # Protected UDP forwarder (DNS/53, QUIC/443)
         │   │   │   ├── AppIconManager.kt            # Dynamic <activity-alias> icon switcher
+        │   │   │   ├── RigNetworkGuardVpnService.kt # Per-app local VpnService & live status notification
         │   │   │   ├── ScaleGuardJobService.kt      # Persistent animation scale guard
         │   │   │   ├── AutoRevertJobService.kt      # Auto-return to Pocket Safe timer
         │   │   │   ├── BootReceiver.kt              # Direct-boot state/scale restoration
@@ -406,7 +427,7 @@ pocket-rig/
         │   └── res/
         │       ├── drawable/                        # Adaptive icon layers, AVD splash, shortcuts & widget BGs
         │       ├── font/                            # Gabarito, Geist & Geist Mono variable TTFs
-        │       ├── layout/                          # RemoteViews widget picker preview layouts
+        │       ├── layout/                          # RemoteViews widget previews & custom VPN notifications
         │       ├── mipmap-anydpi-v26/               # 9 theme-matched adaptive launcher icons
         │       ├── values/                          # XML strings, plurals & 9 splash screen themes
         │       ├── values-v31/                      # Android 12+ AVD splash screen styles
@@ -415,6 +436,8 @@ pocket-rig/
             ├── AppUpdateTest.kt                     # SemVer comparison & updater state tests
             ├── DeviceTelemetryTest.kt               # Breakpoints, density buckets & Markdown formatter tests
             ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification
+            ├── NetworkQaTest.kt                     # Network QA profiles, consent & auto-reset tests
+            ├── NetworkThrottlerTest.kt              # TokenBucket, NetworkShaper & IpPacketCodec tests
             ├── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
             ├── RigColorVisionModeTest.kt            # Color Vision Simulator daltonizer mapping tests
             └── RigSurfaceEffectsConfigTest.kt       # Surface effect presets & hazeSource gating tests
