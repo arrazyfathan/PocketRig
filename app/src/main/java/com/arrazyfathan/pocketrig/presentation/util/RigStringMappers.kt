@@ -3,6 +3,8 @@ package com.arrazyfathan.pocketrig.presentation.util
 import androidx.annotation.StringRes
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateError
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -124,6 +126,45 @@ fun AppUpdateError.messageRes(): Int = when (this) {
     AppUpdateError.NO_APK_ASSET -> R.string.update_error_no_apk
     AppUpdateError.CHECKSUM_MISMATCH -> R.string.update_error_checksum
     AppUpdateError.STORAGE_OR_IO -> R.string.update_error_storage
+}
+
+@StringRes
+fun NetworkSimulationMode.shortLabelRes(): Int = when (this) {
+    NetworkSimulationMode.OFF -> R.string.network_mode_off
+    NetworkSimulationMode.OFFLINE_BLACKHOLE -> R.string.network_mode_offline
+    NetworkSimulationMode.EDGE_2G -> R.string.network_mode_edge_2g
+    NetworkSimulationMode.SLOW_3G -> R.string.network_mode_slow_3g
+    NetworkSimulationMode.FLAKY_MOBILE -> R.string.network_mode_flaky
+    NetworkSimulationMode.CUSTOM -> R.string.network_mode_custom
+}
+
+@StringRes
+fun NetworkSimulationMode.titleRes(): Int = when (this) {
+    NetworkSimulationMode.OFF -> R.string.network_mode_off
+    NetworkSimulationMode.OFFLINE_BLACKHOLE -> R.string.control_network_offline_title
+    NetworkSimulationMode.EDGE_2G -> R.string.network_mode_edge_2g_full
+    NetworkSimulationMode.SLOW_3G -> R.string.network_mode_slow_3g
+    NetworkSimulationMode.FLAKY_MOBILE -> R.string.network_mode_flaky_full
+    NetworkSimulationMode.CUSTOM -> R.string.network_mode_custom
+}
+
+fun formatNetworkSpeedUiText(kbps: Int): UiText = if (kbps >= 1_000) {
+    val formatted = String.format(java.util.Locale.US, "%.1f", kbps / 1_000.0).removeSuffix(".0")
+    UiText.StringResource(R.string.network_speed_mbps, formatted)
+} else {
+    UiText.StringResource(R.string.network_speed_kbps, kbps)
+}
+
+fun NetworkThrottleConfig.detailSummaryUiText(): UiText {
+    val safe = sanitized()
+    return UiText.StringResource(
+        R.string.network_throttle_metrics_detail,
+        formatNetworkSpeedUiText(safe.downloadKbps),
+        formatNetworkSpeedUiText(safe.uploadKbps),
+        safe.latencyMs,
+        safe.jitterMs,
+        safe.packetLossPercent
+    )
 }
 
 fun formatByteCount(bytes: Long): String {

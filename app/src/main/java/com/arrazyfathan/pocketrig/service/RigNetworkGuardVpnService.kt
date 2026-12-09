@@ -15,6 +15,9 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -30,32 +33,30 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.data.local.RigPreferencesDataSource
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
 import com.arrazyfathan.pocketrig.presentation.theme.RigCobaltPalette
 import com.arrazyfathan.pocketrig.presentation.theme.paletteForTheme
-import java.io.FileInputStream
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import com.arrazyfathan.pocketrig.service.network.TunPacketEngine
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.util.Locale
 
 /**
- * Local on-device per-app blackhole [VpnService] for Pocket Rig's Network QA Toolkit (Phase 1).
+ * Local on-device per-app [VpnService] for Pocket Rig's Network QA Toolkit (Phase 1 & 2).
  *
- * Routes only explicitly selected target packages into a local TUN interface and drops all
- * incoming packets silently (simulating dead network / request timeouts). Opens zero outbound
- * sockets and never intercepts Pocket Rig, Android Studio/ADB, or unselected apps.
+ * Routes only explicitly selected target packages into a local TUN interface and hot-swaps
+ * seamlessly between Offline Blackhole (zero outbound sockets) and on-device Network Throttling
+ * via [TunPacketEngine], never intercepting Pocket Rig, Wireless ADB, or unselected apps.
  */
 class RigNetworkGuardVpnService : VpnService() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var tunInterface: ParcelFileDescriptor? = null
-    private var drainJob: Job? = null
+    private var packetEngine: TunPacketEngine? = null
     private var activePackages: Set<String> = emptySet()
+    private var activeThrottleConfig: NetworkThrottleConfig? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -63,7 +64,7 @@ class RigNetworkGuardVpnService : VpnService() {
 
             ACTION_REFRESH_NOTIFICATION -> {
                 if (liveMode.isActive && activePackages.isNotEmpty()) {
-                    val notification = buildForegroundNotification(activePackages)
+                    val notification = buildForegroundNotification(activePackages, liveMode, activeThrottleConfig)
                     getSystemService(NotificationManager::class.java)
                         ?.notify(NOTIFICATION_ID, notification)
                 }
@@ -71,10 +72,12 @@ class RigNetworkGuardVpnService : VpnService() {
 
             ACTION_START, null -> {
                 val targetPackages = resolveTargetPackages(intent)
-                if (targetPackages.isEmpty()) {
+                val requestedMode = resolveRequestedMode(intent)
+                val customThrottle = resolveCustomThrottle(intent)
+                if (targetPackages.isEmpty() || !requestedMode.isActive) {
                     stopSimulation(revoked = false)
                 } else {
-                    startBlackholeSimulation(targetPackages)
+                    startNetworkSimulation(targetPackages, requestedMode, customThrottle)
                 }
             }
 
@@ -90,7 +93,6 @@ class RigNetworkGuardVpnService : VpnService() {
 
     override fun onDestroy() {
         tearDownTunnel()
-        serviceScope.cancel()
         if (liveMode != NetworkSimulationMode.OFF) {
             liveMode = NetworkSimulationMode.OFF
             notifyRepository(NetworkSimulationMode.OFF, revoked = false)
@@ -108,10 +110,38 @@ class RigNetworkGuardVpnService : VpnService() {
         return raw.filter { it.isNotBlank() && it != packageName }.toSet()
     }
 
-    private fun startBlackholeSimulation(packages: Set<String>) {
-        activePackages = packages
+    private fun resolveRequestedMode(intent: Intent?): NetworkSimulationMode {
+        val raw = intent?.getStringExtra(EXTRA_SIMULATION_MODE)
+        val parsed = NetworkSimulationMode.fromKey(raw)
+        return if (parsed.isActive) parsed else NetworkSimulationMode.OFFLINE_BLACKHOLE
+    }
+
+    private fun resolveCustomThrottle(intent: Intent?): NetworkThrottleConfig {
+        if (intent != null && intent.hasExtra(EXTRA_DOWNLOAD_KBPS)) {
+            return NetworkThrottleConfig(
+                downloadKbps = intent.getIntExtra(EXTRA_DOWNLOAD_KBPS, NetworkThrottleConfig.DEFAULT_DOWNLOAD_KBPS),
+                uploadKbps = intent.getIntExtra(EXTRA_UPLOAD_KBPS, NetworkThrottleConfig.DEFAULT_UPLOAD_KBPS),
+                latencyMs = intent.getIntExtra(EXTRA_LATENCY_MS, NetworkThrottleConfig.DEFAULT_LATENCY_MS),
+                jitterMs = intent.getIntExtra(EXTRA_JITTER_MS, NetworkThrottleConfig.DEFAULT_JITTER_MS),
+                packetLossPercent = intent.getIntExtra(
+                    EXTRA_PACKET_LOSS_PERCENT,
+                    NetworkThrottleConfig.DEFAULT_PACKET_LOSS_PERCENT
+                )
+            ).sanitized()
+        }
+        return runCatching {
+            PocketRigKoin.get<RigPreferencesDataSource>(this).customNetworkThrottle
+        }.getOrDefault(NetworkThrottleConfig.DEFAULT)
+    }
+
+    private fun startNetworkSimulation(
+        packages: Set<String>,
+        mode: NetworkSimulationMode,
+        customThrottle: NetworkThrottleConfig
+    ) {
+        val throttleConfig = mode.resolveThrottleConfig(customThrottle)
         ensureNotificationChannel()
-        val notification = buildForegroundNotification(packages)
+        val notification = buildForegroundNotification(packages, mode, throttleConfig)
         val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         } else {
@@ -119,16 +149,30 @@ class RigNetworkGuardVpnService : VpnService() {
         }
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType)
 
-        tearDownTunnel()
+        // Hot-swap between Offline Blackhole and any Throttling preset/Custom in-place when
+        // target packages haven't changed — zero TUN teardown and zero Android netd routing stall.
+        val existingEngine = packetEngine
+        if (existingEngine != null && tunInterface != null && activePackages == packages) {
+            activeThrottleConfig = throttleConfig
+            liveMode = mode
+            existingEngine.updateConfig(throttleConfig)
+            notifyRepository(mode, revoked = false)
+            return
+        }
 
         val builder = Builder()
             .setSession(getString(R.string.vpn_session_name))
             .setMtu(TUN_MTU)
             .addAddress(LOOPBACK_IPV4, 32)
             .addRoute(ROUTE_IPV4_ALL, 0)
-            .addAddress(LOOPBACK_IPV6, 128)
-            .addRoute(ROUTE_IPV6_ALL, 0)
             .setBlocking(true)
+
+        val dnsServers = resolveUnderlyingIpv4DnsServers()
+        dnsServers.forEach { dns -> builder.addDnsServer(dns) }
+        if (hasGlobalIpv6Connectivity()) {
+            builder.addAddress(LOOPBACK_IPV6, 128)
+            builder.addRoute(ROUTE_IPV6_ALL, 0)
+        }
 
         var addedCount = 0
         for (pkg in packages) {
@@ -145,6 +189,7 @@ class RigNetworkGuardVpnService : VpnService() {
             return
         }
 
+        // Seamless VPN handover: establish the new TUN interface FIRST, then tear down the old one.
         val established = try {
             builder.establish()
         } catch (_: Exception) {
@@ -156,33 +201,71 @@ class RigNetworkGuardVpnService : VpnService() {
             return
         }
 
+        tearDownTunnel()
+        activePackages = packages
+        activeThrottleConfig = throttleConfig
         tunInterface = established
-        liveMode = NetworkSimulationMode.OFFLINE_BLACKHOLE
-        notifyRepository(NetworkSimulationMode.OFFLINE_BLACKHOLE, revoked = false)
+        liveMode = mode
+        notifyRepository(mode, revoked = false)
 
-        drainJob = serviceScope.launch {
-            drainPacketsLoop(established)
+        packetEngine = TunPacketEngine(
+            tunFd = established,
+            initialConfig = throttleConfig,
+            protectTcpSocket = { socket -> protect(socket) },
+            protectUdpSocket = { socket -> protect(socket) }
+        ).also { it.start() }
+    }
+
+    @Suppress("DEPRECATION") // allNetworks is needed to resolve the underlying non-VPN network on API 26+.
+    private fun findUnderlyingPhysicalNetwork(cm: ConnectivityManager): Network? {
+        val active = cm.activeNetwork
+        if (active != null && !isVpnNetwork(cm, active)) return active
+        return cm.allNetworks.firstOrNull { net ->
+            val caps = cm.getNetworkCapabilities(net) ?: return@firstOrNull false
+            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         }
     }
 
-    private fun drainPacketsLoop(pfd: ParcelFileDescriptor) {
-        val buffer = ByteArray(MAX_PACKET_SIZE)
-        try {
-            FileInputStream(pfd.fileDescriptor).use { input ->
-                while (serviceScope.isActive) {
-                    val bytesRead = input.read(buffer)
-                    if (bytesRead < 0) break
-                    // Intentionally discard packets to simulate silent offline / socket timeout
-                }
-            }
-        } catch (_: Exception) {
-            // Expected when TUN descriptor is closed during teardown
+    private fun isVpnNetwork(cm: ConnectivityManager, network: Network): Boolean =
+        cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+
+    private fun resolveUnderlyingIpv4DnsServers(): List<InetAddress> {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val physicalNetwork = cm?.let { findUnderlyingPhysicalNetwork(it) }
+        val linkProps = physicalNetwork?.let { cm.getLinkProperties(it) }
+        val ipv4Dns = linkProps?.dnsServers
+            ?.filterIsInstance<Inet4Address>()
+            ?.filterNot { it.isLoopbackAddress }
+            .orEmpty()
+        return if (ipv4Dns.isNotEmpty()) {
+            ipv4Dns
+        } else {
+            listOf(
+                InetAddress.getByName(DNS_PRIMARY_IPV4),
+                InetAddress.getByName(DNS_SECONDARY_IPV4)
+            )
+        }
+    }
+
+    private fun hasGlobalIpv6Connectivity(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return false
+        val physicalNetwork = findUnderlyingPhysicalNetwork(cm) ?: return false
+        val linkProps = cm.getLinkProperties(physicalNetwork) ?: return false
+        return linkProps.linkAddresses.any { linkAddr ->
+            val addr = linkAddr.address
+            addr is Inet6Address &&
+                !addr.isLoopbackAddress &&
+                !addr.isLinkLocalAddress &&
+                !addr.isSiteLocalAddress
         }
     }
 
     private fun stopSimulation(revoked: Boolean) {
         tearDownTunnel()
         activePackages = emptySet()
+        activeThrottleConfig = null
         liveMode = NetworkSimulationMode.OFF
         notifyRepository(NetworkSimulationMode.OFF, revoked = revoked)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -190,8 +273,8 @@ class RigNetworkGuardVpnService : VpnService() {
     }
 
     private fun tearDownTunnel() {
-        drainJob?.cancel()
-        drainJob = null
+        packetEngine?.stop()
+        packetEngine = null
         try {
             tunInterface?.close()
         } catch (_: Exception) {
@@ -229,7 +312,11 @@ class RigNetworkGuardVpnService : VpnService() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildForegroundNotification(packages: Set<String>): Notification {
+    private fun buildForegroundNotification(
+        packages: Set<String>,
+        mode: NetworkSimulationMode,
+        throttleConfig: NetworkThrottleConfig?
+    ): Notification {
         val openAppIntent = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_OPEN_INSPECTOR
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -254,15 +341,23 @@ class RigNetworkGuardVpnService : VpnService() {
         val resolvedApps = packages
             .map { pkg -> ResolvedTargetApp(packageName = pkg, label = resolveAppLabel(pkg)) }
             .sortedBy { it.label.lowercase() }
-        val summaryText = buildIsolatedAppsSummary(resolvedApps)
+        val titleText = buildNotificationTitle(mode, throttleConfig)
+        val summaryText = buildIsolatedAppsSummary(resolvedApps, isThrottling = throttleConfig != null)
+        val expandedSubtitleText = buildExpandedSubtitle(throttleConfig)
         val palette = resolveActivePalette()
 
-        val collapsedViews = buildCollapsedRemoteViews(resolvedApps, summaryText, palette)
-        val expandedViews = buildExpandedRemoteViews(resolvedApps, restorePendingIntent, palette)
+        val collapsedViews = buildCollapsedRemoteViews(titleText, resolvedApps, summaryText, palette)
+        val expandedViews = buildExpandedRemoteViews(
+            titleText = titleText,
+            subtitleText = expandedSubtitleText,
+            apps = resolvedApps,
+            restorePendingIntent = restorePendingIntent,
+            palette = palette
+        )
 
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile)
-            .setContentTitle(getString(R.string.vpn_notification_title))
+            .setContentTitle(titleText)
             .setContentText(summaryText)
             .setColor(palette.canvasTop.toArgb())
             .setColorized(true)
@@ -279,6 +374,42 @@ class RigNetworkGuardVpnService : VpnService() {
             .build()
     }
 
+    private fun buildNotificationTitle(mode: NetworkSimulationMode, throttleConfig: NetworkThrottleConfig?): String {
+        if (throttleConfig == null) return getString(R.string.vpn_notification_title)
+        val modeLabel = when (mode) {
+            NetworkSimulationMode.EDGE_2G -> getString(R.string.network_mode_edge_2g_full)
+            NetworkSimulationMode.SLOW_3G -> getString(R.string.network_mode_slow_3g)
+            NetworkSimulationMode.FLAKY_MOBILE -> getString(R.string.network_mode_flaky_full)
+            NetworkSimulationMode.CUSTOM -> getString(R.string.network_mode_custom)
+            else -> getString(R.string.vpn_notification_title)
+        }
+        return getString(
+            R.string.vpn_notification_throttle_title,
+            modeLabel,
+            formatSpeed(throttleConfig.downloadKbps),
+            throttleConfig.latencyMs
+        )
+    }
+
+    private fun buildExpandedSubtitle(throttleConfig: NetworkThrottleConfig?): String {
+        if (throttleConfig == null) return getString(R.string.vpn_notification_adb_online_hint)
+        val metrics = getString(
+            R.string.network_throttle_metrics_compact,
+            formatSpeed(throttleConfig.downloadKbps),
+            throttleConfig.latencyMs,
+            throttleConfig.packetLossPercent
+        )
+        return getString(R.string.vpn_notification_throttle_subtitle, metrics)
+    }
+
+    private fun formatSpeed(kbps: Int): String = if (kbps >= KBPS_PER_MBPS) {
+        val mbps = kbps / KBPS_PER_MBPS.toDouble()
+        val formatted = String.format(Locale.US, "%.1f", mbps).removeSuffix(".0")
+        getString(R.string.network_speed_mbps, formatted)
+    } else {
+        getString(R.string.network_speed_kbps, kbps)
+    }
+
     private fun resolveActivePalette(): RigCobaltPalette {
         val theme = runCatching {
             PocketRigKoin.get<RigPreferencesDataSource>(this).colorTheme
@@ -287,6 +418,7 @@ class RigNetworkGuardVpnService : VpnService() {
     }
 
     private fun buildCollapsedRemoteViews(
+        titleText: String,
         apps: List<ResolvedTargetApp>,
         summaryText: String,
         palette: RigCobaltPalette
@@ -300,7 +432,7 @@ class RigNetworkGuardVpnService : VpnService() {
             R.drawable.bg_notification_app_pill_on_dark
         }
 
-        views.setTextViewText(R.id.notif_title, getString(R.string.vpn_notification_title))
+        views.setTextViewText(R.id.notif_title, titleText)
         views.setTextColor(R.id.notif_title, primaryInk)
         views.setTextViewText(R.id.notif_subtitle, summaryText)
         views.setTextColor(R.id.notif_subtitle, secondaryInk)
@@ -338,6 +470,8 @@ class RigNetworkGuardVpnService : VpnService() {
     }
 
     private fun buildExpandedRemoteViews(
+        titleText: String,
+        subtitleText: String,
         apps: List<ResolvedTargetApp>,
         restorePendingIntent: PendingIntent,
         palette: RigCobaltPalette
@@ -351,12 +485,9 @@ class RigNetworkGuardVpnService : VpnService() {
             R.drawable.bg_notification_app_pill_on_dark
         }
 
-        views.setTextViewText(R.id.notif_expanded_title, getString(R.string.vpn_notification_title))
+        views.setTextViewText(R.id.notif_expanded_title, titleText)
         views.setTextColor(R.id.notif_expanded_title, primaryInk)
-        views.setTextViewText(
-            R.id.notif_expanded_subtitle,
-            getString(R.string.vpn_notification_adb_online_hint)
-        )
+        views.setTextViewText(R.id.notif_expanded_subtitle, subtitleText)
         views.setTextColor(R.id.notif_expanded_subtitle, secondaryInk)
 
         val pillSlots = expandedPillSlots()
@@ -455,17 +586,29 @@ class RigNetworkGuardVpnService : VpnService() {
         }
     }
 
-    private fun buildIsolatedAppsSummary(apps: List<ResolvedTargetApp>): String = when (apps.size) {
-        0 -> getString(R.string.vpn_notification_desc_generic)
+    private fun buildIsolatedAppsSummary(apps: List<ResolvedTargetApp>, isThrottling: Boolean): String =
+        when (apps.size) {
+            0 -> getString(R.string.vpn_notification_desc_generic)
 
-        1 -> getString(R.string.vpn_notification_desc_single, apps.first().label)
+            1 -> getString(
+                if (isThrottling) {
+                    R.string.vpn_notification_throttling_single
+                } else {
+                    R.string.vpn_notification_desc_single
+                },
+                apps.first().label
+            )
 
-        else -> getString(
-            R.string.vpn_notification_desc_multiple,
-            apps.first().label,
-            apps.size - 1
-        )
-    }
+            else -> getString(
+                if (isThrottling) {
+                    R.string.vpn_notification_throttling_multiple
+                } else {
+                    R.string.vpn_notification_desc_multiple
+                },
+                apps.first().label,
+                apps.size - 1
+            )
+        }
 
     private fun loadRoundedAppIcon(pkg: String): Bitmap? = runCatching {
         val raw = packageManager.getApplicationIcon(pkg).toBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX)
@@ -498,6 +641,12 @@ class RigNetworkGuardVpnService : VpnService() {
         const val ACTION_STOP = "com.arrazyfathan.pocketrig.action.STOP_OFFLINE_VPN"
         const val ACTION_REFRESH_NOTIFICATION = "com.arrazyfathan.pocketrig.action.REFRESH_OFFLINE_VPN_NOTIFICATION"
         const val EXTRA_TARGET_PACKAGES = "extra_target_packages"
+        const val EXTRA_SIMULATION_MODE = "extra_simulation_mode"
+        const val EXTRA_DOWNLOAD_KBPS = "extra_download_kbps"
+        const val EXTRA_UPLOAD_KBPS = "extra_upload_kbps"
+        const val EXTRA_LATENCY_MS = "extra_latency_ms"
+        const val EXTRA_JITTER_MS = "extra_jitter_ms"
+        const val EXTRA_PACKET_LOSS_PERCENT = "extra_packet_loss_percent"
 
         private const val LEGACY_NOTIFICATION_CHANNEL_ID = "pocket_rig_network_qa"
         private const val NOTIFICATION_CHANNEL_ID = "pocket_rig_network_qa_v2"
@@ -506,13 +655,15 @@ class RigNetworkGuardVpnService : VpnService() {
         private const val REQUEST_CODE_RESTORE_ONLINE = 4106
         private const val ICON_BITMAP_PX = 64
         private const val ICON_CORNER_RADIUS_PX = 16f
+        private const val KBPS_PER_MBPS = 1_000
 
         private const val TUN_MTU = 1500
-        private const val MAX_PACKET_SIZE = 32_767
         private const val LOOPBACK_IPV4 = "10.215.173.1"
         private const val ROUTE_IPV4_ALL = "0.0.0.0"
         private const val LOOPBACK_IPV6 = "fd00:1:fd00:1:fd00:1:fd00:1"
         private const val ROUTE_IPV6_ALL = "::"
+        private const val DNS_PRIMARY_IPV4 = "1.1.1.1"
+        private const val DNS_SECONDARY_IPV4 = "8.8.8.8"
 
         @Volatile
         private var liveMode: NetworkSimulationMode = NetworkSimulationMode.OFF
@@ -520,10 +671,22 @@ class RigNetworkGuardVpnService : VpnService() {
         val currentMode: NetworkSimulationMode
             get() = liveMode
 
-        fun start(context: Context, packages: Set<String>) {
+        fun start(
+            context: Context,
+            packages: Set<String>,
+            mode: NetworkSimulationMode = NetworkSimulationMode.OFFLINE_BLACKHOLE,
+            customThrottle: NetworkThrottleConfig = NetworkThrottleConfig.DEFAULT
+        ) {
+            val safeCustom = customThrottle.sanitized()
             val intent = Intent(context, RigNetworkGuardVpnService::class.java).apply {
                 action = ACTION_START
                 putStringArrayListExtra(EXTRA_TARGET_PACKAGES, ArrayList(packages))
+                putExtra(EXTRA_SIMULATION_MODE, mode.key)
+                putExtra(EXTRA_DOWNLOAD_KBPS, safeCustom.downloadKbps)
+                putExtra(EXTRA_UPLOAD_KBPS, safeCustom.uploadKbps)
+                putExtra(EXTRA_LATENCY_MS, safeCustom.latencyMs)
+                putExtra(EXTRA_JITTER_MS, safeCustom.jitterMs)
+                putExtra(EXTRA_PACKET_LOSS_PERCENT, safeCustom.packetLossPercent)
             }
             ContextCompat.startForegroundService(context, intent)
         }

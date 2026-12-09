@@ -442,7 +442,7 @@
     <string name="control_network_offline_subtitle_idle">Drops packets for selected apps only — Wi-Fi &amp; Wireless ADB stay online</string>
     <string name="control_network_offline_subtitle_active_single">Blocking network traffic for %1$s</string>
     <string name="control_network_offline_subtitle_active_multiple">Blocking network traffic for %1$s and %2$d more</string>
-    <string name="control_network_vpn_notice">Uses a local on-device VPN tunnel (zero outbound sockets). Any active personal or work VPN will pause while enabled.</string>
+    <string name="control_network_vpn_notice">Uses a local on-device VPN tunnel (zero remote servers). Any active personal or work VPN will pause while enabled.</string>
 
     <string name="network_picker_title">Target Apps</string>
     <string name="network_picker_subtitle">Choose which apps to isolate when Offline Simulator is turned on.</string>
@@ -485,7 +485,55 @@
     <string name="toast_network_vpn_revoked_title">Offline Simulator Stopped</string>
     <string name="toast_network_vpn_revoked_desc">VPN connection was revoked by another VPN or system settings.</string>
     <plurals name="network_targets_selected_summary">
-        <item quantity="one">%1$d app selected for isolation</item>
-        <item quantity="other">%1$d apps selected for isolation</item>
+        <item quantity="one">%1$d app selected for Network QA</item>
+        <item quantity="other">%1$d apps selected for Network QA</item>
     </plurals>
+
+    <!-- Network QA Phase 2 — On-Device Network Throttler -->
+    <string name="control_network_profile_title">Network Simulation</string>
+    <string name="control_network_profile_subtitle_idle">Ready: %1$s</string>
+    <string name="control_network_profile_subtitle_running_single">%1$s · %2$s</string>
+    <string name="control_network_profile_subtitle_running_multiple">%1$s · %2$d apps</string>
+    <string name="control_network_tile_offline_metric">0 kbps · Drop all</string>
+    <string name="control_network_tile_2g_metric">50 kbps · +600ms</string>
+    <string name="control_network_tile_3g_metric">400 kbps · +250ms</string>
+    <string name="control_network_tile_flaky_metric">1.5 Mbps · 12% loss</string>
+    <string name="control_network_custom_edit">Tune</string>
+    <string name="network_mode_off">Off</string>
+    <string name="network_mode_offline">Offline</string>
+    <string name="network_mode_edge_2g">2G</string>
+    <string name="network_mode_slow_3g">Slow 3G</string>
+    <string name="network_mode_flaky">Flaky</string>
+    <string name="network_mode_custom">Custom</string>
+    <string name="network_mode_edge_2g_full">Edge / 2G</string>
+    <string name="network_mode_flaky_full">Flaky Mobile</string>
+    <string name="network_throttle_metrics_compact">%1$s · +%2$dms · %3$d%% loss</string>
+    <string name="network_throttle_metrics_detail">↓ %1$s · ↑ %2$s · +%3$dms (±%4$dms) · %5$d%% loss</string>
+    <string name="network_speed_kbps">%1$d kbps</string>
+    <string name="network_speed_mbps">%1$s Mbps</string>
+    <string name="vpn_notification_throttle_title">%1$s · %2$s · +%3$dms</string>
+    <string name="vpn_notification_throttle_subtitle">%1$s · ADB stays online</string>
+    <string name="vpn_notification_throttling_single">Throttling %1$s</string>
+    <string name="vpn_notification_throttling_multiple">Throttling %1$s +%2$d more</string>
+    <string name="toast_network_throttle_on_title">%1$s Active</string>
+    <string name="toast_network_throttle_on_desc">%1$s — Wi-Fi &amp; Wireless ADB stay unthrottled.</string>
+    <string name="toast_network_custom_saved_title">Custom Profile Saved</string>
+    <string name="toast_network_custom_saved_desc">%1$s</string>
+
+    <!-- Custom Network Throttle Bottom Sheet -->
+    <string name="custom_throttle_title">Custom Network Profile</string>
+    <string name="custom_throttle_desc">Simulate exact cellular speeds, round-trip latency, jitter, and packet loss locally on-device.</string>
+    <string name="custom_throttle_quick_presets">Quick Presets</string>
+    <string name="custom_throttle_preset_subway">Subway</string>
+    <string name="custom_throttle_preset_rural_3g">Rural 3G</string>
+    <string name="custom_throttle_preset_high_loss">High Loss</string>
+    <string name="custom_throttle_download_label">Download Speed</string>
+    <string name="custom_throttle_upload_label">Upload Speed</string>
+    <string name="custom_throttle_latency_label">Added Latency (RTT)</string>
+    <string name="custom_throttle_jitter_label">Latency Jitter (±)</string>
+    <string name="custom_throttle_loss_label">Packet Loss</string>
+    <string name="custom_throttle_ms_value">%1$d ms</string>
+    <string name="custom_throttle_jitter_value">±%1$d ms</string>
+    <string name="custom_throttle_percent_value">%1$d%%</string>
+    <string name="custom_throttle_apply">Apply Custom Profile</string>
 </resources>

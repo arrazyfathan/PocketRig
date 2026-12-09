@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
 import com.arrazyfathan.pocketrig.domain.model.DeviceTelemetry
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
@@ -41,7 +43,9 @@ data class AppUpdateUiState(
 data class NetworkQaUiState(
     val installedApps: List<TargetAppInfo> = emptyList(),
     val isLoadingApps: Boolean = false,
-    val isAppPickerVisible: Boolean = false
+    val isAppPickerVisible: Boolean = false,
+    val isCustomThrottleSheetVisible: Boolean = false,
+    val pendingStartAfterAppSelection: Boolean = false
 )
 
 @Immutable
@@ -97,7 +101,14 @@ sealed interface PocketRigIntent {
     data object DismissTargetAppPicker : PocketRigIntent
     data class ToggleTargetNetworkPackage(val packageName: String) : PocketRigIntent
     data object ClearTargetNetworkPackages : PocketRigIntent
+    data class SelectNetworkProfile(val mode: NetworkSimulationMode) : PocketRigIntent
+    data class SetNetworkSimulationEnabled(val enabled: Boolean) : PocketRigIntent
+    data class SelectNetworkSimulationMode(val mode: NetworkSimulationMode) : PocketRigIntent
     data class SetOfflineNetworkSimulation(val enabled: Boolean) : PocketRigIntent
+    data object OpenCustomNetworkThrottle : PocketRigIntent
+    data object DismissCustomNetworkThrottle : PocketRigIntent
+    data class SaveCustomNetworkThrottle(val config: NetworkThrottleConfig, val activate: Boolean = false) :
+        PocketRigIntent
     data class OnVpnConsentResult(val granted: Boolean) : PocketRigIntent
     data object RequestNotificationPermission : PocketRigIntent
     data class OnNotificationPermissionResult(val granted: Boolean, val continueOfflineStart: Boolean) :

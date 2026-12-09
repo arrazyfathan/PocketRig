@@ -1,6 +1,7 @@
 package com.arrazyfathan.pocketrig
 
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -224,16 +225,114 @@ class NetworkQaTest {
         assertEquals(listOf(PocketRigEffect.LaunchNotificationSettings), effects)
     }
 
+    @Test
+    fun `selecting profile while stopped remembers profile without starting VPN`() {
+        val repo = FakePocketRigRepository(
+            initialState = RigState(
+                targetNetworkPackages = setOf("com.example.app"),
+                hasNotificationPermission = true
+            )
+        )
+        val handler = createHandler(repo)
+        val effects = mutableListOf<PocketRigEffect>()
+
+        handler.handle(
+            intent = PocketRigIntent.SelectNetworkProfile(NetworkSimulationMode.FLAKY_MOBILE),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(NetworkSimulationMode.FLAKY_MOBILE, repo.getCurrentState().selectedNetworkProfile)
+        assertEquals(NetworkSimulationMode.OFF, repo.getCurrentState().networkSimulationMode)
+        assertTrue(effects.isEmpty())
+
+        // Flipping master switch ON starts the remembered Flaky Mobile profile
+        handler.handle(
+            intent = PocketRigIntent.SetNetworkSimulationEnabled(enabled = true),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(NetworkSimulationMode.FLAKY_MOBILE, repo.getCurrentState().networkSimulationMode)
+        val toast = effects.single() as PocketRigEffect.ShowToast
+        assertEquals(R.string.toast_network_throttle_on_title, (toast.title as UiText.StringResource).resId)
+    }
+
+    @Test
+    fun `selecting Slow 3G with VPN consent pending starts Slow 3G once granted`() {
+        val repo = FakePocketRigRepository(
+            initialState = RigState(
+                targetNetworkPackages = setOf("com.example.app"),
+                hasNotificationPermission = true
+            ),
+            vpnConsentNeeded = true
+        )
+        val handler = createHandler(repo)
+        val effects = mutableListOf<PocketRigEffect>()
+
+        handler.handle(
+            intent = PocketRigIntent.SelectNetworkSimulationMode(NetworkSimulationMode.SLOW_3G),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+        assertEquals(listOf(PocketRigEffect.RequestVpnConsent), effects)
+
+        repo.vpnConsentNeeded = false
+        effects.clear()
+        handler.handle(
+            intent = PocketRigIntent.OnVpnConsentResult(granted = true),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(NetworkSimulationMode.SLOW_3G, repo.getCurrentState().networkSimulationMode)
+        val toast = effects.single() as PocketRigEffect.ShowToast
+        assertEquals(R.string.toast_network_throttle_on_title, (toast.title as UiText.StringResource).resId)
+    }
+
+    @Test
+    fun `saving custom throttle profile clamps values and activates Custom mode`() {
+        val repo = FakePocketRigRepository(
+            initialState = RigState(
+                targetNetworkPackages = setOf("com.example.app"),
+                hasNotificationPermission = true
+            )
+        )
+        val handler = createHandler(repo)
+        val effects = mutableListOf<PocketRigEffect>()
+
+        handler.handle(
+            intent = PocketRigIntent.SaveCustomNetworkThrottle(
+                config = NetworkThrottleConfig(
+                    downloadKbps = 1,
+                    uploadKbps = 999_999,
+                    latencyMs = -50,
+                    jitterMs = 10_000,
+                    packetLossPercent = 200
+                ),
+                activate = true
+            ),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        val saved = repo.getCurrentState().customNetworkThrottle
+        assertEquals(NetworkThrottleConfig.MIN_SPEED_KBPS, saved.downloadKbps)
+        assertEquals(NetworkThrottleConfig.MAX_UPLOAD_KBPS, saved.uploadKbps)
+        assertEquals(NetworkThrottleConfig.MIN_LATENCY_MS, saved.latencyMs)
+        assertEquals(NetworkThrottleConfig.MAX_JITTER_MS, saved.jitterMs)
+        assertEquals(NetworkThrottleConfig.MAX_PACKET_LOSS_PERCENT, saved.packetLossPercent)
+        assertEquals(NetworkSimulationMode.CUSTOM, repo.getCurrentState().networkSimulationMode)
+    }
+
     private fun createHandler(repo: FakePocketRigRepository): QaInspectorIntentHandler = QaInspectorIntentHandler(
         observeRigState = ObserveRigStateUseCase(repo),
         updateQaInspector = UpdateQaInspectorUseCase(repo),
         updateNetworkQa = UpdateNetworkQaUseCase(repo)
     )
 
-    private class FakePocketRigRepository(
-        initialState: RigState = RigState(),
-        private val vpnConsentNeeded: Boolean = false
-    ) : PocketRigRepository {
+    private class FakePocketRigRepository(initialState: RigState = RigState(), var vpnConsentNeeded: Boolean = false) :
+        PocketRigRepository {
         private val state = MutableStateFlow(initialState)
         private val revoked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -281,14 +380,34 @@ class NetworkQaTest {
             state.value = state.value.copy(targetNetworkPackages = packages)
         }
 
+        override fun setSelectedNetworkProfile(mode: NetworkSimulationMode) {
+            if (!mode.isActive) return
+            val updatedMode = if (state.value.networkSimulationMode.isActive) mode else NetworkSimulationMode.OFF
+            state.value = state.value.copy(
+                selectedNetworkProfile = mode,
+                networkSimulationMode = updatedMode
+            )
+        }
+
+        override fun setCustomNetworkThrottle(config: NetworkThrottleConfig) {
+            state.value = state.value.copy(customNetworkThrottle = config.sanitized())
+        }
+
         override fun needsVpnConsent(): Boolean = vpnConsentNeeded
 
-        override fun startOfflineNetworkSimulation(): Boolean {
+        override fun startNetworkSimulation(mode: NetworkSimulationMode): Boolean {
+            if (!mode.isActive) {
+                stopOfflineNetworkSimulation()
+                return true
+            }
             if (vpnConsentNeeded || state.value.targetNetworkPackages.isEmpty()) return false
             startOfflineCalls++
-            state.value = state.value.copy(networkSimulationMode = NetworkSimulationMode.OFFLINE_BLACKHOLE)
+            state.value = state.value.copy(networkSimulationMode = mode)
             return true
         }
+
+        override fun startOfflineNetworkSimulation(): Boolean =
+            startNetworkSimulation(NetworkSimulationMode.OFFLINE_BLACKHOLE)
 
         override fun stopOfflineNetworkSimulation() {
             stopOfflineCalls++

@@ -81,9 +81,9 @@ import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
-import com.arrazyfathan.pocketrig.presentation.components.AppIconThumbnail
 import com.arrazyfathan.pocketrig.presentation.components.AppUpdateBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.CustomAutoRevertBottomSheet
+import com.arrazyfathan.pocketrig.presentation.components.CustomNetworkThrottleBottomSheet
 import com.arrazyfathan.pocketrig.presentation.components.DeviceTelemetryCard
 import com.arrazyfathan.pocketrig.presentation.components.GoCobaltGlassCard
 import com.arrazyfathan.pocketrig.presentation.components.GoDashedDivider
@@ -97,6 +97,7 @@ import com.arrazyfathan.pocketrig.presentation.components.MinimalHeroCard
 import com.arrazyfathan.pocketrig.presentation.components.MinimalPermissionBanner
 import com.arrazyfathan.pocketrig.presentation.components.MinimalTopBar
 import com.arrazyfathan.pocketrig.presentation.components.MinimalUpdateBanner
+import com.arrazyfathan.pocketrig.presentation.components.NetworkQaSection
 import com.arrazyfathan.pocketrig.presentation.components.RigIcons
 import com.arrazyfathan.pocketrig.presentation.components.RigToastController
 import com.arrazyfathan.pocketrig.presentation.components.RigToastStackHost
@@ -482,6 +483,17 @@ fun PocketRigScreen(
                 onDismiss = { dispatch(PocketRigIntent.DismissTargetAppPicker) }
             )
         }
+
+        // 9. Custom Network Throttler Bottom Sheet
+        if (state.networkQa.isCustomThrottleSheetVisible) {
+            CustomNetworkThrottleBottomSheet(
+                currentConfig = rig.customNetworkThrottle,
+                onApply = { config ->
+                    dispatch(PocketRigIntent.SaveCustomNetworkThrottle(config = config, activate = false), true)
+                },
+                onDismiss = { dispatch(PocketRigIntent.DismissCustomNetworkThrottle) }
+            )
+        }
     }
 }
 
@@ -786,7 +798,9 @@ private fun InspectorTabContent(
         NetworkQaSection(
             rig = rig,
             onOpenTargetPicker = { onIntent(PocketRigIntent.OpenTargetAppPicker) },
-            onToggleOfflineSimulator = { onIntent(PocketRigIntent.SetOfflineNetworkSimulation(it)) },
+            onToggleSimulation = { onIntent(PocketRigIntent.SetNetworkSimulationEnabled(it)) },
+            onSelectProfile = { onIntent(PocketRigIntent.SelectNetworkProfile(it)) },
+            onOpenCustomThrottle = { onIntent(PocketRigIntent.OpenCustomNetworkThrottle) },
             onEnableNotifications = { onIntent(PocketRigIntent.RequestNotificationPermission) }
         )
 
@@ -896,150 +910,6 @@ private fun InspectorTabContent(
                 rig = rig,
                 onCopy = { onIntent(PocketRigIntent.CopyDeviceTelemetry) }
             )
-        }
-    }
-}
-
-@Composable
-private fun NetworkQaSection(
-    rig: RigState,
-    onOpenTargetPicker: () -> Unit,
-    onToggleOfflineSimulator: (Boolean) -> Unit,
-    onEnableNotifications: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalRigPalette.current
-    val context = LocalContext.current
-    val targetPackages = rig.targetNetworkPackages
-    val resolvedTargets = remember(targetPackages, context) {
-        val pm = context.packageManager
-        targetPackages.map { pkg ->
-            val label = runCatching {
-                val appInfo = pm.getApplicationInfo(pkg, 0)
-                pm.getApplicationLabel(appInfo).toString().takeIf { it.isNotBlank() } ?: pkg
-            }.getOrDefault(pkg)
-            pkg to label
-        }.sortedBy { (_, label) -> label.lowercase() }
-    }
-
-    val targetSubtitle = if (targetPackages.isEmpty()) {
-        stringResource(R.string.control_network_targets_empty)
-    } else {
-        pluralStringResource(R.plurals.network_targets_selected_summary, targetPackages.size, targetPackages.size)
-    }
-
-    val offlineSubtitle = when {
-        !rig.networkSimulationMode.isActive -> stringResource(R.string.control_network_offline_subtitle_idle)
-
-        resolvedTargets.size == 1 -> stringResource(
-            R.string.control_network_offline_subtitle_active_single,
-            resolvedTargets.first().second
-        )
-
-        resolvedTargets.size > 1 -> stringResource(
-            R.string.control_network_offline_subtitle_active_multiple,
-            resolvedTargets.first().second,
-            resolvedTargets.size - 1
-        )
-
-        else -> stringResource(R.string.control_network_offline_subtitle_idle)
-    }
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.section_network_qa),
-            style = MaterialTheme.typography.titleLargeEmphasized,
-            color = palette.onCanvasPrimary
-        )
-
-        GoCobaltGlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ContinuousRoundedCornerShape(26.dp)
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                GoGlassActionRow(
-                    title = stringResource(R.string.control_network_targets_title),
-                    subtitle = targetSubtitle,
-                    actionLabel = stringResource(
-                        if (targetPackages.isEmpty()) {
-                            R.string.control_network_targets_action_select
-                        } else {
-                            R.string.control_network_targets_action_edit
-                        }
-                    ),
-                    icon = RigIcons.TargetApps,
-                    onClick = onOpenTargetPicker
-                )
-
-                if (resolvedTargets.isNotEmpty()) {
-                    FlowRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 18.dp, end = 18.dp, bottom = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        resolvedTargets.forEach { (pkg, label) ->
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(palette.controlIconBg)
-                                    .clickable(onClick = onOpenTargetPicker)
-                                    .padding(start = 6.dp, end = 11.dp, top = 5.dp, bottom = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                AppIconThumbnail(
-                                    packageName = pkg,
-                                    label = label,
-                                    size = 18.dp,
-                                    cornerRadius = 5.dp
-                                )
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = palette.onCanvasPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-
-                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
-
-                GoGlassControlRow(
-                    title = stringResource(R.string.control_network_offline_title),
-                    subtitle = offlineSubtitle,
-                    checked = rig.networkSimulationMode.isActive,
-                    onCheckedChange = onToggleOfflineSimulator,
-                    icon = RigIcons.NetworkOffline,
-                    activeSwitchColor = palette.tangerine
-                )
-
-                Text(
-                    text = stringResource(R.string.control_network_vpn_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.onCanvasSecondary,
-                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp)
-                )
-
-                if (!rig.hasNotificationPermission) {
-                    GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
-
-                    GoGlassActionRow(
-                        title = stringResource(R.string.control_network_notif_banner_title),
-                        subtitle = stringResource(R.string.control_network_notif_banner_subtitle),
-                        actionLabel = stringResource(R.string.control_network_notif_banner_action),
-                        icon = RigIcons.Bell,
-                        onClick = onEnableNotifications
-                    )
-                }
-            }
         }
     }
 }

@@ -112,27 +112,87 @@ class PocketRigViewModel(
 
             PocketRigIntent.CopyDeviceTelemetry -> handleCopyDeviceTelemetry()
 
-            PocketRigIntent.OpenTargetAppPicker -> handleOpenTargetAppPicker()
+            else -> {
+                val handled = handleNetworkQaUiIntent(intent) ||
+                    qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect) ||
+                    handleWorkstationAndMotionIntent(intent)
+                if (!handled && !handleUpdateIntent(intent)) {
+                    handleAppearanceAndSystemIntent(intent)
+                }
+            }
+        }
+    }
 
-            PocketRigIntent.DismissTargetAppPicker -> {
+    private fun handleNetworkQaUiIntent(intent: PocketRigIntent): Boolean {
+        when (intent) {
+            PocketRigIntent.OpenTargetAppPicker -> handleOpenTargetAppPicker(pendingStart = false)
+
+            PocketRigIntent.DismissTargetAppPicker -> handleDismissTargetAppPicker()
+
+            PocketRigIntent.OpenCustomNetworkThrottle -> {
                 _uiState.update { current ->
-                    current.copy(networkQa = current.networkQa.copy(isAppPickerVisible = false))
+                    current.copy(networkQa = current.networkQa.copy(isCustomThrottleSheetVisible = true))
+                }
+            }
+
+            PocketRigIntent.DismissCustomNetworkThrottle -> {
+                _uiState.update { current ->
+                    current.copy(networkQa = current.networkQa.copy(isCustomThrottleSheetVisible = false))
+                }
+            }
+
+            is PocketRigIntent.SaveCustomNetworkThrottle -> {
+                _uiState.update { current ->
+                    current.copy(networkQa = current.networkQa.copy(isCustomThrottleSheetVisible = false))
+                }
+                qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
+            }
+
+            is PocketRigIntent.SetNetworkSimulationEnabled -> {
+                if (intent.enabled && observeRigState.current().targetNetworkPackages.isEmpty()) {
+                    handleOpenTargetAppPicker(pendingStart = true)
+                } else {
+                    qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
+                }
+            }
+
+            is PocketRigIntent.SelectNetworkSimulationMode -> {
+                if (intent.mode.isActive && observeRigState.current().targetNetworkPackages.isEmpty()) {
+                    handleOpenTargetAppPicker(pendingStart = true)
+                } else {
+                    qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
                 }
             }
 
             is PocketRigIntent.SetOfflineNetworkSimulation -> {
                 if (intent.enabled && observeRigState.current().targetNetworkPackages.isEmpty()) {
-                    handleOpenTargetAppPicker()
+                    handleOpenTargetAppPicker(pendingStart = true)
+                } else {
+                    qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
                 }
-                qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect)
             }
 
-            else -> if (!qaInspectorHandler.handle(intent, ::withSecurePermission, ::sendEffect) &&
-                !handleWorkstationAndMotionIntent(intent) &&
-                !handleUpdateIntent(intent)
-            ) {
-                handleAppearanceAndSystemIntent(intent)
-            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleDismissTargetAppPicker() {
+        val shouldAutoStart = _uiState.value.networkQa.pendingStartAfterAppSelection
+        _uiState.update { current ->
+            current.copy(
+                networkQa = current.networkQa.copy(
+                    isAppPickerVisible = false,
+                    pendingStartAfterAppSelection = false
+                )
+            )
+        }
+        if (shouldAutoStart && observeRigState.current().targetNetworkPackages.isNotEmpty()) {
+            qaInspectorHandler.handle(
+                PocketRigIntent.SetNetworkSimulationEnabled(enabled = true),
+                ::withSecurePermission,
+                ::sendEffect
+            )
         }
     }
 
@@ -456,12 +516,13 @@ class PocketRigViewModel(
         )
     }
 
-    private fun handleOpenTargetAppPicker() {
+    private fun handleOpenTargetAppPicker(pendingStart: Boolean = false) {
         _uiState.update { current ->
             current.copy(
                 networkQa = current.networkQa.copy(
                     isAppPickerVisible = true,
-                    isLoadingApps = current.networkQa.installedApps.isEmpty()
+                    isLoadingApps = current.networkQa.installedApps.isEmpty(),
+                    pendingStartAfterAppSelection = pendingStart
                 )
             )
         }

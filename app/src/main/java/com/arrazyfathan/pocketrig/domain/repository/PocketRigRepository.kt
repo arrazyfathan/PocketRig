@@ -1,6 +1,7 @@
 package com.arrazyfathan.pocketrig.domain.repository
 
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -56,7 +57,10 @@ interface PocketRigRepository {
     fun setSurfaceEffect(target: RigSurfaceTarget, effect: RigSurfaceEffect)
 
     fun setTargetNetworkPackages(packages: Set<String>)
+    fun setSelectedNetworkProfile(mode: NetworkSimulationMode)
+    fun setCustomNetworkThrottle(config: NetworkThrottleConfig)
     fun needsVpnConsent(): Boolean
+    fun startNetworkSimulation(mode: NetworkSimulationMode): Boolean
     fun startOfflineNetworkSimulation(): Boolean
     fun stopOfflineNetworkSimulation()
     fun onNetworkSimulationStateChanged(mode: NetworkSimulationMode, revoked: Boolean = false)

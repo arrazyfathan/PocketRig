@@ -42,6 +42,8 @@ data class RigState(
     val autoRevertMinutes: Int = 0,
     val isShizukuInstalled: Boolean = false,
     val networkSimulationMode: NetworkSimulationMode = NetworkSimulationMode.OFF,
+    val selectedNetworkProfile: NetworkSimulationMode = NetworkSimulationMode.OFFLINE_BLACKHOLE,
+    val customNetworkThrottle: NetworkThrottleConfig = NetworkThrottleConfig.DEFAULT,
     val targetNetworkPackages: Set<String> = emptySet(),
     val recentNetworkPackages: List<String> = emptyList()
 ) {

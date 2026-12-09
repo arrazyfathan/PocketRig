@@ -2,6 +2,8 @@ package com.arrazyfathan.pocketrig.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
@@ -169,6 +171,37 @@ class RigPreferencesDataSource(context: Context) {
                 .apply()
         }
 
+    var selectedNetworkProfile: NetworkSimulationMode
+        get() = NetworkSimulationMode
+            .fromKey(prefs.getString(KEY_SELECTED_NETWORK_PROFILE, NetworkSimulationMode.OFFLINE_BLACKHOLE.key))
+            .takeIf { it.isActive } ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
+        set(value) {
+            val safe = value.takeIf { it.isActive } ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
+            prefs.edit().putString(KEY_SELECTED_NETWORK_PROFILE, safe.key).apply()
+        }
+
+    var customNetworkThrottle: NetworkThrottleConfig
+        get() = NetworkThrottleConfig(
+            downloadKbps = prefs.getInt(KEY_THROTTLE_DOWNLOAD_KBPS, NetworkThrottleConfig.DEFAULT_DOWNLOAD_KBPS),
+            uploadKbps = prefs.getInt(KEY_THROTTLE_UPLOAD_KBPS, NetworkThrottleConfig.DEFAULT_UPLOAD_KBPS),
+            latencyMs = prefs.getInt(KEY_THROTTLE_LATENCY_MS, NetworkThrottleConfig.DEFAULT_LATENCY_MS),
+            jitterMs = prefs.getInt(KEY_THROTTLE_JITTER_MS, NetworkThrottleConfig.DEFAULT_JITTER_MS),
+            packetLossPercent = prefs.getInt(
+                KEY_THROTTLE_PACKET_LOSS_PERCENT,
+                NetworkThrottleConfig.DEFAULT_PACKET_LOSS_PERCENT
+            )
+        ).sanitized()
+        set(value) {
+            val safe = value.sanitized()
+            prefs.edit()
+                .putInt(KEY_THROTTLE_DOWNLOAD_KBPS, safe.downloadKbps)
+                .putInt(KEY_THROTTLE_UPLOAD_KBPS, safe.uploadKbps)
+                .putInt(KEY_THROTTLE_LATENCY_MS, safe.latencyMs)
+                .putInt(KEY_THROTTLE_JITTER_MS, safe.jitterMs)
+                .putInt(KEY_THROTTLE_PACKET_LOSS_PERCENT, safe.packetLossPercent)
+                .apply()
+        }
+
     fun recordRecentNetworkPackages(packages: Collection<String>) {
         if (packages.isEmpty()) return
         val merged = buildList {
@@ -204,6 +237,12 @@ class RigPreferencesDataSource(context: Context) {
         private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
         private const val KEY_TARGET_NETWORK_PACKAGES = "target_network_packages"
         private const val KEY_RECENT_NETWORK_PACKAGES = "recent_network_packages"
+        private const val KEY_SELECTED_NETWORK_PROFILE = "selected_network_profile"
+        private const val KEY_THROTTLE_DOWNLOAD_KBPS = "throttle_download_kbps"
+        private const val KEY_THROTTLE_UPLOAD_KBPS = "throttle_upload_kbps"
+        private const val KEY_THROTTLE_LATENCY_MS = "throttle_latency_ms"
+        private const val KEY_THROTTLE_JITTER_MS = "throttle_jitter_ms"
+        private const val KEY_THROTTLE_PACKET_LOSS_PERCENT = "throttle_packet_loss_percent"
         private const val RECENT_PACKAGES_DELIMITER = ","
         private const val MAX_RECENT_NETWORK_PACKAGES = 8
     }

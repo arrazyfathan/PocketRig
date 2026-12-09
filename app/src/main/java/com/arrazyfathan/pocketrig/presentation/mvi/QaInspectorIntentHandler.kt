@@ -2,6 +2,8 @@ package com.arrazyfathan.pocketrig.presentation.mvi
 
 import androidx.annotation.StringRes
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
 import com.arrazyfathan.pocketrig.domain.usecase.ObserveRigStateUseCase
 import com.arrazyfathan.pocketrig.domain.usecase.UpdateNetworkQaUseCase
@@ -9,7 +11,9 @@ import com.arrazyfathan.pocketrig.domain.usecase.UpdateQaInspectorUseCase
 import com.arrazyfathan.pocketrig.presentation.components.RigToastTone
 import com.arrazyfathan.pocketrig.presentation.util.UiText
 import com.arrazyfathan.pocketrig.presentation.util.descRes
+import com.arrazyfathan.pocketrig.presentation.util.detailSummaryUiText
 import com.arrazyfathan.pocketrig.presentation.util.labelRes
+import com.arrazyfathan.pocketrig.presentation.util.titleRes
 
 /**
  * Focused intent handler for QA Inspector, Accessibility / Vision QA, and Network QA controls,
@@ -21,8 +25,16 @@ class QaInspectorIntentHandler(
     private val updateNetworkQa: UpdateNetworkQaUseCase
 ) {
     private var hasPromptedNotificationPermission = false
+    private var pendingNetworkMode: NetworkSimulationMode = NetworkSimulationMode.OFFLINE_BLACKHOLE
 
     fun handle(
+        intent: PocketRigIntent,
+        withSecurePermission: (() -> Unit) -> Unit,
+        sendEffect: (PocketRigEffect) -> Unit
+    ): Boolean = handleQaOverlayIntent(intent, withSecurePermission, sendEffect) ||
+        handleNetworkQaIntent(intent, sendEffect)
+
+    private fun handleQaOverlayIntent(
         intent: PocketRigIntent,
         withSecurePermission: (() -> Unit) -> Unit,
         sendEffect: (PocketRigEffect) -> Unit
@@ -52,12 +64,33 @@ class QaInspectorIntentHandler(
 
             PocketRigIntent.ResetQaOverlays -> handleResetQaOverlays(sendEffect)
 
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleNetworkQaIntent(intent: PocketRigIntent, sendEffect: (PocketRigEffect) -> Unit): Boolean {
+        when (intent) {
             is PocketRigIntent.ToggleTargetNetworkPackage -> handleToggleTargetPackage(intent.packageName)
 
             PocketRigIntent.ClearTargetNetworkPackages -> updateNetworkQa.setTargetPackages(emptySet())
 
+            is PocketRigIntent.SelectNetworkProfile -> handleSelectNetworkProfile(intent.mode, sendEffect)
+
+            is PocketRigIntent.SetNetworkSimulationEnabled ->
+                handleSetNetworkSimulationEnabled(intent.enabled, sendEffect)
+
+            is PocketRigIntent.SelectNetworkSimulationMode ->
+                handleSelectNetworkSimulationMode(intent.mode, sendEffect)
+
             is PocketRigIntent.SetOfflineNetworkSimulation ->
-                handleSetOfflineNetworkSimulation(intent.enabled, sendEffect)
+                handleSelectNetworkSimulationMode(
+                    if (intent.enabled) NetworkSimulationMode.OFFLINE_BLACKHOLE else NetworkSimulationMode.OFF,
+                    sendEffect
+                )
+
+            is PocketRigIntent.SaveCustomNetworkThrottle ->
+                handleSaveCustomNetworkThrottle(intent.config, intent.activate, sendEffect)
 
             is PocketRigIntent.OnVpnConsentResult -> handleVpnConsentResult(intent.granted, sendEffect)
 
@@ -302,9 +335,28 @@ class QaInspectorIntentHandler(
         updateNetworkQa.setTargetPackages(updated)
     }
 
-    private fun handleSetOfflineNetworkSimulation(enabled: Boolean, sendEffect: (PocketRigEffect) -> Unit) {
-        if (!enabled) {
-            updateNetworkQa.stopOfflineSimulation()
+    private fun handleSelectNetworkProfile(mode: NetworkSimulationMode, sendEffect: (PocketRigEffect) -> Unit) {
+        if (!mode.isActive) return
+        val wasRunning = observeRigState.current().networkSimulationMode.isActive
+        updateNetworkQa.setSelectedProfile(mode)
+        if (wasRunning && observeRigState.current().targetNetworkPackages.isNotEmpty()) {
+            emitSimulationStartedToast(mode, sendEffect)
+        }
+    }
+
+    private fun handleSetNetworkSimulationEnabled(enabled: Boolean, sendEffect: (PocketRigEffect) -> Unit) {
+        val targetMode = if (enabled) {
+            observeRigState.current().selectedNetworkProfile.takeIf { it.isActive }
+                ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
+        } else {
+            NetworkSimulationMode.OFF
+        }
+        handleSelectNetworkSimulationMode(targetMode, sendEffect)
+    }
+
+    private fun handleSelectNetworkSimulationMode(mode: NetworkSimulationMode, sendEffect: (PocketRigEffect) -> Unit) {
+        if (!mode.isActive) {
+            updateNetworkQa.stopSimulation()
             sendEffect(
                 PocketRigEffect.ShowToast(
                     title = UiText.StringResource(R.string.toast_network_offline_off_title),
@@ -327,13 +379,39 @@ class QaInspectorIntentHandler(
             return
         }
 
+        pendingNetworkMode = mode
         if (!current.hasNotificationPermission && !hasPromptedNotificationPermission) {
             hasPromptedNotificationPermission = true
             sendEffect(PocketRigEffect.RequestNotificationPermission(continueOfflineStart = true))
             return
         }
 
-        proceedStartOfflineSimulation(sendEffect)
+        proceedStartNetworkSimulation(mode, sendEffect)
+    }
+
+    private fun handleSaveCustomNetworkThrottle(
+        config: NetworkThrottleConfig,
+        activate: Boolean,
+        sendEffect: (PocketRigEffect) -> Unit
+    ) {
+        val safe = config.sanitized()
+        val wasRunning = observeRigState.current().networkSimulationMode.isActive
+        updateNetworkQa.setCustomThrottleConfig(safe)
+        if ((activate || wasRunning) && observeRigState.current().targetNetworkPackages.isNotEmpty()) {
+            handleSelectNetworkSimulationMode(NetworkSimulationMode.CUSTOM, sendEffect)
+        } else {
+            updateNetworkQa.setSelectedProfile(NetworkSimulationMode.CUSTOM)
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_custom_saved_title),
+                    description = UiText.StringResource(
+                        R.string.toast_network_custom_saved_desc,
+                        safe.detailSummaryUiText()
+                    ),
+                    tone = RigToastTone.SUCCESS
+                )
+            )
+        }
     }
 
     private fun handleRequestNotificationPermission(sendEffect: (PocketRigEffect) -> Unit) {
@@ -351,24 +429,18 @@ class QaInspectorIntentHandler(
     ) {
         observeRigState.refresh()
         if (continueOfflineStart) {
-            proceedStartOfflineSimulation(sendEffect)
+            proceedStartNetworkSimulation(pendingNetworkMode, sendEffect)
         }
     }
 
-    private fun proceedStartOfflineSimulation(sendEffect: (PocketRigEffect) -> Unit) {
+    private fun proceedStartNetworkSimulation(mode: NetworkSimulationMode, sendEffect: (PocketRigEffect) -> Unit) {
         if (updateNetworkQa.needsVpnConsent()) {
             sendEffect(PocketRigEffect.RequestVpnConsent)
             return
         }
 
-        if (updateNetworkQa.startOfflineSimulation()) {
-            sendEffect(
-                PocketRigEffect.ShowToast(
-                    title = UiText.StringResource(R.string.toast_network_offline_on_title),
-                    description = UiText.StringResource(R.string.toast_network_offline_on_desc),
-                    tone = RigToastTone.WARNING
-                )
-            )
+        if (updateNetworkQa.startSimulation(mode)) {
+            emitSimulationStartedToast(mode, sendEffect)
         } else {
             sendEffect(PocketRigEffect.RequestVpnConsent)
         }
@@ -376,7 +448,7 @@ class QaInspectorIntentHandler(
 
     private fun handleVpnConsentResult(granted: Boolean, sendEffect: (PocketRigEffect) -> Unit) {
         if (!granted) {
-            updateNetworkQa.stopOfflineSimulation()
+            updateNetworkQa.stopSimulation()
             sendEffect(
                 PocketRigEffect.ShowToast(
                     title = UiText.StringResource(R.string.toast_network_vpn_denied_title),
@@ -387,11 +459,34 @@ class QaInspectorIntentHandler(
             return
         }
 
-        if (updateNetworkQa.startOfflineSimulation()) {
+        val modeToStart = pendingNetworkMode.takeIf { it.isActive } ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
+        if (updateNetworkQa.startSimulation(modeToStart)) {
+            emitSimulationStartedToast(modeToStart, sendEffect)
+        }
+    }
+
+    private fun emitSimulationStartedToast(mode: NetworkSimulationMode, sendEffect: (PocketRigEffect) -> Unit) {
+        val customConfig = observeRigState.current().customNetworkThrottle
+        val throttleConfig = mode.resolveThrottleConfig(customConfig)
+        if (throttleConfig == null) {
             sendEffect(
                 PocketRigEffect.ShowToast(
                     title = UiText.StringResource(R.string.toast_network_offline_on_title),
                     description = UiText.StringResource(R.string.toast_network_offline_on_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+        } else {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(
+                        R.string.toast_network_throttle_on_title,
+                        UiText.StringResource(mode.titleRes())
+                    ),
+                    description = UiText.StringResource(
+                        R.string.toast_network_throttle_on_desc,
+                        throttleConfig.detailSummaryUiText()
+                    ),
                     tone = RigToastTone.WARNING
                 )
             )

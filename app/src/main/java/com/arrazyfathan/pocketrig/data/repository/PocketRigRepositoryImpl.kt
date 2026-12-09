@@ -11,6 +11,7 @@ import com.arrazyfathan.pocketrig.data.system.InstalledAppsDataSource
 import com.arrazyfathan.pocketrig.data.system.PermissionGranterDataSource
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.PermissionGrantResult
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigColorVisionMode
@@ -334,28 +335,72 @@ class PocketRigRepositoryImpl(
         if (sanitized.isNotEmpty()) {
             prefs.recordRecentNetworkPackages(sanitized)
         }
-        if (RigNetworkGuardVpnService.currentMode.isActive) {
+        val activeMode = RigNetworkGuardVpnService.currentMode
+        if (activeMode.isActive) {
             if (sanitized.isEmpty()) {
                 RigNetworkGuardVpnService.stop(context)
             } else {
-                RigNetworkGuardVpnService.start(context, sanitized)
+                RigNetworkGuardVpnService.start(
+                    context = context,
+                    packages = sanitized,
+                    mode = activeMode,
+                    customThrottle = prefs.customNetworkThrottle
+                )
             }
         }
         refresh()
     }
 
+    override fun setSelectedNetworkProfile(mode: NetworkSimulationMode) {
+        if (!mode.isActive) return
+        prefs.selectedNetworkProfile = mode
+        if (RigNetworkGuardVpnService.currentMode.isActive) {
+            val targets = prefs.targetNetworkPackages
+                .filter { it != context.packageName }
+                .toSet()
+            if (targets.isNotEmpty() && !needsVpnConsent()) {
+                RigNetworkGuardVpnService.start(
+                    context = context,
+                    packages = targets,
+                    mode = mode,
+                    customThrottle = prefs.customNetworkThrottle
+                )
+            }
+        }
+        syncAndRefresh()
+    }
+
+    override fun setCustomNetworkThrottle(config: NetworkThrottleConfig) {
+        val sanitized = config.sanitized()
+        prefs.customNetworkThrottle = sanitized
+        refresh()
+    }
+
     override fun needsVpnConsent(): Boolean = VpnService.prepare(context) != null
 
-    override fun startOfflineNetworkSimulation(): Boolean {
+    override fun startNetworkSimulation(mode: NetworkSimulationMode): Boolean {
+        if (!mode.isActive) {
+            stopOfflineNetworkSimulation()
+            return true
+        }
+        prefs.selectedNetworkProfile = mode
         val targets = prefs.targetNetworkPackages
             .filter { it != context.packageName }
             .toSet()
         if (targets.isEmpty() || needsVpnConsent()) return false
         prefs.recordRecentNetworkPackages(targets)
-        RigNetworkGuardVpnService.start(context, targets)
+        RigNetworkGuardVpnService.start(
+            context = context,
+            packages = targets,
+            mode = mode,
+            customThrottle = prefs.customNetworkThrottle
+        )
         syncAndRefresh()
         return true
     }
+
+    override fun startOfflineNetworkSimulation(): Boolean =
+        startNetworkSimulation(NetworkSimulationMode.OFFLINE_BLACKHOLE)
 
     override fun stopOfflineNetworkSimulation() {
         RigNetworkGuardVpnService.stop(context)
@@ -463,6 +508,8 @@ class PocketRigRepositoryImpl(
             autoRevertMinutes = prefs.autoRevertMinutes,
             isShizukuInstalled = permissionGranter.isShizukuInstalled(),
             networkSimulationMode = networkMode,
+            selectedNetworkProfile = prefs.selectedNetworkProfile,
+            customNetworkThrottle = prefs.customNetworkThrottle,
             targetNetworkPackages = prefs.targetNetworkPackages,
             recentNetworkPackages = prefs.recentNetworkPackages
         )

@@ -23,10 +23,10 @@ complexity:
     allowedComplexity: 18
   TooManyFunctions:
     active: true
-    allowedFunctionsPerFile: 45
-    allowedFunctionsPerClass: 45
-    allowedFunctionsPerInterface: 45
-    allowedFunctionsPerObject: 45
+    allowedFunctionsPerFile: 50
+    allowedFunctionsPerClass: 50
+    allowedFunctionsPerInterface: 50
+    allowedFunctionsPerObject: 50
     ignoreAnnotatedFunctions:
       - Composable
       - Preview

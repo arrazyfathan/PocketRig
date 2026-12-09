@@ -10,7 +10,7 @@ This document defines the architecture, design system, platform invariants, and 
 - **Package / `applicationId` / Namespace:** `com.arrazyfathan.pocketrig`
 - **Core Stack:** Kotlin `2.5.0` · Coroutines `1.11.0` · Jetpack Compose (`Compose BOM 2026.12.00`) · Material 3 Expressive (`1.5.0`) · Haze `2.2.0` · Jetpack Glance `1.2.0` · Koin `4.2.2`
 - **Build Tooling:** Gradle `9.9.3` · AGP `9.5.3` · `minSdk = 26` · `compileSdk = 37.2` · `targetSdk = 37` · Java 17 bytecode (`JDK 21` on CI)
-- **Privacy & Network Scope:** Pocket Rig has **zero analytics SDKs, zero crash telemetry, and zero third-party tracking**. `android.permission.INTERNET` and `android.permission.REQUEST_INSTALL_PACKAGES` are used **strictly** for optional GitHub Releases update checks and SHA-256-verified in-app APK downloads (`arrazyfathan/PocketRig`); all core device-control features remain 100% offline.
+- **Privacy & Network Scope (Single APK):** Pocket Rig has **zero analytics SDKs, zero crash telemetry, zero third-party tracking, and zero remote VPN servers**. `android.permission.INTERNET` is used **strictly** for (1) optional GitHub Releases update checks (`arrazyfathan/PocketRig`, paired with `REQUEST_INSTALL_PACKAGES` for SHA-256-verified APK downloads) and (2) local on-device `VpnService` loopback socket forwarding via Pocket Rig's pure Kotlin/JVM user-space TUN engine (`service/network/`) when the per-app Network Throttler is active. All other device-control features (including the Offline / Timeout blackhole simulator) remain 100% offline.
 
 ---
 
