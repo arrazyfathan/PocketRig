@@ -3,7 +3,6 @@ package com.arrazyfathan.pocketrig.presentation.screen
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -89,6 +88,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.BuildConfig
 import com.arrazyfathan.pocketrig.R
@@ -2082,7 +2082,7 @@ private fun HomeAttributionFooter(
                         .clickable {
                             try {
                                 val intent =
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
+                                    Intent(Intent.ACTION_VIEW, GITHUB_REPO_URL.toUri()).apply {
                                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     }
                                 context.startActivity(intent)

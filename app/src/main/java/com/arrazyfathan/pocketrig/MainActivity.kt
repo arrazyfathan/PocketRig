@@ -11,10 +11,8 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.Animatable
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
-import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +33,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         applyNativeSplashTheme(initialTheme)
 
         val initialPalette = paletteForTheme(initialTheme)
-        window.setBackgroundDrawable(ColorDrawable(initialPalette.canvasMid.toArgb()))
+        window.setBackgroundDrawable(initialPalette.canvasMid.toArgb().toDrawable())
 
         splashScreen.setOnExitAnimationListener { splashViewProvider ->
             splashViewProvider.view.setBackgroundColor(initialPalette.canvasMid.toArgb())
@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(uiState.rig.colorTheme) {
                 applyNativeSplashTheme(uiState.rig.colorTheme)
                 val palette = paletteForTheme(uiState.rig.colorTheme)
-                window.setBackgroundDrawable(ColorDrawable(palette.canvasMid.toArgb()))
+                window.setBackgroundDrawable(palette.canvasMid.toArgb().toDrawable())
             }
 
             PocketRigTheme(
@@ -314,7 +314,7 @@ class MainActivity : ComponentActivity() {
             val intent =
                 Intent(
                     Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                    Uri.parse("package:$packageName")
+                    "package:$packageName".toUri()
                 )
             startActivity(intent)
         } catch (_: Exception) {
@@ -385,7 +385,7 @@ class MainActivity : ComponentActivity() {
             try {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:$packageName")
+                    "package:$packageName".toUri()
                 )
                 startActivity(intent)
             } catch (_: Exception) {

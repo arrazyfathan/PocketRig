@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import com.arrazyfathan.pocketrig.MainActivity
 import com.arrazyfathan.pocketrig.R
@@ -612,7 +613,7 @@ class RigNetworkGuardVpnService : VpnService() {
 
     private fun loadRoundedAppIcon(pkg: String): Bitmap? = runCatching {
         val raw = packageManager.getApplicationIcon(pkg).toBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX)
-        val output = Bitmap.createBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX, Bitmap.Config.ARGB_8888)
+        val output = createBitmap(ICON_BITMAP_PX, ICON_BITMAP_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val rect = Rect(0, 0, ICON_BITMAP_PX, ICON_BITMAP_PX)

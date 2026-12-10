@@ -2,6 +2,7 @@ package com.arrazyfathan.pocketrig.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
 import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
@@ -17,23 +18,23 @@ class RigPreferencesDataSource(context: Context) {
 
     var isDarkThemeEnabled: Boolean
         get() = prefs.getBoolean(KEY_DARK_THEME, false)
-        set(value) = prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_DARK_THEME, value) }
 
     var isDynamicColorEnabled: Boolean
         get() = prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
-        set(value) = prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_DYNAMIC_COLOR, value) }
 
     var colorTheme: RigColorTheme
         get() = RigColorTheme.fromKey(prefs.getString(KEY_COLOR_THEME, RigColorTheme.COBALT.key))
-        set(value) = prefs.edit().putString(KEY_COLOR_THEME, value.key).apply()
+        set(value) = prefs.edit { putString(KEY_COLOR_THEME, value.key) }
 
     var appIconTheme: RigColorTheme
         get() = RigColorTheme.fromKey(prefs.getString(KEY_APP_ICON_THEME, RigColorTheme.COBALT.key))
-        set(value) = prefs.edit().putString(KEY_APP_ICON_THEME, value.key).apply()
+        set(value) = prefs.edit { putString(KEY_APP_ICON_THEME, value.key) }
 
     var toastPosition: RigToastPosition
         get() = RigToastPosition.fromKey(prefs.getString(KEY_TOAST_POSITION, RigToastPosition.TOP.key))
-        set(value) = prefs.edit().putString(KEY_TOAST_POSITION, value.key).apply()
+        set(value) = prefs.edit { putString(KEY_TOAST_POSITION, value.key) }
 
     var surfaceEffects: RigSurfaceEffectsConfig
         get() {
@@ -58,103 +59,103 @@ class RigPreferencesDataSource(context: Context) {
             )
         }
         set(value) {
-            prefs.edit()
-                .putString(KEY_SURFACE_EFFECT_TOP_BAR, value.topBar.key)
-                .putString(KEY_SURFACE_EFFECT_BOTTOM_NAV, value.bottomNav.key)
-                .putString(KEY_SURFACE_EFFECT_TOAST, value.toast.key)
-                .putString(KEY_SURFACE_EFFECT_CARDS, value.cards.key)
-                .apply()
+            prefs.edit {
+                putString(KEY_SURFACE_EFFECT_TOP_BAR, value.topBar.key)
+                putString(KEY_SURFACE_EFFECT_BOTTOM_NAV, value.bottomNav.key)
+                putString(KEY_SURFACE_EFFECT_TOAST, value.toast.key)
+                putString(KEY_SURFACE_EFFECT_CARDS, value.cards.key)
+            }
         }
 
     var isAutoLockEnabled: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LOCK, true)
-        set(value) = prefs.edit().putBoolean(KEY_AUTO_LOCK, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_AUTO_LOCK, value) }
 
     var targetScale: Float
         get() = prefs.getFloat(KEY_TARGET_SCALE, 0.5f)
         set(value) {
-            val editor = prefs.edit()
-                .putFloat(KEY_TARGET_SCALE, value)
-                .putFloat(KEY_TARGET_WINDOW_SCALE, value)
-                .putFloat(KEY_TARGET_TRANSITION_SCALE, value)
-                .putFloat(KEY_TARGET_ANIMATOR_SCALE, value)
-            if (value <= 1.0f) {
-                editor.putFloat(KEY_DAILY_SCALE, value)
+            prefs.edit {
+                putFloat(KEY_TARGET_SCALE, value)
+                putFloat(KEY_TARGET_WINDOW_SCALE, value)
+                putFloat(KEY_TARGET_TRANSITION_SCALE, value)
+                putFloat(KEY_TARGET_ANIMATOR_SCALE, value)
+                if (value <= 1.0f) {
+                    putFloat(KEY_DAILY_SCALE, value)
+                }
             }
-            editor.apply()
         }
 
     var dailyPreferredScale: Float
         get() = prefs.getFloat(KEY_DAILY_SCALE, 0.5f)
-        set(value) = prefs.edit().putFloat(KEY_DAILY_SCALE, value).apply()
+        set(value) = prefs.edit { putFloat(KEY_DAILY_SCALE, value) }
 
     var isPerChannelScaleEnabled: Boolean
         get() = prefs.getBoolean(KEY_PER_CHANNEL_ENABLED, false)
         set(value) {
             val uniform = targetScale
-            val editor = prefs.edit().putBoolean(KEY_PER_CHANNEL_ENABLED, value)
-            if (!value) {
-                editor
-                    .putFloat(KEY_TARGET_WINDOW_SCALE, uniform)
-                    .putFloat(KEY_TARGET_TRANSITION_SCALE, uniform)
-                    .putFloat(KEY_TARGET_ANIMATOR_SCALE, uniform)
+            prefs.edit {
+                putBoolean(KEY_PER_CHANNEL_ENABLED, value)
+                if (!value) {
+                    putFloat(KEY_TARGET_WINDOW_SCALE, uniform)
+                    putFloat(KEY_TARGET_TRANSITION_SCALE, uniform)
+                    putFloat(KEY_TARGET_ANIMATOR_SCALE, uniform)
+                }
             }
-            editor.apply()
         }
 
     var targetWindowScale: Float
         get() = prefs.getFloat(KEY_TARGET_WINDOW_SCALE, targetScale)
-        set(value) = prefs.edit().putFloat(KEY_TARGET_WINDOW_SCALE, value).apply()
+        set(value) = prefs.edit { putFloat(KEY_TARGET_WINDOW_SCALE, value) }
 
     var targetTransitionScale: Float
         get() = prefs.getFloat(KEY_TARGET_TRANSITION_SCALE, targetScale)
-        set(value) = prefs.edit().putFloat(KEY_TARGET_TRANSITION_SCALE, value).apply()
+        set(value) = prefs.edit { putFloat(KEY_TARGET_TRANSITION_SCALE, value) }
 
     var targetAnimatorScale: Float
         get() = prefs.getFloat(KEY_TARGET_ANIMATOR_SCALE, targetScale)
-        set(value) = prefs.edit().putFloat(KEY_TARGET_ANIMATOR_SCALE, value).apply()
+        set(value) = prefs.edit { putFloat(KEY_TARGET_ANIMATOR_SCALE, value) }
 
     fun setChannelScales(window: Float, transition: Float, animator: Float) {
-        prefs.edit()
-            .putBoolean(KEY_PER_CHANNEL_ENABLED, true)
-            .putFloat(KEY_TARGET_WINDOW_SCALE, window)
-            .putFloat(KEY_TARGET_TRANSITION_SCALE, transition)
-            .putFloat(KEY_TARGET_ANIMATOR_SCALE, animator)
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_PER_CHANNEL_ENABLED, true)
+            putFloat(KEY_TARGET_WINDOW_SCALE, window)
+            putFloat(KEY_TARGET_TRANSITION_SCALE, transition)
+            putFloat(KEY_TARGET_ANIMATOR_SCALE, animator)
+        }
     }
 
     var isRestoreAdbEnabled: Boolean
         get() = prefs.getBoolean(KEY_RESTORE_ADB, true)
-        set(value) = prefs.edit().putBoolean(KEY_RESTORE_ADB, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_RESTORE_ADB, value) }
 
     var isAutoStayAwakeEnabled: Boolean
         get() = prefs.getBoolean(KEY_AUTO_STAY_AWAKE, true)
-        set(value) = prefs.edit().putBoolean(KEY_AUTO_STAY_AWAKE, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_AUTO_STAY_AWAKE, value) }
 
     var isRevertOnUsbUnplugEnabled: Boolean
         get() = prefs.getBoolean(KEY_REVERT_ON_USB_UNPLUG, false)
-        set(value) = prefs.edit().putBoolean(KEY_REVERT_ON_USB_UNPLUG, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_REVERT_ON_USB_UNPLUG, value) }
 
     var autoRevertMinutes: Int
         get() = prefs.getInt(KEY_AUTO_REVERT_MINUTES, 0)
-        set(value) = prefs.edit().putInt(KEY_AUTO_REVERT_MINUTES, value).apply()
+        set(value) = prefs.edit { putInt(KEY_AUTO_REVERT_MINUTES, value) }
 
     var autoRevertDeadlineMillis: Long
         get() = prefs.getLong(KEY_AUTO_REVERT_DEADLINE, 0L)
-        set(value) = prefs.edit().putLong(KEY_AUTO_REVERT_DEADLINE, value).apply()
+        set(value) = prefs.edit { putLong(KEY_AUTO_REVERT_DEADLINE, value) }
 
     var dismissedUpdateVersion: String?
         get() = prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null)
-        set(value) = prefs.edit().putString(KEY_DISMISSED_UPDATE_VERSION, value).apply()
+        set(value) = prefs.edit { putString(KEY_DISMISSED_UPDATE_VERSION, value) }
 
     var targetNetworkPackages: Set<String>
         get() = prefs.getStringSet(KEY_TARGET_NETWORK_PACKAGES, emptySet())
             ?.filter { it.isNotBlank() }
             ?.toSet()
             .orEmpty()
-        set(value) = prefs.edit()
-            .putStringSet(KEY_TARGET_NETWORK_PACKAGES, value.filter { it.isNotBlank() }.toSet())
-            .apply()
+        set(value) = prefs.edit {
+            putStringSet(KEY_TARGET_NETWORK_PACKAGES, value.filter { it.isNotBlank() }.toSet())
+        }
 
     var recentNetworkPackages: List<String>
         get() = prefs.getString(KEY_RECENT_NETWORK_PACKAGES, "")
@@ -166,9 +167,9 @@ class RigPreferencesDataSource(context: Context) {
                 .filter { it.isNotBlank() }
                 .distinct()
                 .take(MAX_RECENT_NETWORK_PACKAGES)
-            prefs.edit()
-                .putString(KEY_RECENT_NETWORK_PACKAGES, normalized.joinToString(RECENT_PACKAGES_DELIMITER))
-                .apply()
+            prefs.edit {
+                putString(KEY_RECENT_NETWORK_PACKAGES, normalized.joinToString(RECENT_PACKAGES_DELIMITER))
+            }
         }
 
     var selectedNetworkProfile: NetworkSimulationMode
@@ -177,7 +178,7 @@ class RigPreferencesDataSource(context: Context) {
             .takeIf { it.isActive } ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
         set(value) {
             val safe = value.takeIf { it.isActive } ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
-            prefs.edit().putString(KEY_SELECTED_NETWORK_PROFILE, safe.key).apply()
+            prefs.edit { putString(KEY_SELECTED_NETWORK_PROFILE, safe.key) }
         }
 
     var customNetworkThrottle: NetworkThrottleConfig
@@ -193,13 +194,13 @@ class RigPreferencesDataSource(context: Context) {
         ).sanitized()
         set(value) {
             val safe = value.sanitized()
-            prefs.edit()
-                .putInt(KEY_THROTTLE_DOWNLOAD_KBPS, safe.downloadKbps)
-                .putInt(KEY_THROTTLE_UPLOAD_KBPS, safe.uploadKbps)
-                .putInt(KEY_THROTTLE_LATENCY_MS, safe.latencyMs)
-                .putInt(KEY_THROTTLE_JITTER_MS, safe.jitterMs)
-                .putInt(KEY_THROTTLE_PACKET_LOSS_PERCENT, safe.packetLossPercent)
-                .apply()
+            prefs.edit {
+                putInt(KEY_THROTTLE_DOWNLOAD_KBPS, safe.downloadKbps)
+                putInt(KEY_THROTTLE_UPLOAD_KBPS, safe.uploadKbps)
+                putInt(KEY_THROTTLE_LATENCY_MS, safe.latencyMs)
+                putInt(KEY_THROTTLE_JITTER_MS, safe.jitterMs)
+                putInt(KEY_THROTTLE_PACKET_LOSS_PERCENT, safe.packetLossPercent)
+            }
         }
 
     fun recordRecentNetworkPackages(packages: Collection<String>) {
