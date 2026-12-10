@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
@@ -209,6 +210,7 @@ fun AppUpdateBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
         containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)

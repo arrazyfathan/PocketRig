@@ -30,8 +30,9 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
   - [Workstation, Inspector & Motion Tabs](#2-workstation-inspector--motion-tabs)
   - [Home Screen Widgets, Quick Settings & Shortcuts](#3-home-screen-widgets-quick-settings--shortcuts)
   - [Themes, Surface Effects, App Icons & Design System](#4-themes-surface-effects-app-icons--design-system)
-  - [Background Safeguards](#5-background-safeguards)
-  - [In-App GitHub Releases Updater](#6-in-app-github-releases-updater)
+  - [Foldable & Large-Screen Adaptive UI](#5-foldable--large-screen-adaptive-ui)
+  - [Background Safeguards](#6-background-safeguards)
+  - [In-App GitHub Releases Updater](#7-in-app-github-releases-updater)
 - [Permissions & Platform Behavior](#permissions--platform-behavior)
 - [Architecture & Tech Stack](#architecture--tech-stack)
 - [Versioning & CI/CD Releases](#versioning--cicd-releases)
@@ -119,13 +120,22 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
   - Bundled variable typography: **Gabarito** (headings/display), **Geist** (body/UI), and **Geist Mono** (telemetry/ADB commands).
   - Centralized color token system (`Color.kt` single source of truth), full XML string resources (`UiText` + `RigStringMappers.kt`), handcrafted 24dp semantic vector icon set (`RigIcons.kt`), and luminance-aware toggle switches (`GoClubSwitch`).
 
-### 5. Background Safeguards
+### 5. Foldable & Large-Screen Adaptive UI
+- **4 Posture-Aware Layout Modes** (`RigAdaptiveLayout.kt`, powered by `androidx.compose.material3.adaptive` & Jetpack `WindowManager` `FoldingFeature`):
+  - **Compact (`< 600dp` / Folded Cover)**: Single-column feed with the floating bottom Liquid Glass capsule (`GoFloatingWhiteNavBar`).
+  - **Unfolded Bento (`≥ 600dp` Flat / Tablet)**: Compact 3-row **Wide Horizontal Hero** on top + **balanced 2-column Bento card grids** across `Workstation`, `Inspector`, and `Motion` alongside a **Floating Liquid Glass Vertical Navigation Rail** (`GoFloatingVerticalNavRail`) supporting `Liquid Glass`, `Blur`, `Material Solid`, and vertical drag scrubbing.
+  - **Book Posture (Vertical Half-Fold / Separating Hinge)**: Automatically switches to a **hinge-separated Two-Pane** layout (sticky Hero on the left, scrollable active tab on the right) computed via exact `windowToLocal` physical crease coordinates so nothing straddles the vertical fold.
+  - **Tabletop Posture (Horizontal Half-Fold)**: Splits around the physical horizontal hinge with an unobstructed upright **Hero Mode & live Motion Preview** viewport on top and a scrollable interactive touch deck + floating bottom capsule below.
+- **Constrained Modal Sheets & 2-Column Pickers**: All 5 modal sheets cap cleanly at `560dp` centered on wide displays, with a **2-column app grid** in `TargetAppPickerBottomSheet` and **paired 2-column sliders** in `CustomNetworkThrottleBottomSheet`.
+- **Seamless Fold/Unfold Continuity**: Full `rememberSaveable` state preservation across standard Android configuration recreation (zero `configChanges` overrides or orientation locks) so open sheets, active tabs, search queries, and mid-edit sliders survive folding and unfolding intact.
+
+### 6. Background Safeguards
 - **`UsbDisconnectReceiver`**: Listens for `ACTION_POWER_DISCONNECTED` and automatically shifts to **Pocket Safe** when enabled.
 - **`AutoRevertJobService`**: Schedules an automatic fallback to **Pocket Safe** after the chosen timer expires.
 - **`ScaleGuardJobService` & `BootReceiver`**: Direct-boot-aware `JobScheduler` `TriggerContentUri` guard that prevents Android Settings from resetting custom animation scales (`0.5x`) back to `1.0x` when Developer Options is turned off or after a reboot.
 - **`SurfaceSyncNotifier`**: Keeps both Glance widgets and both Quick Settings tiles synchronized whenever state changes from any surface.
 
-### 6. In-App GitHub Releases Updater
+### 7. In-App GitHub Releases Updater
 - Checks `arrazyfathan/PocketRig` GitHub Releases for newer SemVer versions and surfaces an unobtrusive top banner (`MinimalUpdateBanner`) and changelog sheet (`AppUpdateBottomSheet`).
 - Downloads release APKs directly from GitHub Releases, verifies the `.sha256` checksum before installation, and hands off to Android's package installer via `FileProvider`.
 
@@ -164,6 +174,7 @@ adb shell pm grant com.arrazyfathan.pocketrig android.permission.WRITE_SECURE_SE
   - **Kotlin** `2.5.0` · **Coroutines** `1.11.0`
   - **Koin** `4.2.2` (Kotlin DSL DI: `koin-android`, `koin-androidx-compose`, `koin-test` graph verification)
   - **Jetpack Compose** (`Compose BOM 2026.12.00`) · **Material 3 Expressive** (`1.5.0`)
+  - **Material 3 Adaptive** (`1.3.0`) · **Jetpack WindowManager** (`1.5.1`)
   - **Haze** `2.2.0` (`haze`, `haze-blur`, `haze-glass`, `haze-glass-material3`)
   - **Jetpack Glance AppWidget** `1.2.0`
   - **AndroidX Core SplashScreen** `1.2.0`
@@ -376,6 +387,9 @@ pocket-rig/
         │   │   │       ├── AppUpdateRepositoryImpl.kt
         │   │   │       └── PocketRigRepositoryImpl.kt
         │   │   ├── presentation/
+        │   │   │   ├── adaptive/
+        │   │   │   │   ├── PreviewFormFactors.kt    # Multi-form-factor @PreviewFormFactors annotation
+        │   │   │   │   └── RigAdaptiveLayout.kt     # WindowSizeClass, FoldingFeature hinge math & postures
         │   │   │   ├── mvi/
         │   │   │   │   ├── AppUpdateController.kt   # Update check, download & install orchestration
         │   │   │   │   ├── PocketRigContract.kt     # UiState, Intent, Effect, Widget/Tile types
@@ -386,9 +400,9 @@ pocket-rig/
         │   │   │   │   ├── CustomAutoRevertBottomSheet.kt
         │   │   │   │   ├── CustomNetworkThrottleBottomSheet.kt # Custom bandwidth, latency, jitter & loss sheet
         │   │   │   │   ├── DeviceTelemetryCard.kt   # Collapsible live telemetry card & Markdown copy
-        │   │   │   │   ├── HazeGlassComponents.kt   # Adaptive Glass/Blur/Material nav, cards, switch, gauge
+        │   │   │   │   ├── HazeGlassComponents.kt   # Adaptive Glass/Blur/Material bottom bar, vertical rail, cards, switch, gauge
         │   │   │   │   ├── MinimalTopBar.kt         # Edge-to-edge top bar & app icon status badge
-        │   │   │   │   ├── MinimalHeroCard.kt       # Gliding 3-mode switcher, Safe & Home, timer chips
+        │   │   │   │   ├── MinimalHeroCard.kt       # Compact, Bento wide horizontal & Tabletop hero switcher
         │   │   │   │   ├── MinimalControlRows.kt    # Control/action rows & permission banner
         │   │   │   │   ├── NetworkQaCard.kt         # Master toggle, live pulse & 2x2 profile mini-cards
         │   │   │   │   ├── RigToastStackHost.kt     # Haze Glass Container stacked toasts
@@ -434,6 +448,9 @@ pocket-rig/
         │       ├── values-v31/                      # Android 12+ AVD splash screen styles
         │       └── xml/                             # App shortcuts, FileProvider paths & Glance widget XMLs
         └── test/java/com/arrazyfathan/pocketrig/
+            ├── presentation/
+            │   └── adaptive/
+            │       └── RigAdaptiveLayoutTest.kt     # Breakpoint, Book/Tabletop posture & hinge split tests
             ├── AppUpdateTest.kt                     # SemVer comparison & updater state tests
             ├── DeviceTelemetryTest.kt               # Breakpoints, density buckets & Markdown formatter tests
             ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification

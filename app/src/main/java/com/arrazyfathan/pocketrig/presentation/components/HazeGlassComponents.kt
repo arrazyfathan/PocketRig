@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigVerticalNavRailWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -398,11 +401,7 @@ fun GoFloatingWhiteNavBar(
             ) {
                 tabs.forEach { tab ->
                     val selected = tab == selectedTab
-                    val icon: ImageVector = when (tab) {
-                        RigSectionTab.WORKSTATION -> RigIcons.Terminal
-                        RigSectionTab.INSPECTOR -> RigIcons.Layers
-                        RigSectionTab.MOTION -> RigIcons.SpeedGauge
-                    }
+                    val icon = tab.navIcon()
                     val activeTint = if (isMaterialMode) palette.onPrimaryAccent else palette.primaryAccent
                     val inactiveTint = when {
                         isMaterialMode && palette.isDark -> Color.White.copy(alpha = 0.72f)
@@ -428,6 +427,10 @@ fun GoFloatingWhiteNavBar(
                             .weight(1f)
                             .fillMaxHeight()
                             .clip(pillShape)
+                            .semantics {
+                                this.selected = selected
+                                this.role = Role.Tab
+                            }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
@@ -462,6 +465,260 @@ fun GoFloatingWhiteNavBar(
             }
         }
     }
+}
+
+/**
+ * Floating Vertical Navigation Rail for unfolded foldables and tablets (`>= 600dp`).
+ * Matches [GoFloatingWhiteNavBar]'s Liquid Glass (`haze-glass`), Regular Blur (`haze-blur`),
+ * and Material 3 Solid surface modes with a vertical spring-gliding indicator pill and drag scrubbing.
+ */
+@Composable
+fun GoFloatingVerticalNavRail(
+    hazeState: HazeState,
+    selectedTab: RigSectionTab,
+    onSelectTab: (RigSectionTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalRigPalette.current
+    val surfaceEffect = LocalRigSurfaceEffects.current.bottomNav
+    val tabs = RigSectionTab.entries
+    val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
+    val latestOnSelectTab by rememberUpdatedState(onSelectTab)
+    val railInteractionSource = remember { MutableInteractionSource() }
+    val isRailPressed by railInteractionSource.collectIsPressedAsState()
+
+    val railShape = remember { RoundedCornerShape(999.dp) }
+    val pillShape = remember { RoundedCornerShape(999.dp) }
+    val accent = palette.primaryAccent
+    val isMaterialMode = surfaceEffect == RigSurfaceEffect.MATERIAL
+
+    val railGlassStyle = rememberFrostedLiquidGlassStyle(railShape)
+    val railBlurStyle = rememberFrostedBlurStyle(tintAlpha = 0.72f, isDark = false)
+
+    var isScrubbing by remember { mutableStateOf(false) }
+    var scrubFraction by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
+
+    val targetFraction = if (isScrubbing) scrubFraction else selectedIndex.toFloat()
+    val animatedIndex by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = spring(
+            dampingRatio = 0.76f,
+            stiffness = 420f
+        ),
+        label = "liquidGlassRailPosition"
+    )
+    val indicatorScaleX by animateFloatAsState(
+        targetValue = if (isScrubbing || isRailPressed) 1.06f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.72f,
+            stiffness = 480f
+        ),
+        label = "liquidGlassRailScaleX"
+    )
+    val indicatorScaleY by animateFloatAsState(
+        targetValue = if (isScrubbing || isRailPressed) 1.04f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.72f,
+            stiffness = 480f
+        ),
+        label = "liquidGlassRailScaleY"
+    )
+
+    val outerStrokeBrush = rememberFrostedLiquidGlassStrokeBrush()
+    val lensFillBrush = rememberFrostedLensFillBrush(accent)
+    val lensRimBrush = rememberFrostedLensRimBrush(accent)
+
+    val materialRailBg = if (palette.isDark) RigMaterialDarkNavBg else palette.sheetPillBg
+    val materialRailBorder = if (palette.isDark) Color.White.copy(alpha = 0.14f) else RigInkBase.copy(alpha = 0.095f)
+    val surfaceModifier = when (surfaceEffect) {
+        RigSurfaceEffect.LIQUID_GLASS ->
+            Modifier
+                .hazeGlass(
+                    input = HazeInput.Sources(hazeState),
+                    style = railGlassStyle,
+                    interactionSource = railInteractionSource
+                )
+                .border(width = 0.75.dp, brush = outerStrokeBrush, shape = railShape)
+
+        RigSurfaceEffect.BLUR ->
+            Modifier
+                .hazeBlur(
+                    input = HazeInput.Sources(hazeState),
+                    style = railBlurStyle
+                )
+                .border(width = 0.75.dp, brush = outerStrokeBrush, shape = railShape)
+
+        RigSurfaceEffect.MATERIAL ->
+            Modifier
+                .background(materialRailBg)
+                .border(width = 1.dp, color = materialRailBorder, shape = railShape)
+    }
+
+    val density = LocalDensity.current
+
+    Box(
+        modifier = modifier
+            .width(RigVerticalNavRailWidth)
+            .height(252.dp)
+            .shadow(
+                elevation = if (isMaterialMode) 8.dp else 12.dp,
+                shape = railShape,
+                ambientColor = Color.Black.copy(alpha = 0.14f),
+                spotColor = Color.Black.copy(alpha = 0.18f)
+            )
+            .clip(railShape)
+            .then(surfaceModifier)
+            .padding(5.dp)
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(tabs.size) {
+                    detectVerticalDragGestures(
+                        onDragStart = { offset ->
+                            isScrubbing = true
+                            val slotH = (size.height.toFloat() / tabs.size).coerceAtLeast(1f)
+                            scrubFraction = ((offset.y / slotH) - 0.5f).coerceIn(0f, (tabs.size - 1).toFloat())
+                        },
+                        onDragCancel = {
+                            isScrubbing = false
+                        },
+                        onDragEnd = {
+                            val snapped = scrubFraction.roundToInt().coerceIn(0, tabs.lastIndex)
+                            isScrubbing = false
+                            latestOnSelectTab(tabs[snapped])
+                        },
+                        onVerticalDrag = { change, _ ->
+                            change.consume()
+                            val slotH = (size.height.toFloat() / tabs.size).coerceAtLeast(1f)
+                            val nextFraction = ((change.position.y / slotH) - 0.5f)
+                                .coerceIn(0f, (tabs.size - 1).toFloat())
+                            scrubFraction = nextFraction
+                            val hoveredIndex = nextFraction.roundToInt().coerceIn(0, tabs.lastIndex)
+                            latestOnSelectTab(tabs[hoveredIndex])
+                        }
+                    )
+                }
+        ) {
+            val slotHeightDp = maxHeight / tabs.size
+            val slotHeightPx = with(density) { slotHeightDp.toPx() }
+            val indicatorOffsetPx = (animatedIndex * slotHeightPx).roundToInt()
+
+            val pillSurfaceMod = if (isMaterialMode) {
+                Modifier
+                    .shadow(
+                        elevation = 3.dp,
+                        shape = pillShape,
+                        ambientColor = accent.copy(alpha = 0.30f),
+                        spotColor = accent.copy(alpha = 0.40f)
+                    )
+                    .clip(pillShape)
+                    .background(accent)
+            } else {
+                Modifier
+                    .shadow(
+                        elevation = 4.dp,
+                        shape = pillShape,
+                        ambientColor = Color.Black.copy(alpha = 0.10f),
+                        spotColor = Color.Black.copy(alpha = 0.14f)
+                    )
+                    .clip(pillShape)
+                    .background(Color.White.copy(alpha = 0.86f))
+                    .background(lensFillBrush)
+                    .border(
+                        width = 0.75.dp,
+                        brush = lensRimBrush,
+                        shape = pillShape
+                    )
+            }
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(x = 0, y = indicatorOffsetPx) }
+                    .fillMaxWidth()
+                    .height(slotHeightDp)
+                    .graphicsLayer {
+                        scaleX = indicatorScaleX
+                        scaleY = indicatorScaleY
+                    }
+                    .then(pillSurfaceMod)
+            )
+
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                tabs.forEach { tab ->
+                    val selected = tab == selectedTab
+                    val icon = tab.navIcon()
+                    val activeTint = if (isMaterialMode) palette.onPrimaryAccent else palette.primaryAccent
+                    val inactiveTint = when {
+                        isMaterialMode && palette.isDark -> Color.White.copy(alpha = 0.72f)
+                        isMaterialMode -> palette.sheetInk.copy(alpha = 0.72f)
+                        else -> RigLiquidGlassDarkInk.copy(alpha = 0.72f)
+                    }
+                    val contentTint by animateColorAsState(
+                        targetValue = if (selected) activeTint else inactiveTint,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "liquidGlassRailTabTint"
+                    )
+                    val itemScale by animateFloatAsState(
+                        targetValue = if (selected) 1.03f else 0.96f,
+                        animationSpec = spring(
+                            dampingRatio = 0.78f,
+                            stiffness = 440f
+                        ),
+                        label = "liquidGlassRailTabScale"
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clip(pillShape)
+                            .semantics {
+                                this.selected = selected
+                                this.role = Role.Tab
+                            }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSelectTab(tab) }
+                            )
+                            .graphicsLayer {
+                                scaleX = itemScale
+                                scaleY = itemScale
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
+                    ) {
+                        val tabLabel = stringResource(tab.labelRes())
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = tabLabel,
+                            tint = contentTint,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = tabLabel,
+                            style = MaterialTheme.typography.labelMediumEmphasized.copy(
+                                fontSize = 9.5.sp,
+                                letterSpacing = 0.1.sp
+                            ),
+                            color = contentTint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun RigSectionTab.navIcon(): ImageVector = when (this) {
+    RigSectionTab.WORKSTATION -> RigIcons.Terminal
+    RigSectionTab.INSPECTOR -> RigIcons.Layers
+    RigSectionTab.MOTION -> RigIcons.SpeedGauge
 }
 
 /**

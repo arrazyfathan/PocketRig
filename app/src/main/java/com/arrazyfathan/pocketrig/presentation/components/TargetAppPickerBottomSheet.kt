@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -53,6 +55,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.TargetAppInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.LocalRigAdaptiveInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
@@ -78,6 +82,7 @@ fun TargetAppPickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val palette = LocalRigPalette.current
+    val isWideSheet = LocalRigAdaptiveInfo.current.isWideSheetLayout
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -113,6 +118,7 @@ fun TargetAppPickerBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
         containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
@@ -209,13 +215,18 @@ fun TargetAppPickerBottomSheet(
                     }
 
                     else -> {
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(if (isWideSheet) 2 else 1),
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (recentApps.isNotEmpty()) {
-                                item(key = "section_recent") {
+                                item(
+                                    key = "section_recent",
+                                    span = { GridItemSpan(maxLineSpan) }
+                                ) {
                                     PickerSectionHeader(title = stringResource(R.string.network_picker_section_recent))
                                 }
                                 items(
@@ -232,7 +243,10 @@ fun TargetAppPickerBottomSheet(
                             }
 
                             if (remainingApps.isNotEmpty()) {
-                                item(key = "section_all") {
+                                item(
+                                    key = "section_all",
+                                    span = { GridItemSpan(maxLineSpan) }
+                                ) {
                                     PickerSectionHeader(
                                         title = stringResource(R.string.network_picker_section_all),
                                         modifier = Modifier.padding(top = if (recentApps.isNotEmpty()) 6.dp else 0.dp)

@@ -26,7 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
+import com.arrazyfathan.pocketrig.presentation.adaptive.LocalRigAdaptiveInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
@@ -96,12 +98,21 @@ fun CustomNetworkThrottleBottomSheet(
     onDismiss: () -> Unit
 ) {
     val palette = LocalRigPalette.current
+    val isWideSheet = LocalRigAdaptiveInfo.current.isWideSheetLayout
     val initial = currentConfig.sanitized()
-    var downloadKbps by remember { mutableIntStateOf(initial.downloadKbps.coerceAtMost(SLIDER_MAX_DOWNLOAD_KBPS)) }
-    var uploadKbps by remember { mutableIntStateOf(initial.uploadKbps.coerceAtMost(SLIDER_MAX_UPLOAD_KBPS)) }
-    var latencyMs by remember { mutableIntStateOf(initial.latencyMs.coerceAtMost(SLIDER_MAX_LATENCY_MS)) }
-    var jitterMs by remember { mutableIntStateOf(initial.jitterMs.coerceAtMost(SLIDER_MAX_JITTER_MS)) }
-    var packetLossPercent by remember {
+    var downloadKbps by rememberSaveable(currentConfig) {
+        mutableIntStateOf(initial.downloadKbps.coerceAtMost(SLIDER_MAX_DOWNLOAD_KBPS))
+    }
+    var uploadKbps by rememberSaveable(currentConfig) {
+        mutableIntStateOf(initial.uploadKbps.coerceAtMost(SLIDER_MAX_UPLOAD_KBPS))
+    }
+    var latencyMs by rememberSaveable(currentConfig) {
+        mutableIntStateOf(initial.latencyMs.coerceAtMost(SLIDER_MAX_LATENCY_MS))
+    }
+    var jitterMs by rememberSaveable(currentConfig) {
+        mutableIntStateOf(initial.jitterMs.coerceAtMost(SLIDER_MAX_JITTER_MS))
+    }
+    var packetLossPercent by rememberSaveable(currentConfig) {
         mutableIntStateOf(initial.packetLossPercent.coerceAtMost(SLIDER_MAX_LOSS_PERCENT))
     }
 
@@ -115,6 +126,7 @@ fun CustomNetworkThrottleBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
         containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
@@ -203,45 +215,99 @@ fun CustomNetworkThrottleBottomSheet(
                 }
             }
 
-            ThrottleSliderRow(
-                label = stringResource(R.string.custom_throttle_download_label),
-                valueText = formatNetworkSpeedUiText(downloadKbps).asString(),
-                value = downloadKbps,
-                valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_DOWNLOAD_KBPS,
-                step = 10,
-                accentColor = palette.primaryAccent,
-                onValueChange = { downloadKbps = it }
-            )
+            if (isWideSheet) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    ThrottleSliderRow(
+                        label = stringResource(R.string.custom_throttle_download_label),
+                        valueText = formatNetworkSpeedUiText(downloadKbps).asString(),
+                        value = downloadKbps,
+                        valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_DOWNLOAD_KBPS,
+                        step = 10,
+                        accentColor = palette.primaryAccent,
+                        onValueChange = { downloadKbps = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                    ThrottleSliderRow(
+                        label = stringResource(R.string.custom_throttle_upload_label),
+                        valueText = formatNetworkSpeedUiText(uploadKbps).asString(),
+                        value = uploadKbps,
+                        valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_UPLOAD_KBPS,
+                        step = 10,
+                        accentColor = palette.primaryAccent,
+                        onValueChange = { uploadKbps = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
-            ThrottleSliderRow(
-                label = stringResource(R.string.custom_throttle_upload_label),
-                valueText = formatNetworkSpeedUiText(uploadKbps).asString(),
-                value = uploadKbps,
-                valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_UPLOAD_KBPS,
-                step = 10,
-                accentColor = palette.primaryAccent,
-                onValueChange = { uploadKbps = it }
-            )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    ThrottleSliderRow(
+                        label = stringResource(R.string.custom_throttle_latency_label),
+                        valueText = stringResource(R.string.custom_throttle_ms_value, latencyMs),
+                        value = latencyMs,
+                        valueRange = NetworkThrottleConfig.MIN_LATENCY_MS..SLIDER_MAX_LATENCY_MS,
+                        step = 25,
+                        accentColor = palette.primaryAccent,
+                        onValueChange = { latencyMs = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                    ThrottleSliderRow(
+                        label = stringResource(R.string.custom_throttle_jitter_label),
+                        valueText = stringResource(R.string.custom_throttle_jitter_value, jitterMs),
+                        value = jitterMs,
+                        valueRange = NetworkThrottleConfig.MIN_JITTER_MS..SLIDER_MAX_JITTER_MS,
+                        step = 10,
+                        accentColor = palette.primaryAccent,
+                        onValueChange = { jitterMs = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else {
+                ThrottleSliderRow(
+                    label = stringResource(R.string.custom_throttle_download_label),
+                    valueText = formatNetworkSpeedUiText(downloadKbps).asString(),
+                    value = downloadKbps,
+                    valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_DOWNLOAD_KBPS,
+                    step = 10,
+                    accentColor = palette.primaryAccent,
+                    onValueChange = { downloadKbps = it }
+                )
 
-            ThrottleSliderRow(
-                label = stringResource(R.string.custom_throttle_latency_label),
-                valueText = stringResource(R.string.custom_throttle_ms_value, latencyMs),
-                value = latencyMs,
-                valueRange = NetworkThrottleConfig.MIN_LATENCY_MS..SLIDER_MAX_LATENCY_MS,
-                step = 25,
-                accentColor = palette.primaryAccent,
-                onValueChange = { latencyMs = it }
-            )
+                ThrottleSliderRow(
+                    label = stringResource(R.string.custom_throttle_upload_label),
+                    valueText = formatNetworkSpeedUiText(uploadKbps).asString(),
+                    value = uploadKbps,
+                    valueRange = NetworkThrottleConfig.MIN_SPEED_KBPS..SLIDER_MAX_UPLOAD_KBPS,
+                    step = 10,
+                    accentColor = palette.primaryAccent,
+                    onValueChange = { uploadKbps = it }
+                )
 
-            ThrottleSliderRow(
-                label = stringResource(R.string.custom_throttle_jitter_label),
-                valueText = stringResource(R.string.custom_throttle_jitter_value, jitterMs),
-                value = jitterMs,
-                valueRange = NetworkThrottleConfig.MIN_JITTER_MS..SLIDER_MAX_JITTER_MS,
-                step = 10,
-                accentColor = palette.primaryAccent,
-                onValueChange = { jitterMs = it }
-            )
+                ThrottleSliderRow(
+                    label = stringResource(R.string.custom_throttle_latency_label),
+                    valueText = stringResource(R.string.custom_throttle_ms_value, latencyMs),
+                    value = latencyMs,
+                    valueRange = NetworkThrottleConfig.MIN_LATENCY_MS..SLIDER_MAX_LATENCY_MS,
+                    step = 25,
+                    accentColor = palette.primaryAccent,
+                    onValueChange = { latencyMs = it }
+                )
+
+                ThrottleSliderRow(
+                    label = stringResource(R.string.custom_throttle_jitter_label),
+                    valueText = stringResource(R.string.custom_throttle_jitter_value, jitterMs),
+                    value = jitterMs,
+                    valueRange = NetworkThrottleConfig.MIN_JITTER_MS..SLIDER_MAX_JITTER_MS,
+                    step = 10,
+                    accentColor = palette.primaryAccent,
+                    onValueChange = { jitterMs = it }
+                )
+            }
 
             ThrottleSliderRow(
                 label = stringResource(R.string.custom_throttle_loss_label),
@@ -304,7 +370,8 @@ private fun ThrottleSliderRow(
     valueRange: IntRange,
     step: Int,
     accentColor: Color,
-    onValueChange: (Int) -> Unit
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val clamped = value.coerceIn(valueRange.first, valueRange.last).toFloat()
     val sliderState = rememberSliderState(
@@ -317,7 +384,10 @@ private fun ThrottleSliderRow(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

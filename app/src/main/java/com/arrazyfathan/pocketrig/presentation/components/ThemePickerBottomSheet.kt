@@ -30,7 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +52,7 @@ import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
 import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceTarget
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
 import com.arrazyfathan.pocketrig.presentation.theme.CobaltPrimaryAccent
 import com.arrazyfathan.pocketrig.presentation.theme.GabaritoFontFamily
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
@@ -96,10 +97,11 @@ fun ThemePickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val palette = LocalRigPalette.current
-    var activeTab by remember { mutableStateOf(AppearanceSheetTab.COLOR_THEME) }
+    var activeTab by rememberSaveable { mutableStateOf(AppearanceSheetTab.COLOR_THEME) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
         containerColor = RigDarkSheetBg,
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)

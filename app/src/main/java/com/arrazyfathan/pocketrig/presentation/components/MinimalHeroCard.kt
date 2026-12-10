@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,6 +63,8 @@ import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.presentation.adaptive.LocalRigAdaptiveInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigLayoutMode
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -90,6 +93,21 @@ fun MinimalHeroCard(
 ) {
     val palette = LocalRigPalette.current
     val cardEffect = LocalRigSurfaceEffects.current.cards
+    val adaptiveInfo = LocalRigAdaptiveInfo.current
+    val isBento = adaptiveInfo.layoutMode == RigLayoutMode.BENTO
+    val isTwoPane = adaptiveInfo.layoutMode == RigLayoutMode.TWO_PANE
+    val isTabletop = adaptiveInfo.isTabletopPosture
+    val horizontalPad = if (isTwoPane) 16.dp else 20.dp
+    val verticalPad = when {
+        isTabletop -> 13.dp
+        isBento -> 16.dp
+        else -> 20.dp
+    }
+    val sectionSpacing = when {
+        isTabletop -> 10.dp
+        isBento -> 14.dp
+        else -> 16.dp
+    }
     val activeProfile = rig.activeProfile
     val cardShape = remember { ContinuousRoundedCornerShape(32.dp) }
     val heroSheenBrush = remember(palette.primaryAccent, palette.isLightCanvas) {
@@ -133,8 +151,8 @@ fun MinimalHeroCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(heroOverlayModifier)
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = horizontalPad, vertical = verticalPad),
+            verticalArrangement = Arrangement.spacedBy(sectionSpacing)
         ) {
             // 1. Active Profile Header + 1-Tap Lock & Go Home Pill
             Row(
@@ -149,10 +167,14 @@ fun MinimalHeroCard(
                     modifier = Modifier.weight(1f),
                     label = "heroProfileTitle"
                 ) { profile ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(if (isTabletop) 2.dp else 4.dp)) {
                         Text(
                             text = stringResource(profile.titleRes()),
-                            style = MaterialTheme.typography.headlineLargeEmphasized,
+                            style = if (isTwoPane || isTabletop) {
+                                MaterialTheme.typography.headlineMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.headlineLargeEmphasized
+                            },
                             color = palette.sheetInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -169,7 +191,9 @@ fun MinimalHeroCard(
                                 )
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = palette.sheetInkMuted
+                            color = palette.sheetInkMuted,
+                            maxLines = if (isTabletop) 1 else Int.MAX_VALUE,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -196,138 +220,221 @@ fun MinimalHeroCard(
                 }
             }
 
-            // 2. Full-Width Thumb-Reachable 3-Mode Switcher (Pocket | Desk | QA)
-            LiquidGlassProfileSwitcher(
-                activeProfile = activeProfile,
-                onSelectProfile = onSelectProfile
-            )
-
-            // 3. Tappable Live Quick-Status Chips
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                QuickActionChip(
-                    label = stringResource(R.string.hero_chip_usb_adb),
-                    value = stringResource(
-                        if (rig.isUsbDebuggingEnabled) R.string.common_on else R.string.common_off
-                    ),
-                    highlighted = rig.isUsbDebuggingEnabled,
-                    onClick = { onToggleUsbAdb(!rig.isUsbDebuggingEnabled) },
-                    modifier = Modifier.weight(1f)
-                )
-
-                QuickActionChip(
-                    label = stringResource(R.string.hero_chip_animation),
-                    value = stringResource(R.string.common_scale_format, rig.targetScale.toString()),
-                    highlighted = rig.targetScale != 1.0f,
-                    onClick = onOpenMotionTab,
-                    modifier = Modifier.weight(1f)
-                )
-
-                if (rig.localIpAddress != null) {
-                    QuickActionChip(
-                        label = stringResource(R.string.hero_chip_copy_wifi_ip),
-                        value = rig.localIpAddress.substringAfterLast('.').let { ".$it" },
-                        highlighted = rig.isWirelessDebuggingEnabled,
-                        onClick = onCopyWirelessIp,
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    QuickActionChip(
-                        label = stringResource(R.string.hero_chip_text_size),
-                        value = stringResource(R.string.common_scale_format, rig.fontScale.toString()),
-                        highlighted = rig.fontScale != 1.0f,
-                        onClick = onOpenInspectorTab,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            // 4. Plain-English Auto-Return Timer Strip (Label + Custom trigger above full-width equal chips)
-            val isCustomActive = rig.autoRevertMinutes > 0 && rig.autoRevertMinutes !in autoRevertOptions
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            if (isBento) {
+                // Wide Horizontal Row 2: 3-Mode Switcher + Live Quick-Status Chips side by side
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(0.47f)) {
+                        LiquidGlassProfileSwitcher(
+                            activeProfile = activeProfile,
+                            onSelectProfile = onSelectProfile
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.weight(0.53f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HeroQuickStatusChips(
+                            rig = rig,
+                            onToggleUsbAdb = onToggleUsbAdb,
+                            onOpenMotionTab = onOpenMotionTab,
+                            onOpenInspectorTab = onOpenInspectorTab,
+                            onCopyWirelessIp = onCopyWirelessIp
+                        )
+                    }
+                }
+
+                // Wide Horizontal Row 3: Single-line Auto-Return Timer Bar
+                val isCustomActive = rig.autoRevertMinutes > 0 && rig.autoRevertMinutes !in autoRevertOptions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = stringResource(R.string.hero_auto_return_label),
                         style = MaterialTheme.typography.labelLargeEmphasized,
                         color = palette.sheetInkMuted,
-                        modifier = Modifier.weight(1f)
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.weight(1f))
 
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(
-                                if (isCustomActive) {
-                                    palette.primaryAccent
-                                } else {
-                                    palette.sheetPillBg
-                                }
-                            )
-                            .clickable(onClick = onOpenCustomAutoRevert)
-                            .padding(horizontal = 11.dp, vertical = 5.dp),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = if (isCustomActive) {
-                                stringResource(
-                                    R.string.hero_auto_return_custom_active,
-                                    formatDurationLabel(rig.autoRevertMinutes)
+                        autoRevertOptions.forEach { mins ->
+                            val selected = rig.autoRevertMinutes == mins
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(
+                                        if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f)
+                                    )
+                                    .clickable { onSelectAutoRevertMinutes(mins) }
+                                    .padding(horizontal = 13.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (mins == 0) {
+                                        stringResource(R.string.common_off)
+                                    } else {
+                                        stringResource(R.string.common_minutes_short, mins)
+                                    },
+                                    style = MonoTelemetryStyle,
+                                    color = if (selected) palette.sheetPillBg else palette.sheetInk,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            } else {
-                                stringResource(R.string.common_custom)
-                            },
-                            style = if (isCustomActive) {
-                                MonoTelemetryStyle
-                            } else {
-                                MaterialTheme.typography.labelMediumEmphasized
-                            },
-                            color = if (isCustomActive) palette.onPrimaryAccent else palette.sheetInk,
-                            maxLines = 1
-                        )
-                    }
-                }
+                            }
+                        }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    autoRevertOptions.forEach { mins ->
-                        val selected = rig.autoRevertMinutes == mins
-                        val chipShape = RoundedCornerShape(999.dp)
                         Box(
                             modifier = Modifier
-                                .weight(1f)
-                                .clip(chipShape)
+                                .clip(RoundedCornerShape(999.dp))
                                 .background(
-                                    if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f)
+                                    if (isCustomActive) {
+                                        palette.primaryAccent
+                                    } else {
+                                        palette.sheetPillBg
+                                    }
                                 )
-                                .clickable { onSelectAutoRevertMinutes(mins) }
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                .clickable(onClick = onOpenCustomAutoRevert)
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (mins == 0) {
-                                    stringResource(R.string.common_off)
+                                text = if (isCustomActive) {
+                                    stringResource(
+                                        R.string.hero_auto_return_custom_active,
+                                        formatDurationLabel(rig.autoRevertMinutes)
+                                    )
                                 } else {
-                                    stringResource(R.string.common_minutes_short, mins)
+                                    stringResource(R.string.common_custom)
                                 },
-                                style = MonoTelemetryStyle,
-                                color = if (selected) palette.sheetPillBg else palette.sheetInk,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                style = if (isCustomActive) {
+                                    MonoTelemetryStyle
+                                } else {
+                                    MaterialTheme.typography.labelMediumEmphasized
+                                },
+                                color = if (isCustomActive) palette.onPrimaryAccent else palette.sheetInk,
+                                maxLines = 1
                             )
+                        }
+                    }
+                }
+            } else {
+                // 2. Full-Width Thumb-Reachable 3-Mode Switcher (Pocket | Desk | QA)
+                LiquidGlassProfileSwitcher(
+                    activeProfile = activeProfile,
+                    onSelectProfile = onSelectProfile
+                )
+
+                // 3. Tappable Live Quick-Status Chips
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HeroQuickStatusChips(
+                        rig = rig,
+                        onToggleUsbAdb = onToggleUsbAdb,
+                        onOpenMotionTab = onOpenMotionTab,
+                        onOpenInspectorTab = onOpenInspectorTab,
+                        onCopyWirelessIp = onCopyWirelessIp
+                    )
+                }
+
+                // 4. Plain-English Auto-Return Timer Strip (Label + Custom trigger above full-width equal chips)
+                val isCustomActive = rig.autoRevertMinutes > 0 && rig.autoRevertMinutes !in autoRevertOptions
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hero_auto_return_label),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = palette.sheetInkMuted,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(
+                                    if (isCustomActive) {
+                                        palette.primaryAccent
+                                    } else {
+                                        palette.sheetPillBg
+                                    }
+                                )
+                                .clickable(onClick = onOpenCustomAutoRevert)
+                                .padding(horizontal = 11.dp, vertical = 5.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (isCustomActive) {
+                                    stringResource(
+                                        R.string.hero_auto_return_custom_active,
+                                        formatDurationLabel(rig.autoRevertMinutes)
+                                    )
+                                } else {
+                                    stringResource(R.string.common_custom)
+                                },
+                                style = if (isCustomActive) {
+                                    MonoTelemetryStyle
+                                } else {
+                                    MaterialTheme.typography.labelMediumEmphasized
+                                },
+                                color = if (isCustomActive) palette.onPrimaryAccent else palette.sheetInk,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        autoRevertOptions.forEach { mins ->
+                            val selected = rig.autoRevertMinutes == mins
+                            val chipShape = RoundedCornerShape(999.dp)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(chipShape)
+                                    .background(
+                                        if (selected) palette.sheetInk else palette.sheetTrack.copy(alpha = 0.65f)
+                                    )
+                                    .clickable { onSelectAutoRevertMinutes(mins) }
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (mins == 0) {
+                                        stringResource(R.string.common_off)
+                                    } else {
+                                        stringResource(R.string.common_minutes_short, mins)
+                                    },
+                                    style = MonoTelemetryStyle,
+                                    color = if (selected) palette.sheetPillBg else palette.sheetInk,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
                 }
@@ -621,6 +728,51 @@ private fun ProfileStatusDot(
 }
 
 @Composable
+private fun RowScope.HeroQuickStatusChips(
+    rig: RigState,
+    onToggleUsbAdb: (Boolean) -> Unit,
+    onOpenMotionTab: () -> Unit,
+    onOpenInspectorTab: () -> Unit,
+    onCopyWirelessIp: () -> Unit
+) {
+    QuickActionChip(
+        label = stringResource(R.string.hero_chip_usb_adb),
+        value = stringResource(
+            if (rig.isUsbDebuggingEnabled) R.string.common_on else R.string.common_off
+        ),
+        highlighted = rig.isUsbDebuggingEnabled,
+        onClick = { onToggleUsbAdb(!rig.isUsbDebuggingEnabled) },
+        modifier = Modifier.weight(1f)
+    )
+
+    QuickActionChip(
+        label = stringResource(R.string.hero_chip_animation),
+        value = stringResource(R.string.common_scale_format, rig.targetScale.toString()),
+        highlighted = rig.targetScale != 1.0f,
+        onClick = onOpenMotionTab,
+        modifier = Modifier.weight(1f)
+    )
+
+    if (rig.localIpAddress != null) {
+        QuickActionChip(
+            label = stringResource(R.string.hero_chip_copy_wifi_ip),
+            value = rig.localIpAddress.substringAfterLast('.').let { ".$it" },
+            highlighted = rig.isWirelessDebuggingEnabled,
+            onClick = onCopyWirelessIp,
+            modifier = Modifier.weight(1f)
+        )
+    } else {
+        QuickActionChip(
+            label = stringResource(R.string.hero_chip_text_size),
+            value = stringResource(R.string.common_scale_format, rig.fontScale.toString()),
+            highlighted = rig.fontScale != 1.0f,
+            onClick = onOpenInspectorTab,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
 private fun QuickActionChip(
     label: String,
     value: String,
@@ -629,13 +781,20 @@ private fun QuickActionChip(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
+    val adaptiveInfo = LocalRigAdaptiveInfo.current
+    val isCompactChip = adaptiveInfo.layoutMode == RigLayoutMode.TWO_PANE ||
+        adaptiveInfo.layoutMode == RigLayoutMode.BENTO
+    val isTabletop = adaptiveInfo.isTabletopPosture
     val shape = remember { ContinuousRoundedCornerShape(18.dp) }
     Column(
         modifier = modifier
             .clip(shape)
             .background(palette.sheetPillBg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(
+                horizontal = if (isCompactChip) 6.dp else 10.dp,
+                vertical = if (isTabletop || adaptiveInfo.layoutMode == RigLayoutMode.BENTO) 7.dp else 10.dp
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -648,7 +807,7 @@ private fun QuickActionChip(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (isCompactChip) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
             color = palette.sheetInkMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
