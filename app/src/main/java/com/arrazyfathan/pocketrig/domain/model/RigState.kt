@@ -1,7 +1,9 @@
 package com.arrazyfathan.pocketrig.domain.model
 
+import androidx.compose.runtime.Immutable
 import kotlin.math.abs
 
+@Immutable
 data class RigState(
     val hasPermission: Boolean = false,
     val hasWriteSettingsPermission: Boolean = false,
@@ -48,16 +50,14 @@ data class RigState(
     val recentNetworkPackages: List<String> = emptyList()
 ) {
     val hasActiveQaControls: Boolean
-        get() = isShowTapsEnabled ||
-            isPointerLocationEnabled ||
-            isForceRtlEnabled ||
-            isDontKeepActivitiesEnabled ||
+        get() = isShowTapsEnabled || isPointerLocationEnabled || isForceRtlEnabled || isDontKeepActivitiesEnabled ||
             isShowBackgroundAnrsEnabled ||
             colorVisionMode != RigColorVisionMode.OFF ||
             isHighContrastTextEnabled ||
             isBoldTextEnabled ||
-            abs(fontScale - 1.0f) >= 0.03f ||
-            networkSimulationMode.isActive
+            abs(
+                fontScale - 1.0f
+            ) >= 0.03f || networkSimulationMode.isActive
 
     companion object {
         const val ADB_GRANT_COMMAND =

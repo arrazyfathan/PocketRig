@@ -9,6 +9,7 @@ import android.content.Context
 import android.provider.Settings
 import com.arrazyfathan.pocketrig.di.PocketRigKoin
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,12 +33,12 @@ class ScaleGuardJobService : JobService() {
 
         activeGuardJob?.cancel()
         activeGuardJob = serviceScope.launch {
-            delay(150L)
+            delay(150L.milliseconds)
             if (repo.getCurrentState().isAutoLockEnabled) {
                 repo.enforceAnimationScale()
             }
 
-            delay(250L)
+            delay(250L.milliseconds)
             if (repo.getCurrentState().isAutoLockEnabled) {
                 repo.enforceAnimationScale()
                 schedule(this@ScaleGuardJobService)

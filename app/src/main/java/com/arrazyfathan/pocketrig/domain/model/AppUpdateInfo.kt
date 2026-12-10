@@ -1,5 +1,7 @@
 package com.arrazyfathan.pocketrig.domain.model
 
+import androidx.compose.runtime.Immutable
+
 data class AppUpdateInfo(
     val versionName: String,
     val tagName: String,
@@ -25,6 +27,7 @@ sealed interface AppUpdateCheckResult {
     data class Failed(val error: AppUpdateError) : AppUpdateCheckResult
 }
 
+@Immutable
 sealed interface AppUpdateDownloadState {
     data object Idle : AppUpdateDownloadState
     data class Downloading(val bytesDownloaded: Long, val totalBytes: Long) : AppUpdateDownloadState {

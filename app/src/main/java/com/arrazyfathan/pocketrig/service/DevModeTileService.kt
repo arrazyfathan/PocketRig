@@ -76,7 +76,7 @@ class DevModeTileService : TileService() {
         }
 
         val profileTitle = getString(state.activeProfile.titleRes())
-        val (tileState, subtitleRes, stateDescRes) = when (state.activeProfile) {
+        val [tileState, subtitleRes, stateDescRes] = when (state.activeProfile) {
             RigProfile.POCKET_SAFE -> Triple(
                 Tile.STATE_INACTIVE,
                 R.string.qs_tile_sub_pocket_safe,

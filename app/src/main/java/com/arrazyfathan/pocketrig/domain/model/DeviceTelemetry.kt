@@ -15,9 +15,7 @@ data class DeviceTelemetry(
 }
 
 enum class WindowWidthClass {
-    COMPACT,
-    MEDIUM,
-    EXPANDED;
+    COMPACT, MEDIUM, EXPANDED;
 
     companion object {
         fun fromWidthDp(widthDp: Int): WindowWidthClass = when {
@@ -29,15 +27,11 @@ enum class WindowWidthClass {
 }
 
 enum class DisplayDensityBucket(val qualifier: String, private val nominalDpi: Int) {
-    MDPI("mdpi", 160),
-    HDPI("hdpi", 240),
-    XHDPI("xhdpi", 320),
-    XXHDPI("xxhdpi", 480),
-    XXXHDPI("xxxhdpi", 640);
+    MDPI("mdpi", 160), HDPI("hdpi", 240), XHDPI("xhdpi", 320), XXHDPI("xxhdpi", 480), XXXHDPI("xxxhdpi", 640);
 
     companion object {
         fun fromDensityDpi(densityDpi: Int): DisplayDensityBucket =
-            entries.zipWithNext().firstOrNull { (lower, upper) ->
+            entries.zipWithNext().firstOrNull { [lower, upper] ->
                 densityDpi < (lower.nominalDpi + upper.nominalDpi) / 2
             }?.first ?: XXXHDPI
     }

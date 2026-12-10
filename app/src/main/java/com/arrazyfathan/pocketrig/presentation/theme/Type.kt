@@ -10,7 +10,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.R
 
-@OptIn(ExperimentalTextApi::class)
 val GabaritoFontFamily = FontFamily(
     Font(
         resId = R.font.gabarito_variable,
@@ -34,7 +33,6 @@ val GabaritoFontFamily = FontFamily(
     )
 )
 
-@OptIn(ExperimentalTextApi::class)
 val GeistFontFamily = FontFamily(
     Font(
         resId = R.font.geist_variable,
@@ -53,7 +51,6 @@ val GeistFontFamily = FontFamily(
     )
 )
 
-@OptIn(ExperimentalTextApi::class)
 val GeistMonoFontFamily = FontFamily(
     Font(
         resId = R.font.geist_mono_variable,

@@ -85,6 +85,7 @@ import kotlin.math.sign
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 enum class RigToastTone {
     SUCCESS,
@@ -322,7 +323,7 @@ private fun RigToastCard(
     // IMPORTANT: `isDismissing` is intentionally NOT a key here so setting it true does not cancel the exit animation.
     LaunchedEffect(toast.id, isDragging, isExpanded) {
         if (!isDragging && !isExpanded && !isDismissing) {
-            delay(toast.durationMs)
+            delay(toast.durationMs.milliseconds)
             if (!isDismissing) {
                 isDismissing = true
                 enterProgress.animateTo(
@@ -395,7 +396,7 @@ private fun RigToastCard(
         isFrontCard = stackIndex == 0
     )
 
-    val (toneBg, toneIconTint, toneIcon) = when (toast.tone) {
+    val [toneBg, toneIconTint, toneIcon] = when (toast.tone) {
         RigToastTone.SUCCESS -> Triple(RigStatusSuccess, Color.White, RigIcons.ShieldCheck)
         RigToastTone.INFO -> Triple(palette.primaryAccent, palette.onPrimaryAccent, RigIcons.Bolt)
         RigToastTone.WARNING -> Triple(RigStatusWarning, Color.White, Icons.Filled.Warning)
