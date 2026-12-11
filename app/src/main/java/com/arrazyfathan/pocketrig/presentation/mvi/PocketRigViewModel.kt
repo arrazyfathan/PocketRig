@@ -248,7 +248,7 @@ class PocketRigViewModel(
     private fun handleSelectProfile(profile: RigProfile) {
         withSecurePermission {
             switchRigProfile(profile)
-            val [titleRes, descRes, tone] = when (profile) {
+            val (titleRes, descRes, tone) = when (profile) {
                 RigProfile.POCKET_SAFE -> Triple(
                     R.string.toast_pocket_safe_title,
                     R.string.toast_pocket_safe_desc,
@@ -327,7 +327,7 @@ class PocketRigViewModel(
 
     private fun handleAutoRevertMinutes(minutes: Int) {
         updateWorkstation.setAutoRevertMinutes(minutes)
-        val [title, desc] = when {
+        val (title, desc) = when {
             minutes <= 0 -> {
                 UiText.StringResource(R.string.toast_auto_return_off_title) to
                     UiText.StringResource(R.string.toast_auto_return_off_desc)

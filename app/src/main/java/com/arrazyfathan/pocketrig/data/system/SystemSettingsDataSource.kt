@@ -361,7 +361,7 @@ class SystemSettingsDataSource(private val context: Context) {
             Settings.Global.ANIMATOR_DURATION_SCALE to animatorTarget
         )
         var changed = false
-        for ([key, target] in desired) {
+        for ((key, target) in desired) {
             try {
                 val current = Settings.Global.getFloat(contentResolver, key, -1f)
                 if (abs(current - target) > 0.001f) {

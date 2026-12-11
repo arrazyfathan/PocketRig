@@ -29,13 +29,13 @@ import com.arrazyfathan.pocketrig.service.AutoRevertJobService
 import com.arrazyfathan.pocketrig.service.RigNetworkGuardVpnService
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.math.abs
 
 class PocketRigRepositoryImpl(
     private val context: Context,
@@ -273,7 +273,7 @@ class PocketRigRepositoryImpl(
     }
 
     override fun enforceAnimationScale(): Boolean {
-        val [winTarget, transTarget, animTarget] = RigState.resolveChannelTargets(
+        val (winTarget, transTarget, animTarget) = RigState.resolveChannelTargets(
             perChannelEnabled = prefs.isPerChannelScaleEnabled,
             uniformTarget = prefs.targetScale,
             windowTarget = prefs.targetWindowScale,
@@ -299,8 +299,10 @@ class PocketRigRepositoryImpl(
 
     override fun setColorTheme(theme: RigColorTheme) {
         prefs.colorTheme = theme
-        prefs.isDarkThemeEnabled =
-            theme == RigColorTheme.OBSIDIAN || theme == RigColorTheme.MIDNIGHT_BLUE || theme == RigColorTheme.EMERALD || theme == RigColorTheme.CYBER_CYAN
+        prefs.isDarkThemeEnabled = theme == RigColorTheme.OBSIDIAN ||
+            theme == RigColorTheme.MIDNIGHT_BLUE ||
+            theme == RigColorTheme.EMERALD ||
+            theme == RigColorTheme.CYBER_CYAN
         prefs.isDynamicColorEnabled = false
         RigNetworkGuardVpnService.refreshNotification(context)
         syncAndRefresh()
@@ -356,7 +358,10 @@ class PocketRigRepositoryImpl(
             val targets = prefs.targetNetworkPackages.filter { it != context.packageName }.toSet()
             if (targets.isNotEmpty() && !needsVpnConsent()) {
                 RigNetworkGuardVpnService.start(
-                    context = context, packages = targets, mode = mode, customThrottle = prefs.customNetworkThrottle
+                    context = context,
+                    packages = targets,
+                    mode = mode,
+                    customThrottle = prefs.customNetworkThrottle
                 )
             }
         }
@@ -381,7 +386,10 @@ class PocketRigRepositoryImpl(
         if (targets.isEmpty() || needsVpnConsent()) return false
         prefs.recordRecentNetworkPackages(targets)
         RigNetworkGuardVpnService.start(
-            context = context, packages = targets, mode = mode, customThrottle = prefs.customNetworkThrottle
+            context = context,
+            packages = targets,
+            mode = mode,
+            customThrottle = prefs.customNetworkThrottle
         )
         syncAndRefresh()
         return true
@@ -441,10 +449,17 @@ class PocketRigRepositoryImpl(
         val targetScale = prefs.targetScale
         val fontScale = systemSettings.fontScale
         val networkMode = RigNetworkGuardVpnService.currentMode
-        val hasActiveQaFlags =
-            showTaps || pointerLocation || forceRtl || dontKeepActivities || showBackgroundAnrs || colorVisionMode != RigColorVisionMode.OFF || highContrastText || boldText || targetScale >= 1.9f || abs(
-                fontScale - 1.0f
-            ) > 0.05f || networkMode.isActive
+        val hasActiveQaFlags = showTaps ||
+            pointerLocation ||
+            forceRtl ||
+            dontKeepActivities ||
+            showBackgroundAnrs ||
+            colorVisionMode != RigColorVisionMode.OFF ||
+            highContrastText ||
+            boldText ||
+            targetScale >= 1.9f ||
+            abs(fontScale - 1.0f) > 0.05f ||
+            networkMode.isActive
 
         return RigState(
             hasPermission = systemSettings.hasSecureSettingsPermission(),
@@ -457,7 +472,8 @@ class PocketRigRepositoryImpl(
             toastPosition = prefs.toastPosition,
             surfaceEffects = prefs.surfaceEffects,
             activeProfile = detectActiveProfile(
-                devEnabled = devEnabled, hasActiveQaFlags = hasActiveQaFlags
+                devEnabled = devEnabled,
+                hasActiveQaFlags = hasActiveQaFlags
             ),
             isDevOptionsEnabled = devEnabled,
             isUsbDebuggingEnabled = systemSettings.isUsbDebuggingEnabled,
@@ -498,7 +514,8 @@ class PocketRigRepositoryImpl(
     private fun hasPostNotificationsPermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
-            context, Manifest.permission.POST_NOTIFICATIONS
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
     }
 

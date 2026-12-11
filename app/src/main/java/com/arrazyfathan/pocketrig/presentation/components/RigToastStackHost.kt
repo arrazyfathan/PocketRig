@@ -89,10 +89,10 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 enum class RigToastTone {
     SUCCESS,
@@ -408,7 +408,7 @@ private fun RigToastCard(
         isFrontCard = stackIndex == 0
     )
 
-    val [toneBg, toneIconTint, toneIcon] = when (toast.tone) {
+    val (toneBg, toneIconTint, toneIcon) = when (toast.tone) {
         RigToastTone.SUCCESS -> Triple(RigStatusSuccess, Color.White, RigIcons.ShieldCheck)
         RigToastTone.INFO -> Triple(palette.primaryAccent, palette.onPrimaryAccent, RigIcons.Bolt)
         RigToastTone.WARNING -> Triple(RigStatusWarning, Color.White, Icons.Filled.Warning)
