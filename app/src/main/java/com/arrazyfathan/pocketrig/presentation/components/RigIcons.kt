@@ -1,5 +1,22 @@
 package com.arrazyfathan.pocketrig.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -7,7 +24,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
+import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 
 /**
  * Handcrafted, cohesive 24dp rounded-stroke vector icon set tailored to Pocket Rig's
@@ -1096,6 +1117,98 @@ object RigIcons {
                 close()
                 moveTo(10f, 20f)
                 arcTo(2.2f, 2.2f, 0f, false, false, 14f, 20f)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 420, name = "RigIcons · Full 24dp Catalog")
+@Composable
+private fun RigIconsCatalogPreview() {
+    val allIcons = listOf(
+        "Terminal" to RigIcons.Terminal,
+        "DeviceInfo" to RigIcons.DeviceInfo,
+        "Copy" to RigIcons.Copy,
+        "ChevronDown" to RigIcons.ChevronDown,
+        "Layers" to RigIcons.Layers,
+        "SpeedGauge" to RigIcons.SpeedGauge,
+        "ShieldCheck" to RigIcons.ShieldCheck,
+        "ShieldLock" to RigIcons.ShieldLock,
+        "Code" to RigIcons.Code,
+        "Usb" to RigIcons.Usb,
+        "Wifi" to RigIcons.Wifi,
+        "Bolt" to RigIcons.Bolt,
+        "AutoRestore" to RigIcons.AutoRestore,
+        "WidgetGrid" to RigIcons.WidgetGrid,
+        "CircleWidget" to RigIcons.CircleWidget,
+        "QuickTile" to RigIcons.QuickTileToggle,
+        "CycleModes" to RigIcons.CycleModes,
+        "PermKey" to RigIcons.PermissionKey,
+        "TouchTap" to RigIcons.TouchTap,
+        "Crosshair" to RigIcons.Crosshair,
+        "RtlMirror" to RigIcons.RtlMirror,
+        "Sliders" to RigIcons.Sliders,
+        "Lock" to RigIcons.Lock,
+        "Moon" to RigIcons.Moon,
+        "Sun" to RigIcons.Sun,
+        "Play" to RigIcons.Play,
+        "GitHub" to RigIcons.GitHub,
+        "ArrowUpRight" to RigIcons.ArrowUpRight,
+        "Download" to RigIcons.Download,
+        "Update" to RigIcons.UpdateRefresh,
+        "Destroy" to RigIcons.ActivityDestroy,
+        "AnrAlert" to RigIcons.AnrAlert,
+        "EyeVision" to RigIcons.EyeVision,
+        "BoldText" to RigIcons.BoldText,
+        "Contrast" to RigIcons.ContrastText,
+        "NetOffline" to RigIcons.NetworkOffline,
+        "TargetApps" to RigIcons.TargetApps,
+        "Search" to RigIcons.Search,
+        "Close" to RigIcons.Close,
+        "Bell" to RigIcons.Bell
+    )
+
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        val palette = LocalRigPalette.current
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            allIcons.chunked(5).forEach { rowIcons ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    rowIcons.forEach { (name, vector) ->
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.controlIconBg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = vector,
+                                    contentDescription = name,
+                                    tint = palette.onCanvasPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.onCanvasSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    repeat(5 - rowIcons.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
     }

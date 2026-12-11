@@ -2183,3 +2183,28 @@ private fun PocketRigEmeraldPreview() {
         )
     }
 }
+
+@Preview(showBackground = true, name = "Pocket Rig Inspector (Ceramic)")
+@Composable
+private fun PocketRigInspectorCeramicPreview() {
+    PocketRigTheme(colorTheme = RigColorTheme.CERAMIC) {
+        PocketRigScreen(
+            state =
+                PocketRigUiState(
+                    rig =
+                        RigState(
+                            hasPermission = true,
+                            hasWriteSettingsPermission = true,
+                            colorTheme = RigColorTheme.CERAMIC,
+                            activeProfile = RigProfile.QA_INSPECTOR,
+                            isDevOptionsEnabled = true,
+                            isShowTapsEnabled = true,
+                            fontScale = 1.15f,
+                            targetScale = 2.0f
+                        ),
+                    selectedTab = RigSectionTab.INSPECTOR
+                ),
+            onIntent = {}
+        )
+    }
+}

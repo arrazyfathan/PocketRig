@@ -56,10 +56,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
@@ -148,10 +155,11 @@ fun RigToastStackHost(
     hazeState: HazeState,
     controller: RigToastController,
     position: RigToastPosition,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialExpanded: Boolean = false
 ) {
     val visibleToasts = controller.toasts.take(3)
-    var isExpanded by remember { mutableStateOf(false) }
+    var isExpanded by remember { mutableStateOf(initialExpanded) }
     val itemHeightsPx = remember { mutableStateMapOf<Long, Int>() }
     val density = LocalDensity.current
 
@@ -297,10 +305,11 @@ private fun RigToastCard(
     val latestOnToggleExpand by rememberUpdatedState(onToggleExpand)
 
     val isTop = position == RigToastPosition.TOP
+    val isInspection = LocalInspectionMode.current
 
     // Enter / exit transition (starts from scale 0.94 + edge slide — never scale 0)
     val enterOffsetPx = with(density) { (if (isTop) -36.dp else 36.dp).toPx() }
-    val enterProgress = remember(toast.id) { Animatable(0f) }
+    val enterProgress = remember(toast.id) { Animatable(if (isInspection) 1f else 0f) }
     var isDismissing by remember(toast.id) { mutableStateOf(false) }
 
     // Drag gesture state
@@ -310,18 +319,21 @@ private fun RigToastCard(
     var dragStartTimeMs by remember(toast.id) { mutableLongStateOf(0L) }
 
     LaunchedEffect(toast.id) {
-        enterProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = 0.84f,
-                stiffness = 460f
+        if (!isInspection) {
+            enterProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = 0.84f,
+                    stiffness = 460f
+                )
             )
-        )
+        }
     }
 
     // Auto-dismiss timer: pauses while dragging or expanded.
     // IMPORTANT: `isDismissing` is intentionally NOT a key here so setting it true does not cancel the exit animation.
     LaunchedEffect(toast.id, isDragging, isExpanded) {
+        if (isInspection) return@LaunchedEffect
         if (!isDragging && !isExpanded && !isDismissing) {
             delay(toast.durationMs.milliseconds)
             if (!isDismissing) {
@@ -649,5 +661,68 @@ private fun buildToastSurfaceModifier(
             .clip(cardShape)
             .background(cardBg)
             .border(width = 1.dp, color = cardBorder, shape = cardShape)
+    }
+}
+
+@Composable
+private fun rememberPreviewToastController(): RigToastController {
+    val warningTitle = stringResource(R.string.permission_banner_title)
+    val warningDesc = stringResource(R.string.toast_usb_unplug_on_desc)
+    val infoTitle = stringResource(R.string.toast_desk_rig_title)
+    val infoDesc = stringResource(R.string.toast_desk_rig_desc)
+    val successTitle = stringResource(R.string.toast_pocket_safe_title)
+    val successDesc = stringResource(R.string.toast_pocket_safe_desc)
+    return remember(warningTitle, infoTitle, successTitle) {
+        RigToastController().apply {
+            show(title = warningTitle, description = warningDesc, tone = RigToastTone.WARNING)
+            show(title = infoTitle, description = infoDesc, tone = RigToastTone.INFO)
+            show(title = successTitle, description = successDesc, tone = RigToastTone.SUCCESS)
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Toast Stack · Collapsed Top (Liquid Glass)")
+@Composable
+private fun RigToastStackCollapsedTopPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.MAX_GLASS)
+    ) { hazeState ->
+        RigToastStackHost(
+            hazeState = hazeState,
+            controller = rememberPreviewToastController(),
+            position = RigToastPosition.TOP
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Toast Stack · Expanded Top (Obsidian Blur)")
+@Composable
+private fun RigToastStackExpandedTopPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.OBSIDIAN,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.ALL_BLUR)
+    ) { hazeState ->
+        RigToastStackHost(
+            hazeState = hazeState,
+            controller = rememberPreviewToastController(),
+            position = RigToastPosition.TOP,
+            initialExpanded = true
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Toast Stack · Bottom Material (Ceramic)")
+@Composable
+private fun RigToastStackMaterialBottomPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.CERAMIC,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.PERFORMANCE)
+    ) { hazeState ->
+        RigToastStackHost(
+            hazeState = hazeState,
+            controller = rememberPreviewToastController(),
+            position = RigToastPosition.BOTTOM
+        )
     }
 }

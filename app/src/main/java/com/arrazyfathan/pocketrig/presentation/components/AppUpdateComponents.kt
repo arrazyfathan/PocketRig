@@ -35,10 +35,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateDownloadState
+import com.arrazyfathan.pocketrig.domain.model.AppUpdateError
 import com.arrazyfathan.pocketrig.domain.model.AppUpdateInfo
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -205,9 +208,6 @@ fun AppUpdateBottomSheet(
     onInstallNow: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val palette = LocalRigPalette.current
-    val formattedNotes = remember(update.releaseNotes) { formatReleaseNotes(update.releaseNotes) }
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetMaxWidth = RigAdaptiveSheetMaxWidth,
@@ -215,74 +215,98 @@ fun AppUpdateBottomSheet(
         contentColor = Color.White,
         shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
+        AppUpdateSheetContent(
+            currentVersionName = currentVersionName,
+            update = update,
+            downloadState = downloadState,
+            onStartDownload = onStartDownload,
+            onCancelDownload = onCancelDownload,
+            onInstallNow = onInstallNow,
+            onDismiss = onDismiss
+        )
+    }
+}
+
+@Composable
+internal fun AppUpdateSheetContent(
+    currentVersionName: String,
+    update: AppUpdateInfo,
+    downloadState: AppUpdateDownloadState,
+    onStartDownload: () -> Unit,
+    onCancelDownload: () -> Unit,
+    onInstallNow: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalRigPalette.current
+    val formattedNotes = remember(update.releaseNotes) { formatReleaseNotes(update.releaseNotes) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        UpdateSheetHeader(
+            currentVersionName = currentVersionName,
+            update = update,
+            accentColor = palette.primaryAccent,
+            onAccentColor = palette.onPrimaryAccent
+        )
+
+        // Release Notes Card
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .clip(ContinuousRoundedCornerShape(20.dp))
+                .background(Color.White.copy(alpha = 0.06f))
+                .border(
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = 0.10f),
+                    shape = ContinuousRoundedCornerShape(20.dp)
+                )
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            UpdateSheetHeader(
-                currentVersionName = currentVersionName,
-                update = update,
-                accentColor = palette.primaryAccent,
-                onAccentColor = palette.onPrimaryAccent
+            Text(
+                text = stringResource(R.string.update_sheet_whats_new),
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = Color.White.copy(alpha = 0.72f)
             )
-
-            // Release Notes Card
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(ContinuousRoundedCornerShape(20.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
-                    .border(
-                        width = 1.dp,
-                        color = Color.White.copy(alpha = 0.10f),
-                        shape = ContinuousRoundedCornerShape(20.dp)
-                    )
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    .heightIn(max = 180.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = stringResource(R.string.update_sheet_whats_new),
-                    style = MaterialTheme.typography.labelLargeEmphasized,
-                    color = Color.White.copy(alpha = 0.72f)
+                    text = formattedNotes.ifEmpty { stringResource(R.string.update_sheet_no_notes) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.88f)
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 180.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = formattedNotes.ifEmpty { stringResource(R.string.update_sheet_no_notes) },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.88f)
-                    )
-                }
             }
-
-            // Live Progress / Status Card
-            UpdateDownloadStatusSection(
-                downloadState = downloadState,
-                accentColor = palette.primaryAccent,
-                successColor = palette.acidLime
-            )
-
-            // Action Buttons
-            UpdateSheetActionRow(
-                downloadState = downloadState,
-                accentColor = palette.primaryAccent,
-                onAccentColor = palette.onPrimaryAccent,
-                onStartDownload = onStartDownload,
-                onCancelDownload = onCancelDownload,
-                onInstallNow = onInstallNow,
-                onDismiss = onDismiss
-            )
-
-            Spacer(modifier = Modifier.height(2.dp))
         }
+
+        // Live Progress / Status Card
+        UpdateDownloadStatusSection(
+            downloadState = downloadState,
+            accentColor = palette.primaryAccent,
+            successColor = palette.acidLime
+        )
+
+        // Action Buttons
+        UpdateSheetActionRow(
+            downloadState = downloadState,
+            accentColor = palette.primaryAccent,
+            onAccentColor = palette.onPrimaryAccent,
+            onStartDownload = onStartDownload,
+            onCancelDownload = onCancelDownload,
+            onInstallNow = onInstallNow,
+            onDismiss = onDismiss
+        )
+
+        Spacer(modifier = Modifier.height(2.dp))
     }
 }
 
@@ -690,3 +714,119 @@ private fun formatReleaseNotes(rawMarkdown: String): String = rawMarkdown
     }
     .filter { it.isNotEmpty() && !it.startsWith("<!--") }
     .joinToString("\n")
+
+private val PreviewAppUpdateInfo = AppUpdateInfo(
+    versionName = "2.1.0",
+    tagName = "v2.1.0",
+    releaseTitle = "Pocket Rig v2.1.0",
+    releaseNotes = """
+        ## Highlights
+        - Added per-app network throttling profiles with jitter & packet loss
+        - Refined Liquid Glass & Material surface presets
+        - Fixed Quick Settings tile subtitle contrast on Android 16
+    """.trimIndent(),
+    apkDownloadUrl = "https://example.com/PocketRig-v2.1.0.apk",
+    apkFileName = "PocketRig-v2.1.0.apk",
+    apkSizeBytes = 6_840_320L
+)
+
+@Preview(showBackground = true, name = "Update Banner · States")
+@Composable
+private fun MinimalUpdateBannerStatesPreview() {
+    Column {
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MinimalUpdateBanner(
+                    update = PreviewAppUpdateInfo,
+                    downloadState = AppUpdateDownloadState.Idle,
+                    onOpenSheet = {},
+                    onInstallNow = {}
+                )
+                MinimalUpdateBanner(
+                    update = PreviewAppUpdateInfo,
+                    downloadState = AppUpdateDownloadState.Downloading(
+                        bytesDownloaded = 4_240_998L,
+                        totalBytes = 6_840_320L
+                    ),
+                    onOpenSheet = {},
+                    onInstallNow = {}
+                )
+            }
+        }
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+            MinimalUpdateBanner(
+                update = PreviewAppUpdateInfo,
+                downloadState = AppUpdateDownloadState.ReadyToInstall("/cache/PocketRig-v2.1.0.apk"),
+                onOpenSheet = {},
+                onInstallNow = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Update Sheet · Idle")
+@Composable
+private fun AppUpdateSheetIdlePreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.COBALT) {
+        AppUpdateSheetContent(
+            currentVersionName = "2.0.0",
+            update = PreviewAppUpdateInfo,
+            downloadState = AppUpdateDownloadState.Idle,
+            onStartDownload = {},
+            onCancelDownload = {},
+            onInstallNow = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Update Sheet · Downloading")
+@Composable
+private fun AppUpdateSheetDownloadingPreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.COBALT) {
+        AppUpdateSheetContent(
+            currentVersionName = "2.0.0",
+            update = PreviewAppUpdateInfo,
+            downloadState = AppUpdateDownloadState.Downloading(
+                bytesDownloaded = 4_240_998L,
+                totalBytes = 6_840_320L
+            ),
+            onStartDownload = {},
+            onCancelDownload = {},
+            onInstallNow = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Update Sheet · Ready to Install")
+@Composable
+private fun AppUpdateSheetReadyPreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.EMERALD) {
+        AppUpdateSheetContent(
+            currentVersionName = "2.0.0",
+            update = PreviewAppUpdateInfo,
+            downloadState = AppUpdateDownloadState.ReadyToInstall("/cache/PocketRig-v2.1.0.apk"),
+            onStartDownload = {},
+            onCancelDownload = {},
+            onInstallNow = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Update Sheet · Failed")
+@Composable
+private fun AppUpdateSheetFailedPreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.OBSIDIAN) {
+        AppUpdateSheetContent(
+            currentVersionName = "2.0.0",
+            update = PreviewAppUpdateInfo,
+            downloadState = AppUpdateDownloadState.Failed(AppUpdateError.CHECKSUM_MISMATCH),
+            onStartDownload = {},
+            onCancelDownload = {},
+            onInstallNow = {},
+            onDismiss = {}
+        )
+    }
+}

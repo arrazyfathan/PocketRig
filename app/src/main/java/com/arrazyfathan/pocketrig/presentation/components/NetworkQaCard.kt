@@ -40,9 +40,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
+import com.arrazyfathan.pocketrig.domain.model.NetworkThrottleConfig
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -554,5 +557,74 @@ private fun CustomNetworkProfileTile(
                 color = titleColor
             )
         }
+    }
+}
+
+@Preview(showBackground = true, name = "Network QA · Idle (Cobalt)")
+@Composable
+private fun NetworkQaSectionIdlePreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        NetworkQaSection(
+            rig = RigState(
+                hasNotificationPermission = true,
+                networkSimulationMode = NetworkSimulationMode.OFF,
+                selectedNetworkProfile = NetworkSimulationMode.OFFLINE_BLACKHOLE
+            ),
+            onOpenTargetPicker = {},
+            onToggleSimulation = {},
+            onSelectProfile = {},
+            onOpenCustomThrottle = {},
+            onEnableNotifications = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Network QA · Active Slow 3G (Obsidian)")
+@Composable
+private fun NetworkQaSectionActiveThrottlingPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.OBSIDIAN) {
+        NetworkQaSection(
+            rig = RigState(
+                hasNotificationPermission = false,
+                networkSimulationMode = NetworkSimulationMode.SLOW_3G,
+                selectedNetworkProfile = NetworkSimulationMode.SLOW_3G,
+                targetNetworkPackages = setOf(
+                    "com.example.shop.debug",
+                    "com.example.wallet"
+                )
+            ),
+            onOpenTargetPicker = {},
+            onToggleSimulation = {},
+            onSelectProfile = {},
+            onOpenCustomThrottle = {},
+            onEnableNotifications = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Network QA · Active Custom (Ceramic)")
+@Composable
+private fun NetworkQaSectionCustomCeramicPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+        NetworkQaSection(
+            rig = RigState(
+                hasNotificationPermission = true,
+                networkSimulationMode = NetworkSimulationMode.CUSTOM,
+                selectedNetworkProfile = NetworkSimulationMode.CUSTOM,
+                customNetworkThrottle = NetworkThrottleConfig(
+                    downloadKbps = 250,
+                    uploadKbps = 100,
+                    latencyMs = 450,
+                    jitterMs = 120,
+                    packetLossPercent = 8
+                ),
+                targetNetworkPackages = setOf("com.example.banking.staging")
+            ),
+            onOpenTargetPicker = {},
+            onToggleSimulation = {},
+            onSelectProfile = {},
+            onOpenCustomThrottle = {},
+            onEnableNotifications = {}
+        )
     }
 }

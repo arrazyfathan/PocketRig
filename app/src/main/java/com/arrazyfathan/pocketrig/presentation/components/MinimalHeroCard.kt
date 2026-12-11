@@ -57,13 +57,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
 import com.arrazyfathan.pocketrig.presentation.adaptive.LocalRigAdaptiveInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveInfo
 import com.arrazyfathan.pocketrig.presentation.adaptive.RigLayoutMode
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
@@ -811,6 +814,122 @@ private fun QuickActionChip(
             color = palette.sheetInkMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Hero Card · Pocket Safe (Cobalt)")
+@Composable
+private fun MinimalHeroCardPocketSafePreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        MinimalHeroCard(
+            rig = RigState(
+                hasPermission = true,
+                activeProfile = RigProfile.POCKET_SAFE,
+                targetScale = 0.5f,
+                fontScale = 1.0f,
+                autoRevertMinutes = 0
+            ),
+            autoRevertOptions = RigState.AUTO_REVERT_OPTIONS_MINUTES,
+            onSelectProfile = {},
+            onSafeExitToHome = {},
+            onToggleUsbAdb = {},
+            onOpenMotionTab = {},
+            onOpenInspectorTab = {},
+            onCopyWirelessIp = {},
+            onSelectAutoRevertMinutes = {},
+            onOpenCustomAutoRevert = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Hero Card · Desk Rig (Obsidian)")
+@Composable
+private fun MinimalHeroCardDeskRigPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.OBSIDIAN) {
+        MinimalHeroCard(
+            rig = RigState(
+                hasPermission = true,
+                activeProfile = RigProfile.DESK_RIG,
+                isDevOptionsEnabled = true,
+                isUsbDebuggingEnabled = true,
+                isWirelessDebuggingEnabled = true,
+                isStayAwakeEnabled = true,
+                localIpAddress = "192.168.1.42",
+                targetScale = 0.5f,
+                autoRevertMinutes = 30
+            ),
+            autoRevertOptions = RigState.AUTO_REVERT_OPTIONS_MINUTES,
+            onSelectProfile = {},
+            onSafeExitToHome = {},
+            onToggleUsbAdb = {},
+            onOpenMotionTab = {},
+            onOpenInspectorTab = {},
+            onCopyWirelessIp = {},
+            onSelectAutoRevertMinutes = {},
+            onOpenCustomAutoRevert = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Hero Card · QA Inspector & Custom Timer (Ceramic)")
+@Composable
+private fun MinimalHeroCardQaInspectorPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+        MinimalHeroCard(
+            rig = RigState(
+                hasPermission = true,
+                activeProfile = RigProfile.QA_INSPECTOR,
+                isDevOptionsEnabled = true,
+                isShowTapsEnabled = true,
+                targetScale = 2.0f,
+                fontScale = 1.3f,
+                autoRevertMinutes = 45
+            ),
+            autoRevertOptions = RigState.AUTO_REVERT_OPTIONS_MINUTES,
+            onSelectProfile = {},
+            onSafeExitToHome = {},
+            onToggleUsbAdb = {},
+            onOpenMotionTab = {},
+            onOpenInspectorTab = {},
+            onCopyWirelessIp = {},
+            onSelectAutoRevertMinutes = {},
+            onOpenCustomAutoRevert = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 720, name = "Hero Card · Bento Wide (Emerald)")
+@Composable
+private fun MinimalHeroCardBentoWidePreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.EMERALD,
+        adaptiveInfo = RigAdaptiveInfo(
+            layoutMode = RigLayoutMode.BENTO,
+            windowWidthDp = 720,
+            windowHeightDp = 840,
+            isWideSheetLayout = true
+        )
+    ) {
+        MinimalHeroCard(
+            rig = RigState(
+                hasPermission = true,
+                activeProfile = RigProfile.DESK_RIG,
+                isDevOptionsEnabled = true,
+                isUsbDebuggingEnabled = true,
+                localIpAddress = "10.0.0.18",
+                targetScale = 0.5f,
+                autoRevertMinutes = 15
+            ),
+            autoRevertOptions = RigState.AUTO_REVERT_OPTIONS_MINUTES,
+            onSelectProfile = {},
+            onSafeExitToHome = {},
+            onToggleUsbAdb = {},
+            onOpenMotionTab = {},
+            onOpenInspectorTab = {},
+            onCopyWirelessIp = {},
+            onSelectAutoRevertMinutes = {},
+            onOpenCustomAutoRevert = {}
         )
     }
 }

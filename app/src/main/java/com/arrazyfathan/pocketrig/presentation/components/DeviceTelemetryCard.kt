@@ -36,9 +36,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.domain.model.DeviceTelemetry
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -53,10 +55,11 @@ internal fun DeviceTelemetryCard(
     telemetry: DeviceTelemetry,
     rig: RigState,
     onCopy: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialExpanded: Boolean = false
 ) {
     val palette = LocalRigPalette.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(initialExpanded) }
     val toggleLabel = stringResource(
         if (expanded) R.string.device_telemetry_collapse else R.string.device_telemetry_expand
     )
@@ -186,5 +189,59 @@ private fun TelemetryValue(@StringRes labelRes: Int, value: UiText, modifier: Mo
             color = palette.onCanvasSecondary
         )
         Text(text = value.asString(), style = MonoTelemetryStyle, color = palette.onCanvasPrimary)
+    }
+}
+
+private val PreviewDeviceTelemetry = DeviceTelemetry(
+    deviceModel = "Pixel 9 Pro",
+    androidRelease = "16",
+    apiLevel = 36,
+    widthDp = 412,
+    heightDp = 915,
+    smallestWidthDp = 412,
+    densityDpi = 480,
+    refreshRateHz = 120f
+)
+
+@Preview(showBackground = true, name = "Device Telemetry · Collapsed (Cobalt)")
+@Composable
+private fun DeviceTelemetryCardCollapsedPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        DeviceTelemetryCard(
+            telemetry = PreviewDeviceTelemetry,
+            rig = RigState(fontScale = 1.0f, targetScale = 0.5f),
+            onCopy = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Device Telemetry · Expanded (Cobalt)")
+@Composable
+private fun DeviceTelemetryCardExpandedPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        DeviceTelemetryCard(
+            telemetry = PreviewDeviceTelemetry,
+            rig = RigState(
+                fontScale = 1.15f,
+                targetScale = 2.0f,
+                isShowTapsEnabled = true,
+                isForceRtlEnabled = true
+            ),
+            onCopy = {},
+            initialExpanded = true
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Device Telemetry · Expanded (Ceramic)")
+@Composable
+private fun DeviceTelemetryCardCeramicPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+        DeviceTelemetryCard(
+            telemetry = PreviewDeviceTelemetry,
+            rig = RigState(fontScale = 1.0f, targetScale = 0.5f),
+            onCopy = {},
+            initialExpanded = true
+        )
     }
 }

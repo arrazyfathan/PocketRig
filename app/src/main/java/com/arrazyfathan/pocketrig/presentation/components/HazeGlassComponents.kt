@@ -66,12 +66,17 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
+import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.presentation.adaptive.RigVerticalNavRailWidth
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
@@ -1047,6 +1052,192 @@ fun <T> GoSteppedBarGauge(
                     modifier = Modifier
                         .weight(1f)
                         .clickable { onSelect(item) }
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Floating Nav Bar · Liquid Glass")
+@Composable
+private fun GoFloatingWhiteNavBarGlassPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.MAX_GLASS)
+    ) { hazeState ->
+        GoFloatingWhiteNavBar(
+            hazeState = hazeState,
+            selectedTab = RigSectionTab.WORKSTATION,
+            onSelectTab = {},
+            modifier = Modifier.align(Alignment.Center)
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Floating Nav Bar · Material Dark")
+@Composable
+private fun GoFloatingWhiteNavBarMaterialDarkPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.OBSIDIAN,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.PERFORMANCE)
+    ) { hazeState ->
+        GoFloatingWhiteNavBar(
+            hazeState = hazeState,
+            selectedTab = RigSectionTab.INSPECTOR,
+            onSelectTab = {},
+            modifier = Modifier.align(Alignment.Center)
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Floating Nav Bar · Ceramic Blur")
+@Composable
+private fun GoFloatingWhiteNavBarCeramicBlurPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.CERAMIC,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.ALL_BLUR)
+    ) { hazeState ->
+        GoFloatingWhiteNavBar(
+            hazeState = hazeState,
+            selectedTab = RigSectionTab.MOTION,
+            onSelectTab = {},
+            modifier = Modifier.align(Alignment.Center)
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Floating Vertical Nav Rail")
+@Composable
+private fun GoFloatingVerticalNavRailPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.MAX_GLASS)
+    ) { hazeState ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GoFloatingVerticalNavRail(
+                hazeState = hazeState,
+                selectedTab = RigSectionTab.WORKSTATION,
+                onSelectTab = {}
+            )
+            GoFloatingVerticalNavRail(
+                hazeState = hazeState,
+                selectedTab = RigSectionTab.MOTION,
+                onSelectTab = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Cards, Pill Button & Divider · Cobalt")
+@Composable
+private fun GoSurfaceCardsAndPrimitivesPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.MAX_GLASS)
+    ) {
+        val palette = LocalRigPalette.current
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            GoOffWhiteDeckCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = palette.sheetInk
+                    )
+                    GoWhitePillButton(onClick = {}) {
+                        Text(
+                            text = stringResource(R.string.hero_safe_home_button),
+                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            color = palette.sheetInk
+                        )
+                    }
+                }
+            }
+
+            GoCobaltGlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.section_developer_controls),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = palette.onCanvasPrimary
+                    )
+                    GoDashedDivider()
+                    Text(
+                        text = stringResource(R.string.section_automatic_safeguards),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.onCanvasSecondary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Switches · Cobalt & Ceramic")
+@Composable
+private fun GoClubSwitchPreview() {
+    Column {
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+            val palette = LocalRigPalette.current
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GoClubSwitch(checked = false, onCheckedChange = {})
+                GoClubSwitch(checked = true, onCheckedChange = {})
+                GoClubSwitch(checked = true, onCheckedChange = {}, activeTrackColor = palette.tangerine)
+                GoClubSwitch(checked = true, onCheckedChange = {}, activeTrackColor = palette.acidLime)
+            }
+        }
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+            val palette = LocalRigPalette.current
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GoClubSwitch(checked = false, onCheckedChange = {})
+                GoClubSwitch(checked = true, onCheckedChange = {})
+                GoClubSwitch(checked = true, onCheckedChange = {}, activeTrackColor = palette.tangerine)
+                GoClubSwitch(checked = true, onCheckedChange = {}, activeTrackColor = palette.acidLime)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Stepped Bar Gauge · Motion & Font")
+@Composable
+private fun GoSteppedBarGaugePreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        val palette = LocalRigPalette.current
+        GoOffWhiteDeckCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                GoSteppedBarGauge(
+                    items = RigState.AVAILABLE_SCALES,
+                    selectedIndex = 2,
+                    labelOf = { scale -> stringResource(R.string.common_scale_format, scale.toString()) },
+                    onSelect = {},
+                    activeColor = palette.primaryAccent
+                )
+                GoSteppedBarGauge(
+                    items = RigState.FONT_SCALE_PRESETS,
+                    selectedIndex = 3,
+                    labelOf = { scale -> stringResource(R.string.common_scale_format, scale.toString()) },
+                    onSelect = {}
                 )
             }
         }

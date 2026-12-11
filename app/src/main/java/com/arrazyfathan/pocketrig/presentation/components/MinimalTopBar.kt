@@ -43,10 +43,14 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffect
+import com.arrazyfathan.pocketrig.domain.model.RigSurfaceEffectsConfig
+import com.arrazyfathan.pocketrig.domain.model.RigSurfacePreset
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigSurfaceEffects
 import com.arrazyfathan.pocketrig.presentation.theme.RigBrandMarkDarkInk
@@ -320,6 +324,108 @@ fun PocketRigAppIconBadge(
                 radius = 5.2f * sx,
                 center = Offset(67.5f * sx, 52.5f * sy)
             )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Top Bar · Cobalt Unscrolled")
+@Composable
+private fun MinimalTopBarUnscrolledPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        contentPadding = 0.dp
+    ) { hazeState ->
+        MinimalTopBar(
+            hazeState = hazeState,
+            isScrolled = false,
+            activeProfile = RigProfile.POCKET_SAFE,
+            isDarkTheme = false,
+            onOpenThemePicker = {},
+            onToggleDarkTheme = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Top Bar · Cobalt Scrolled Glass")
+@Composable
+private fun MinimalTopBarScrolledGlassPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.COBALT,
+        surfaceEffects = RigSurfaceEffectsConfig.forPreset(RigSurfacePreset.MAX_GLASS),
+        contentPadding = 0.dp
+    ) { hazeState ->
+        MinimalTopBar(
+            hazeState = hazeState,
+            isScrolled = true,
+            activeProfile = RigProfile.DESK_RIG,
+            isDarkTheme = false,
+            onOpenThemePicker = {},
+            onToggleDarkTheme = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Top Bar · Ceramic Light")
+@Composable
+private fun MinimalTopBarCeramicPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.CERAMIC,
+        contentPadding = 0.dp
+    ) { hazeState ->
+        MinimalTopBar(
+            hazeState = hazeState,
+            isScrolled = true,
+            activeProfile = RigProfile.QA_INSPECTOR,
+            isDarkTheme = false,
+            onOpenThemePicker = {},
+            onToggleDarkTheme = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Top Bar · Obsidian Dark")
+@Composable
+private fun MinimalTopBarObsidianPreview() {
+    ComponentPreviewCanvas(
+        colorTheme = RigColorTheme.OBSIDIAN,
+        contentPadding = 0.dp
+    ) { hazeState ->
+        MinimalTopBar(
+            hazeState = hazeState,
+            isScrolled = true,
+            activeProfile = RigProfile.DESK_RIG,
+            isDarkTheme = true,
+            onOpenThemePicker = {},
+            onToggleDarkTheme = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "App Icon Badge · Status Dots")
+@Composable
+private fun PocketRigAppIconBadgePreview() {
+    Column {
+        listOf(RigColorTheme.COBALT, RigColorTheme.OBSIDIAN, RigColorTheme.CERAMIC).forEach { theme ->
+            ComponentPreviewCanvas(colorTheme = theme) {
+                val palette = LocalRigPalette.current
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PocketRigAppIconBadge(
+                        statusDotColor = palette.acidLime,
+                        modifier = Modifier.size(36.dp)
+                    )
+                    PocketRigAppIconBadge(
+                        statusDotColor = palette.iceCyan,
+                        modifier = Modifier.size(36.dp)
+                    )
+                    PocketRigAppIconBadge(
+                        statusDotColor = palette.tangerine,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            }
         }
     }
 }

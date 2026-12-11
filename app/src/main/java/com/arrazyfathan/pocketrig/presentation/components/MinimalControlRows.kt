@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
@@ -307,6 +309,90 @@ fun MinimalPermissionBanner(
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Control & Action Rows · Cobalt")
+@Composable
+private fun GoGlassControlAndActionRowsCobaltPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        GoCobaltGlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_usb_adb_title),
+                    subtitle = stringResource(R.string.control_usb_adb_subtitle),
+                    checked = false,
+                    onCheckedChange = {},
+                    icon = RigIcons.Usb
+                )
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_wireless_adb_title),
+                    subtitle = stringResource(R.string.control_wireless_adb_subtitle_connected, "192.168.1.42"),
+                    checked = true,
+                    onCheckedChange = {},
+                    icon = RigIcons.Wifi,
+                    isMonospaceSubtitle = true,
+                    secondaryActionLabel = stringResource(R.string.control_wireless_adb_copy_action),
+                    onSecondaryActionClick = {}
+                )
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+                GoGlassActionRow(
+                    title = stringResource(R.string.action_switcher_widget_title),
+                    subtitle = stringResource(R.string.action_switcher_widget_subtitle),
+                    actionLabel = stringResource(R.string.common_add),
+                    icon = RigIcons.WidgetGrid,
+                    onClick = {}
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Control & Action Rows · Ceramic")
+@Composable
+private fun GoGlassControlAndActionRowsCeramicPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+        GoCobaltGlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                GoGlassControlRow(
+                    title = stringResource(R.string.control_stay_awake_title),
+                    subtitle = stringResource(R.string.control_stay_awake_subtitle),
+                    checked = true,
+                    onCheckedChange = {},
+                    icon = RigIcons.Bolt
+                )
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+                GoGlassActionRow(
+                    title = stringResource(R.string.action_qs_toggle_title),
+                    subtitle = stringResource(R.string.action_qs_toggle_subtitle),
+                    actionLabel = stringResource(R.string.common_add_tile),
+                    icon = RigIcons.QuickTileToggle,
+                    onClick = {}
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Permission Banner · ADB & Shizuku")
+@Composable
+private fun MinimalPermissionBannerPreview() {
+    Column {
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+            MinimalPermissionBanner(
+                isShizukuInstalled = false,
+                onAttemptAutoGrant = {},
+                onCopyAdbCommand = {}
+            )
+        }
+        ComponentPreviewCanvas(colorTheme = RigColorTheme.CERAMIC) {
+            MinimalPermissionBanner(
+                isShizukuInstalled = true,
+                onAttemptAutoGrant = {},
+                onCopyAdbCommand = {}
+            )
         }
     }
 }

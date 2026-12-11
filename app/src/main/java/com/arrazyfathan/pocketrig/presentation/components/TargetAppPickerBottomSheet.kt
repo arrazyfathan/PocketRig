@@ -49,14 +49,18 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.arrazyfathan.pocketrig.R
+import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.TargetAppInfo
 import com.arrazyfathan.pocketrig.presentation.adaptive.LocalRigAdaptiveInfo
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveInfo
 import com.arrazyfathan.pocketrig.presentation.adaptive.RigAdaptiveSheetMaxWidth
+import com.arrazyfathan.pocketrig.presentation.adaptive.RigLayoutMode
 import com.arrazyfathan.pocketrig.presentation.theme.LocalRigPalette
 import com.arrazyfathan.pocketrig.presentation.theme.MonoTelemetryStyle
 import com.arrazyfathan.pocketrig.presentation.theme.RigDarkSheetBg
@@ -81,12 +85,43 @@ fun TargetAppPickerBottomSheet(
     onClearAll: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val palette = LocalRigPalette.current
-    val isWideSheet = LocalRigAdaptiveInfo.current.isWideSheetLayout
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
+        containerColor = RigDarkSheetBg,
+        contentColor = Color.White,
+        shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    ) {
+        TargetAppPickerSheetContent(
+            installedApps = installedApps,
+            selectedPackages = selectedPackages,
+            recentPackages = recentPackages,
+            isLoading = isLoading,
+            onTogglePackage = onTogglePackage,
+            onClearAll = onClearAll,
+            onDismiss = onDismiss
+        )
+    }
+}
+
+@Composable
+internal fun TargetAppPickerSheetContent(
+    installedApps: List<TargetAppInfo>,
+    selectedPackages: Set<String>,
+    recentPackages: List<String>,
+    isLoading: Boolean,
+    onTogglePackage: (String) -> Unit,
+    onClearAll: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalRigPalette.current
+    val isWideSheet = LocalRigAdaptiveInfo.current.isWideSheetLayout
     val searchState = rememberTextFieldState()
 
     val trimmedQuery = searchState.text.toString().trim()
@@ -115,179 +150,170 @@ fun TargetAppPickerBottomSheet(
         filteredApps.filterNot { it.packageName in recentPackageSet }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        sheetMaxWidth = RigAdaptiveSheetMaxWidth,
-        containerColor = RigDarkSheetBg,
-        contentColor = Color.White,
-        shape = ContinuousRoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                Text(
+                    text = stringResource(R.string.network_picker_title),
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                    color = Color.White
+                )
+                Text(
+                    text = stringResource(R.string.network_picker_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.68f)
+                )
+            }
+
+            if (selectedPackages.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.1f))
+                        .clickable(onClick = onClearAll)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.network_picker_title),
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = Color.White
-                    )
-                    Text(
-                        text = stringResource(R.string.network_picker_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.68f)
+                        text = stringResource(R.string.network_picker_clear_all),
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        color = Color.White.copy(alpha = 0.9f)
                     )
                 }
+            }
+        }
 
-                if (selectedPackages.isNotEmpty()) {
-                    Box(
+        TargetAppSearchField(searchState = searchState)
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            when {
+                isLoading && installedApps.isEmpty() -> {
+                    Column(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .clickable(onClick = onClearAll)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(28.dp),
+                            color = palette.tangerine,
+                            strokeWidth = 2.5.dp
+                        )
                         Text(
-                            text = stringResource(R.string.network_picker_clear_all),
-                            style = MaterialTheme.typography.labelLargeEmphasized,
-                            color = Color.White.copy(alpha = 0.9f)
+                            text = stringResource(R.string.network_picker_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.68f)
                         )
                     }
                 }
-            }
 
-            TargetAppSearchField(searchState = searchState)
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                when {
-                    isLoading && installedApps.isEmpty() -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 48.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(28.dp),
-                                color = palette.tangerine,
-                                strokeWidth = 2.5.dp
-                            )
-                            Text(
-                                text = stringResource(R.string.network_picker_loading),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.68f)
-                            )
-                        }
+                filteredApps.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.network_picker_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.6f)
+                        )
                     }
+                }
 
-                    filteredApps.isEmpty() -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 48.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.network_picker_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
-
-                    else -> {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(if (isWideSheet) 2 else 1),
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(vertical = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (recentApps.isNotEmpty()) {
-                                item(
-                                    key = "section_recent",
-                                    span = { GridItemSpan(maxLineSpan) }
-                                ) {
-                                    PickerSectionHeader(title = stringResource(R.string.network_picker_section_recent))
-                                }
-                                items(
-                                    items = recentApps,
-                                    key = { "recent_${it.packageName}" }
-                                ) { app ->
-                                    TargetAppPickerRow(
-                                        app = app,
-                                        selected = app.packageName in selectedPackages,
-                                        accentColor = palette.tangerine,
-                                        onClick = { onTogglePackage(app.packageName) }
-                                    )
-                                }
+                else -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(if (isWideSheet) 2 else 1),
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (recentApps.isNotEmpty()) {
+                            item(
+                                key = "section_recent",
+                                span = { GridItemSpan(maxLineSpan) }
+                            ) {
+                                PickerSectionHeader(title = stringResource(R.string.network_picker_section_recent))
                             }
+                            items(
+                                items = recentApps,
+                                key = { "recent_${it.packageName}" }
+                            ) { app ->
+                                TargetAppPickerRow(
+                                    app = app,
+                                    selected = app.packageName in selectedPackages,
+                                    accentColor = palette.tangerine,
+                                    onClick = { onTogglePackage(app.packageName) }
+                                )
+                            }
+                        }
 
-                            if (remainingApps.isNotEmpty()) {
-                                item(
-                                    key = "section_all",
-                                    span = { GridItemSpan(maxLineSpan) }
-                                ) {
-                                    PickerSectionHeader(
-                                        title = stringResource(R.string.network_picker_section_all),
-                                        modifier = Modifier.padding(top = if (recentApps.isNotEmpty()) 6.dp else 0.dp)
-                                    )
-                                }
-                                items(
-                                    items = remainingApps,
-                                    key = { it.packageName }
-                                ) { app ->
-                                    TargetAppPickerRow(
-                                        app = app,
-                                        selected = app.packageName in selectedPackages,
-                                        accentColor = palette.tangerine,
-                                        onClick = { onTogglePackage(app.packageName) }
-                                    )
-                                }
+                        if (remainingApps.isNotEmpty()) {
+                            item(
+                                key = "section_all",
+                                span = { GridItemSpan(maxLineSpan) }
+                            ) {
+                                PickerSectionHeader(
+                                    title = stringResource(R.string.network_picker_section_all),
+                                    modifier = Modifier.padding(top = if (recentApps.isNotEmpty()) 6.dp else 0.dp)
+                                )
+                            }
+                            items(
+                                items = remainingApps,
+                                key = { it.packageName }
+                            ) { app ->
+                                TargetAppPickerRow(
+                                    app = app,
+                                    selected = app.packageName in selectedPackages,
+                                    accentColor = palette.tangerine,
+                                    onClick = { onTogglePackage(app.packageName) }
+                                )
                             }
                         }
                     }
                 }
             }
+        }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White)
-                    .clickable(onClick = onDismiss)
-                    .padding(vertical = 14.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (selectedPackages.isEmpty()) {
-                        stringResource(R.string.network_picker_done)
-                    } else {
-                        stringResource(R.string.network_picker_done_count, selectedPackages.size)
-                    },
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = RigDarkSheetBg
-                )
-            }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color.White)
+                .clickable(onClick = onDismiss)
+                .padding(vertical = 14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (selectedPackages.isEmpty()) {
+                    stringResource(R.string.network_picker_done)
+                } else {
+                    stringResource(R.string.network_picker_done_count, selectedPackages.size)
+                },
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = RigDarkSheetBg
+            )
         }
     }
 }
@@ -505,6 +531,89 @@ internal fun AppIconThumbnail(
                     MaterialTheme.typography.titleMediumEmphasized
                 },
                 color = Color.White
+            )
+        }
+    }
+}
+
+private val PREVIEW_TARGET_APPS = listOf(
+    TargetAppInfo(packageName = "com.example.shop.debug", label = "Shop Staging", isDebuggable = true),
+    TargetAppInfo(packageName = "com.example.banking", label = "Wallet Pay", isDebuggable = false),
+    TargetAppInfo(packageName = "com.example.rider.dev", label = "Rider Debug", isDebuggable = true),
+    TargetAppInfo(packageName = "com.example.chat", label = "Pulse Chat", isDebuggable = false)
+)
+
+@Preview(showBackground = true, heightDp = 640, name = "Target App Picker · Populated")
+@Composable
+private fun TargetAppPickerSheetPopulatedPreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.COBALT) {
+        TargetAppPickerSheetContent(
+            installedApps = PREVIEW_TARGET_APPS,
+            selectedPackages = setOf("com.example.shop.debug", "com.example.banking"),
+            recentPackages = listOf("com.example.shop.debug"),
+            isLoading = false,
+            onTogglePackage = {},
+            onClearAll = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 360, name = "Target App Picker · Loading")
+@Composable
+private fun TargetAppPickerSheetLoadingPreview() {
+    ComponentPreviewSheetContainer(colorTheme = RigColorTheme.OBSIDIAN) {
+        TargetAppPickerSheetContent(
+            installedApps = emptyList(),
+            selectedPackages = emptySet(),
+            recentPackages = emptyList(),
+            isLoading = true,
+            onTogglePackage = {},
+            onClearAll = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 620, heightDp = 520, name = "Target App Picker · Wide Grid")
+@Composable
+private fun TargetAppPickerSheetWidePreview() {
+    ComponentPreviewSheetContainer(
+        colorTheme = RigColorTheme.COBALT,
+        adaptiveInfo = RigAdaptiveInfo(
+            layoutMode = RigLayoutMode.BENTO,
+            windowWidthDp = 620,
+            windowHeightDp = 840,
+            isWideSheetLayout = true
+        )
+    ) {
+        TargetAppPickerSheetContent(
+            installedApps = PREVIEW_TARGET_APPS,
+            selectedPackages = setOf("com.example.rider.dev"),
+            recentPackages = listOf("com.example.shop.debug", "com.example.rider.dev"),
+            isLoading = false,
+            onTogglePackage = {},
+            onClearAll = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "App Icon Thumbnail · Fallback Sizes")
+@Composable
+private fun AppIconThumbnailPreview() {
+    ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppIconThumbnail(packageName = "com.example.shop", label = "Shop Staging")
+            AppIconThumbnail(packageName = "com.example.wallet", label = "Wallet Pay")
+            AppIconThumbnail(
+                packageName = "com.example.rider",
+                label = "Rider",
+                size = 20.dp,
+                cornerRadius = 6.dp
             )
         }
     }
