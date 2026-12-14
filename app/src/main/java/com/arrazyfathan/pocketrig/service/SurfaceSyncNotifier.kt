@@ -18,6 +18,10 @@ object SurfaceSyncNotifier {
                 context,
                 ComponentName(context, ProfileCycleTileService::class.java)
             )
+            TileService.requestListeningState(
+                context,
+                ComponentName(context, NetworkSimulationTileService::class.java)
+            )
             val switcherIntent = Intent(context, PocketRigWidgetReceiver::class.java).apply {
                 action = PocketRigWidgetReceiver.ACTION_REFRESH_WIDGET
             }

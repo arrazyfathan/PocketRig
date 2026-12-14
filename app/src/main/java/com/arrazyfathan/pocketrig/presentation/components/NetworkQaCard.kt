@@ -57,11 +57,13 @@ import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 @Composable
 internal fun NetworkQaSection(
     rig: RigState,
+    canRequestTiles: Boolean,
     onOpenTargetPicker: () -> Unit,
     onToggleSimulation: (Boolean) -> Unit,
     onSelectProfile: (NetworkSimulationMode) -> Unit,
     onOpenCustomThrottle: () -> Unit,
     onEnableNotifications: () -> Unit,
+    onAddQuickTile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRigPalette.current
@@ -218,6 +220,18 @@ internal fun NetworkQaSection(
                     color = palette.onCanvasSecondary,
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 16.dp)
                 )
+
+                if (canRequestTiles) {
+                    GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                    GoGlassActionRow(
+                        title = stringResource(R.string.action_qs_network_title),
+                        subtitle = stringResource(R.string.action_qs_network_subtitle),
+                        actionLabel = stringResource(R.string.common_add_tile),
+                        icon = RigIcons.NetworkOffline,
+                        onClick = onAddQuickTile
+                    )
+                }
 
                 if (!rig.hasNotificationPermission) {
                     GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
@@ -570,11 +584,13 @@ private fun NetworkQaSectionIdlePreview() {
                 networkSimulationMode = NetworkSimulationMode.OFF,
                 selectedNetworkProfile = NetworkSimulationMode.OFFLINE_BLACKHOLE
             ),
+            canRequestTiles = true,
             onOpenTargetPicker = {},
             onToggleSimulation = {},
             onSelectProfile = {},
             onOpenCustomThrottle = {},
-            onEnableNotifications = {}
+            onEnableNotifications = {},
+            onAddQuickTile = {}
         )
     }
 }
@@ -593,11 +609,13 @@ private fun NetworkQaSectionActiveThrottlingPreview() {
                     "com.example.wallet"
                 )
             ),
+            canRequestTiles = true,
             onOpenTargetPicker = {},
             onToggleSimulation = {},
             onSelectProfile = {},
             onOpenCustomThrottle = {},
-            onEnableNotifications = {}
+            onEnableNotifications = {},
+            onAddQuickTile = {}
         )
     }
 }
@@ -620,11 +638,13 @@ private fun NetworkQaSectionCustomCeramicPreview() {
                 ),
                 targetNetworkPackages = setOf("com.example.banking.staging")
             ),
+            canRequestTiles = true,
             onOpenTargetPicker = {},
             onToggleSimulation = {},
             onSelectProfile = {},
             onOpenCustomThrottle = {},
-            onEnableNotifications = {}
+            onEnableNotifications = {},
+            onAddQuickTile = {}
         )
     }
 }

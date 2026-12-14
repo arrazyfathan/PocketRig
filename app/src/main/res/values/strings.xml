@@ -109,6 +109,8 @@
     <string name="action_qs_toggle_subtitle">Switch between Pocket Safe and Desk Rig from your notification shade</string>
     <string name="action_qs_cycle_title">Quick Settings: Profile Cycle Tile</string>
     <string name="action_qs_cycle_subtitle">Tap to cycle Pocket Safe → Desk Rig → QA Inspector from Quick Settings</string>
+    <string name="action_qs_network_title">Quick Settings: Network QA Toggle</string>
+    <string name="action_qs_network_subtitle">Toggle your armed network profile ON/OFF from your notification shade</string>
 
     <!-- Inspector Tab -->
     <string name="action_write_settings_title">Allow Modify System Settings</string>
@@ -332,6 +334,8 @@
     <string name="sys_toast_desk_rig_on">Pocket Rig: Desk Rig ON (ADB &amp; Stay Awake)</string>
     <string name="sys_toast_pocket_safe_on">Pocket Rig: Pocket Safe (Banking Ready)</string>
     <string name="sys_toast_profile_active">Pocket Rig: %1$s</string>
+    <string name="sys_toast_network_qa_started">Network QA: %1$s ON (%2$s)</string>
+    <string name="sys_toast_network_qa_stopped">Network QA: Connectivity restored</string>
     <string name="sys_toast_auto_reverted">Pocket Rig: Auto-reverted to Pocket Safe Mode</string>
     <string name="sys_toast_usb_unplugged">Pocket Rig: USB unplugged • Shifted to Pocket Safe</string>
     <string name="sys_toast_widget_needs_adb">Grant one-time ADB permission in Pocket Rig first</string>
@@ -354,6 +358,23 @@
     <string name="qs_tile_cycle_step">Rig Mode (%1$d/3)</string>
     <string name="qs_tile_cycle_state">%1$s, mode %2$d of 3</string>
     <string name="qs_tile_cycle_cd">Pocket Rig Mode, currently %1$s</string>
+    <string name="qs_tile_network_label">Network QA</string>
+    <string name="qs_tile_network_sub_running">%1$s • %2$s</string>
+    <string name="qs_tile_network_sub_idle_ready">Off • %1$s</string>
+    <string name="qs_tile_network_sub_pick_apps">Pick apps</string>
+    <string name="qs_tile_network_sub_allow_vpn">Allow VPN</string>
+    <string name="qs_tile_network_state_running">%1$s active for %2$s</string>
+    <string name="qs_tile_network_state_idle_ready">Off, %1$s ready for %2$s</string>
+    <string name="qs_tile_network_state_pick_apps">No target apps selected</string>
+    <string name="qs_tile_network_state_allow_vpn">VPN permission required</string>
+    <string name="qs_tile_network_cd_running">Network QA, %1$s active for %2$s</string>
+    <string name="qs_tile_network_cd_idle_ready">Network QA, off, %1$s ready for %2$s</string>
+    <string name="qs_tile_network_cd_pick_apps">Network QA, no target apps selected</string>
+    <string name="qs_tile_network_cd_allow_vpn">Network QA, VPN permission required</string>
+    <plurals name="qs_tile_network_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
 
     <!-- Home Screen Widgets & Previews -->
     <string name="widget_tap_grant_adb">Tap to grant one-time ADB setup</string>

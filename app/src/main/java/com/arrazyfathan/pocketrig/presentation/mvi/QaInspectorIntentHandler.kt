@@ -89,6 +89,8 @@ class QaInspectorIntentHandler(
                     sendEffect
                 )
 
+            PocketRigIntent.StartNetworkSimulationFromTile -> handleStartNetworkSimulationFromTile(sendEffect)
+
             is PocketRigIntent.SaveCustomNetworkThrottle ->
                 handleSaveCustomNetworkThrottle(intent.config, intent.activate, sendEffect)
 
@@ -387,6 +389,24 @@ class QaInspectorIntentHandler(
         }
 
         proceedStartNetworkSimulation(mode, sendEffect)
+    }
+
+    private fun handleStartNetworkSimulationFromTile(sendEffect: (PocketRigEffect) -> Unit) {
+        val current = observeRigState.current()
+        if (current.targetNetworkPackages.isEmpty()) {
+            sendEffect(
+                PocketRigEffect.ShowToast(
+                    title = UiText.StringResource(R.string.toast_network_select_app_title),
+                    description = UiText.StringResource(R.string.toast_network_select_app_desc),
+                    tone = RigToastTone.WARNING
+                )
+            )
+            return
+        }
+        val armedMode = current.selectedNetworkProfile.takeIf { it.isActive }
+            ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
+        pendingNetworkMode = armedMode
+        proceedStartNetworkSimulation(armedMode, sendEffect)
     }
 
     private fun handleSaveCustomNetworkThrottle(

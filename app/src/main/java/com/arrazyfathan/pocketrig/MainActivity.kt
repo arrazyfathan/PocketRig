@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.service.quicksettings.TileService
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
@@ -27,12 +28,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -52,6 +55,7 @@ import com.arrazyfathan.pocketrig.presentation.theme.splashThemeRes
 import com.arrazyfathan.pocketrig.presentation.util.readDeviceTelemetry
 import com.arrazyfathan.pocketrig.presentation.util.titleRes
 import com.arrazyfathan.pocketrig.service.DevModeTileService
+import com.arrazyfathan.pocketrig.service.NetworkSimulationTileService
 import com.arrazyfathan.pocketrig.service.ProfileCycleTileService
 import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
@@ -61,6 +65,67 @@ import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
 import java.io.File
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+
+internal sealed interface MainActivityIntentAction {
+    data object None : MainActivityIntentAction
+    data class OpenTab(val tab: RigSectionTab) : MainActivityIntentAction
+    data object OpenNetworkTargetPicker : MainActivityIntentAction
+    data object StartNetworkSimulationFromTile : MainActivityIntentAction
+    data class SwitchProfile(val profile: RigProfile) : MainActivityIntentAction
+}
+
+internal fun resolveMainActivityIntentAction(
+    action: String?,
+    qsTileComponentClassName: String?,
+    hasSecurePermission: Boolean
+): MainActivityIntentAction = when (action) {
+    MainActivity.ACTION_OPEN_INSPECTOR -> MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
+
+    MainActivity.ACTION_OPEN_NETWORK_TARGET_PICKER -> MainActivityIntentAction.OpenNetworkTargetPicker
+
+    MainActivity.ACTION_START_NETWORK_SIMULATION_FROM_TILE ->
+        MainActivityIntentAction.StartNetworkSimulationFromTile
+
+    TileService.ACTION_QS_TILE_PREFERENCES -> {
+        if (qsTileComponentClassName == NetworkSimulationTileService::class.java.name) {
+            MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
+        } else {
+            MainActivityIntentAction.None
+        }
+    }
+
+    MainActivity.ACTION_SWITCH_POCKET_MODE -> {
+        if (hasSecurePermission) {
+            MainActivityIntentAction.SwitchProfile(
+                RigProfile.POCKET_SAFE
+            )
+        } else {
+            MainActivityIntentAction.None
+        }
+    }
+
+    MainActivity.ACTION_SWITCH_DESK_MODE -> {
+        if (hasSecurePermission) {
+            MainActivityIntentAction.SwitchProfile(
+                RigProfile.DESK_RIG
+            )
+        } else {
+            MainActivityIntentAction.None
+        }
+    }
+
+    MainActivity.ACTION_SWITCH_QA_MODE -> {
+        if (hasSecurePermission) {
+            MainActivityIntentAction.SwitchProfile(
+                RigProfile.QA_INSPECTOR
+            )
+        } else {
+            MainActivityIntentAction.None
+        }
+    }
+
+    else -> MainActivityIntentAction.None
+}
 
 class MainActivity : ComponentActivity() {
     private val viewModel: PocketRigViewModel by viewModel()
@@ -148,7 +213,9 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        handleShortcutIntent(intent)
+        if (savedInstanceState == null) {
+            handleShortcutIntent(intent)
+        }
         refreshDeviceTelemetry()
 
         setContent {
@@ -194,6 +261,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleShortcutIntent(intent)
     }
 
@@ -248,30 +316,44 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShortcutIntent(intent: Intent?) {
-        val action = intent?.action ?: return
-        if (action == ACTION_OPEN_INSPECTOR) {
-            viewModel.onIntent(PocketRigIntent.SelectTab(RigSectionTab.INSPECTOR))
-            return
+        val componentName = intent?.let {
+            IntentCompat.getParcelableExtra(it, Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
         }
-        if (!repository.getCurrentState().hasPermission) return
+        val resolvedAction = resolveMainActivityIntentAction(
+            action = intent?.action,
+            qsTileComponentClassName = componentName?.className,
+            hasSecurePermission = repository.getCurrentState().hasPermission
+        )
+        when (resolvedAction) {
+            MainActivityIntentAction.None -> Unit
 
-        val targetProfile =
-            when (action) {
-                ACTION_SWITCH_POCKET_MODE -> RigProfile.POCKET_SAFE
-                ACTION_SWITCH_DESK_MODE -> RigProfile.DESK_RIG
-                ACTION_SWITCH_QA_MODE -> RigProfile.QA_INSPECTOR
-                else -> null
-            } ?: return
+            is MainActivityIntentAction.OpenTab -> {
+                viewModel.onIntent(PocketRigIntent.SelectTab(resolvedAction.tab))
+            }
 
-        repository.applyProfile(targetProfile)
-        ScaleGuardJobService.schedule(this)
-        viewModel.onIntent(PocketRigIntent.Refresh)
-        Toast
-            .makeText(
-                this,
-                getString(R.string.sys_toast_switched_profile, getString(targetProfile.titleRes())),
-                Toast.LENGTH_SHORT
-            ).show()
+            MainActivityIntentAction.OpenNetworkTargetPicker -> {
+                viewModel.onIntent(PocketRigIntent.OpenNetworkTargetPickerFromTile)
+            }
+
+            MainActivityIntentAction.StartNetworkSimulationFromTile -> {
+                viewModel.onIntent(PocketRigIntent.StartNetworkSimulationFromTile)
+            }
+
+            is MainActivityIntentAction.SwitchProfile -> {
+                repository.applyProfile(resolvedAction.profile)
+                ScaleGuardJobService.schedule(this)
+                viewModel.onIntent(PocketRigIntent.Refresh)
+                Toast
+                    .makeText(
+                        this,
+                        getString(
+                            R.string.sys_toast_switched_profile,
+                            getString(resolvedAction.profile.titleRes())
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
+            }
+        }
     }
 
     private fun navigateToHomeScreen() {
@@ -423,26 +505,36 @@ class MainActivity : ComponentActivity() {
             QuickTileType.MODE_SWITCH -> {
                 requestQuickSettingsTile(
                     serviceClass = DevModeTileService::class.java,
-                    label = getString(R.string.qs_tile_toggle_label)
+                    label = getString(R.string.qs_tile_toggle_label),
+                    iconRes = R.drawable.ic_tile
                 )
             }
 
             QuickTileType.PROFILE_CYCLE -> {
                 requestQuickSettingsTile(
                     serviceClass = ProfileCycleTileService::class.java,
-                    label = getString(R.string.qs_tile_cycle_label)
+                    label = getString(R.string.qs_tile_cycle_label),
+                    iconRes = R.drawable.ic_tile
+                )
+            }
+
+            QuickTileType.NETWORK_SIMULATION -> {
+                requestQuickSettingsTile(
+                    serviceClass = NetworkSimulationTileService::class.java,
+                    label = getString(R.string.qs_tile_network_label),
+                    iconRes = R.drawable.ic_tile_network
                 )
             }
         }
     }
 
-    private fun requestQuickSettingsTile(serviceClass: Class<*>, label: String) {
+    private fun requestQuickSettingsTile(serviceClass: Class<*>, label: String, @DrawableRes iconRes: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val statusBarManager = getSystemService(StatusBarManager::class.java) ?: return
             statusBarManager.requestAddTileService(
                 ComponentName(this, serviceClass),
                 label,
-                Icon.createWithResource(this, R.drawable.ic_tile),
+                Icon.createWithResource(this, iconRes),
                 ContextCompat.getMainExecutor(this)
             ) { resultCode ->
                 if (resultCode == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
@@ -473,6 +565,9 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SWITCH_DESK_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_DESK_MODE"
         const val ACTION_SWITCH_QA_MODE = "com.arrazyfathan.pocketrig.action.SWITCH_QA_MODE"
         const val ACTION_OPEN_INSPECTOR = "com.arrazyfathan.pocketrig.action.OPEN_INSPECTOR"
+        const val ACTION_OPEN_NETWORK_TARGET_PICKER = "com.arrazyfathan.pocketrig.action.OPEN_NETWORK_TARGET_PICKER"
+        const val ACTION_START_NETWORK_SIMULATION_FROM_TILE =
+            "com.arrazyfathan.pocketrig.action.START_NETWORK_SIMULATION_FROM_TILE"
         private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     }
 }

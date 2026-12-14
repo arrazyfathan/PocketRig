@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.arrazyfathan.pocketrig.R
 import com.arrazyfathan.pocketrig.data.system.SystemSettingsDataSource
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
+import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
 import com.arrazyfathan.pocketrig.domain.model.RigState
 import com.arrazyfathan.pocketrig.domain.model.RigToastPosition
 import com.arrazyfathan.pocketrig.domain.repository.PocketRigRepository
@@ -127,6 +128,13 @@ class PocketRigViewModel(
         when (intent) {
             PocketRigIntent.OpenTargetAppPicker -> handleOpenTargetAppPicker(pendingStart = false)
 
+            PocketRigIntent.OpenNetworkTargetPickerFromTile -> {
+                _uiState.update { current -> current.copy(selectedTab = RigSectionTab.INSPECTOR) }
+                handleOpenTargetAppPicker(pendingStart = true)
+            }
+
+            PocketRigIntent.StartNetworkSimulationFromTile -> handleStartNetworkSimulationFromTile()
+
             PocketRigIntent.DismissTargetAppPicker -> handleDismissTargetAppPicker()
 
             PocketRigIntent.OpenCustomNetworkThrottle -> {
@@ -175,6 +183,19 @@ class PocketRigViewModel(
             else -> return false
         }
         return true
+    }
+
+    private fun handleStartNetworkSimulationFromTile() {
+        _uiState.update { current -> current.copy(selectedTab = RigSectionTab.INSPECTOR) }
+        if (observeRigState.current().targetNetworkPackages.isEmpty()) {
+            handleOpenTargetAppPicker(pendingStart = true)
+        } else {
+            qaInspectorHandler.handle(
+                PocketRigIntent.StartNetworkSimulationFromTile,
+                ::withSecurePermission,
+                ::sendEffect
+            )
+        }
     }
 
     private fun handleDismissTargetAppPicker() {

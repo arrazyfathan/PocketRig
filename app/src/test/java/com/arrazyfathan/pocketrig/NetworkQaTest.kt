@@ -325,6 +325,64 @@ class NetworkQaTest {
         assertEquals(NetworkSimulationMode.CUSTOM, repo.getCurrentState().networkSimulationMode)
     }
 
+    @Test
+    fun `StartNetworkSimulationFromTile skips notification prompt and requests VPN consent`() {
+        val repo = FakePocketRigRepository(
+            initialState = RigState(
+                hasNotificationPermission = false,
+                selectedNetworkProfile = NetworkSimulationMode.SLOW_3G,
+                targetNetworkPackages = setOf("com.example.app")
+            ),
+            vpnConsentNeeded = true
+        )
+        val handler = createHandler(repo)
+        val effects = mutableListOf<PocketRigEffect>()
+
+        handler.handle(
+            intent = PocketRigIntent.StartNetworkSimulationFromTile,
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(listOf(PocketRigEffect.RequestVpnConsent), effects)
+
+        repo.vpnConsentNeeded = false
+        effects.clear()
+        handler.handle(
+            intent = PocketRigIntent.OnVpnConsentResult(granted = true),
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(NetworkSimulationMode.SLOW_3G, repo.getCurrentState().networkSimulationMode)
+        val toast = effects.single() as PocketRigEffect.ShowToast
+        assertEquals(R.string.toast_network_throttle_on_title, (toast.title as UiText.StringResource).resId)
+    }
+
+    @Test
+    fun `StartNetworkSimulationFromTile starts armed profile immediately when VPN consent is already granted`() {
+        val repo = FakePocketRigRepository(
+            initialState = RigState(
+                hasNotificationPermission = false,
+                selectedNetworkProfile = NetworkSimulationMode.EDGE_2G,
+                targetNetworkPackages = setOf("com.example.app")
+            ),
+            vpnConsentNeeded = false
+        )
+        val handler = createHandler(repo)
+        val effects = mutableListOf<PocketRigEffect>()
+
+        handler.handle(
+            intent = PocketRigIntent.StartNetworkSimulationFromTile,
+            withSecurePermission = { it() },
+            sendEffect = { effects.add(it) }
+        )
+
+        assertEquals(NetworkSimulationMode.EDGE_2G, repo.getCurrentState().networkSimulationMode)
+        val toast = effects.single() as PocketRigEffect.ShowToast
+        assertEquals(R.string.toast_network_throttle_on_title, (toast.title as UiText.StringResource).resId)
+    }
+
     private fun createHandler(repo: FakePocketRigRepository): QaInspectorIntentHandler = QaInspectorIntentHandler(
         observeRigState = ObserveRigStateUseCase(repo),
         updateQaInspector = UpdateQaInspectorUseCase(repo),

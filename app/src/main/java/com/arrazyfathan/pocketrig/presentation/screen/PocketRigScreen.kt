@@ -1048,6 +1048,7 @@ private fun ActiveTabSectionContent(
             RigSectionTab.INSPECTOR -> {
                 InspectorTabContent(
                     rig = rig,
+                    canRequestTiles = state.canRequestQuickSettingsTile,
                     fontScalePresets = state.fontScalePresets,
                     supportsBoldText = state.supportsBoldText,
                     deviceTelemetry = state.deviceTelemetry,
@@ -1340,6 +1341,17 @@ private fun WorkstationTabContent(
                                 onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.PROFILE_CYCLE))
                             }
                         )
+                        GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                        GoGlassActionRow(
+                            title = stringResource(R.string.action_qs_network_title),
+                            subtitle = stringResource(R.string.action_qs_network_subtitle),
+                            actionLabel = stringResource(R.string.common_add_tile),
+                            icon = RigIcons.NetworkOffline,
+                            onClick = {
+                                onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.NETWORK_SIMULATION))
+                            }
+                        )
                     }
                 }
             }
@@ -1350,6 +1362,7 @@ private fun WorkstationTabContent(
 @Composable
 private fun InspectorTabContent(
     rig: RigState,
+    canRequestTiles: Boolean,
     fontScalePresets: List<Float>,
     supportsBoldText: Boolean,
     deviceTelemetry: DeviceTelemetry?,
@@ -1498,11 +1511,13 @@ private fun InspectorTabContent(
             rightColumn = {
                 NetworkQaSection(
                     rig = rig,
+                    canRequestTiles = canRequestTiles,
                     onOpenTargetPicker = { onIntent(PocketRigIntent.OpenTargetAppPicker) },
                     onToggleSimulation = { onIntent(PocketRigIntent.SetNetworkSimulationEnabled(it)) },
                     onSelectProfile = { onIntent(PocketRigIntent.SelectNetworkProfile(it)) },
                     onOpenCustomThrottle = { onIntent(PocketRigIntent.OpenCustomNetworkThrottle) },
-                    onEnableNotifications = { onIntent(PocketRigIntent.RequestNotificationPermission) }
+                    onEnableNotifications = { onIntent(PocketRigIntent.RequestNotificationPermission) },
+                    onAddQuickTile = { onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.NETWORK_SIMULATION)) }
                 )
 
                 Text(

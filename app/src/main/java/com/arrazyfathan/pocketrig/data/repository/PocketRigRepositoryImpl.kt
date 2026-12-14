@@ -348,7 +348,7 @@ class PocketRigRepositoryImpl(
                 )
             }
         }
-        refresh()
+        syncAndRefresh()
     }
 
     override fun setSelectedNetworkProfile(mode: NetworkSimulationMode) {

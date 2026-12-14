@@ -22,7 +22,8 @@ import com.arrazyfathan.pocketrig.presentation.util.UiText
 
 enum class QuickTileType {
     MODE_SWITCH,
-    PROFILE_CYCLE
+    PROFILE_CYCLE,
+    NETWORK_SIMULATION
 }
 
 enum class WidgetPinType {
@@ -98,6 +99,8 @@ sealed interface PocketRigIntent {
 
     // Network QA Intents
     data object OpenTargetAppPicker : PocketRigIntent
+    data object OpenNetworkTargetPickerFromTile : PocketRigIntent
+    data object StartNetworkSimulationFromTile : PocketRigIntent
     data object DismissTargetAppPicker : PocketRigIntent
     data class ToggleTargetNetworkPackage(val packageName: String) : PocketRigIntent
     data object ClearTargetNetworkPackages : PocketRigIntent
