@@ -100,9 +100,10 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 - **Pocket Rig Switcher Widget (`4×2`)** (`PocketRigAppWidget`): Full-featured Jetpack Glance widget matching the in-app design system with a live 3-mode pill switcher (`Pocket` | `Desk` | `QA`), live mode description, and a 1-tap animation speed toggle (`0.5x` / `1.0x` / `2.0x`).
 - **Pocket Rig Circle Widget (`2×2`)** (`PocketRigCircleWidget`): Minimal circular 1-tap widget with 3 mode-indicator dots that cycles through `Pocket → Desk → QA`.
 - **Custom RemoteViews Previews**: Both widgets ship with `android:previewLayout` XML previews (`widget_preview_switcher.xml`, `widget_preview_circle.xml`) matching the live widget layouts.
-- **Dual Quick Settings Tiles** (with live state labels & Android 14+ `TOGGLEABLE_TILE` metadata):
+- **Three Quick Settings Tiles** (with live state labels & Android 14+ `TOGGLEABLE_TILE` metadata):
   - **Pocket Rig** (`DevModeTileService`): 1-tap toggle between **Pocket Safe** (`Safe • Dev OFF`) and **Desk Rig** (`Desk • ADB ON`).
   - **Rig Mode** (`ProfileCycleTileService`): Cycles through `Rig Mode (1/3)` (*Pocket Safe*), `Rig Mode (2/3)` (*Desk Rig*), and `Rig Mode (3/3)` (*QA Inspector*).
+  - **Network QA** (`NetworkSimulationTileService`): 1-tap binary ON/OFF toggle for the armed per-app Network Simulation profile (**Offline**, **2G**, **Slow 3G**, **Flaky**, or **Custom**) directly from the notification shade with zero ADB requirement.
 - **Launcher App Shortcuts** (`shortcuts.xml`): Long-press the launcher icon for direct **Pocket Safe**, **Desk Rig**, or **QA Inspector** actions, each with its own dedicated vector icon.
 
 ### 4. Themes, Surface Effects, App Icons & Design System
@@ -330,7 +331,8 @@ pocket-rig/
 │   ├── v1.4.0.md
 │   ├── v1.5.0.md
 │   ├── v1.6.0.md
-│   └── v1.7.0.md
+│   ├── v1.7.0.md
+│   └── v1.8.0.md
 ├── version.properties                               # Semantic Versioning source of truth
 ├── build.gradle.kts
 ├── settings.gradle.kts
@@ -435,6 +437,7 @@ pocket-rig/
         │   │   │   ├── UsbDisconnectReceiver.kt     # Auto-shield on USB unplug
         │   │   │   ├── DevModeTileService.kt        # Quick Settings Pocket/Desk toggle tile
         │   │   │   ├── ProfileCycleTileService.kt   # Quick Settings 3-mode cycle tile
+        │   │   │   ├── NetworkSimulationTileService.kt # Quick Settings Network QA ON/OFF tile
         │   │   │   └── SurfaceSyncNotifier.kt       # Syncs both Glance widgets & QS tiles
         │   │   └── widget/
         │   │       ├── PocketRigAppWidget.kt        # 4x2 Switcher Glance widget
@@ -455,6 +458,7 @@ pocket-rig/
             ├── DeviceTelemetryTest.kt               # Breakpoints, density buckets & Markdown formatter tests
             ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification
             ├── NetworkQaTest.kt                     # Network QA profiles, consent & auto-reset tests
+            ├── NetworkSimulationTileTest.kt         # Network QA Quick Settings tile & deep-link tests
             ├── NetworkThrottlerTest.kt              # TokenBucket, NetworkShaper & IpPacketCodec tests
             ├── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
             ├── RigColorVisionModeTest.kt            # Color Vision Simulator daltonizer mapping tests
