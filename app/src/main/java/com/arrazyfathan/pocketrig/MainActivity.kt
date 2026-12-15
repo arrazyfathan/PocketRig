@@ -40,6 +40,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arrazyfathan.pocketrig.domain.model.NetworkSimulationMode
 import com.arrazyfathan.pocketrig.domain.model.RigColorTheme
 import com.arrazyfathan.pocketrig.domain.model.RigProfile
 import com.arrazyfathan.pocketrig.domain.model.RigSectionTab
@@ -61,6 +62,7 @@ import com.arrazyfathan.pocketrig.service.ScaleGuardJobService
 import com.arrazyfathan.pocketrig.service.SurfaceSyncNotifier
 import com.arrazyfathan.pocketrig.service.UsbDisconnectReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigCircleWidgetReceiver
+import com.arrazyfathan.pocketrig.widget.PocketRigNetworkWidgetReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
 import java.io.File
 import org.koin.android.ext.android.inject
@@ -69,62 +71,76 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 internal sealed interface MainActivityIntentAction {
     data object None : MainActivityIntentAction
     data class OpenTab(val tab: RigSectionTab) : MainActivityIntentAction
-    data object OpenNetworkTargetPicker : MainActivityIntentAction
-    data object StartNetworkSimulationFromTile : MainActivityIntentAction
+    data class OpenNetworkTargetPicker(
+        val preselectedMode: NetworkSimulationMode? = null,
+        val autoStart: Boolean = true
+    ) : MainActivityIntentAction
+    data class StartNetworkSimulationFromTile(val preselectedMode: NetworkSimulationMode? = null) :
+        MainActivityIntentAction
     data class SwitchProfile(val profile: RigProfile) : MainActivityIntentAction
 }
 
 internal fun resolveMainActivityIntentAction(
     action: String?,
     qsTileComponentClassName: String?,
-    hasSecurePermission: Boolean
-): MainActivityIntentAction = when (action) {
-    MainActivity.ACTION_OPEN_INSPECTOR -> MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
+    hasSecurePermission: Boolean,
+    requestedNetworkModeKey: String? = null,
+    autoStartAfterPick: Boolean = true
+): MainActivityIntentAction {
+    val parsedMode = requestedNetworkModeKey
+        ?.let { NetworkSimulationMode.fromKey(it) }
+        ?.takeIf { it.isActive }
+    return when (action) {
+        MainActivity.ACTION_OPEN_INSPECTOR -> MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
 
-    MainActivity.ACTION_OPEN_NETWORK_TARGET_PICKER -> MainActivityIntentAction.OpenNetworkTargetPicker
+        MainActivity.ACTION_OPEN_NETWORK_TARGET_PICKER -> MainActivityIntentAction.OpenNetworkTargetPicker(
+            preselectedMode = parsedMode,
+            autoStart = autoStartAfterPick
+        )
 
-    MainActivity.ACTION_START_NETWORK_SIMULATION_FROM_TILE ->
-        MainActivityIntentAction.StartNetworkSimulationFromTile
+        MainActivity.ACTION_START_NETWORK_SIMULATION_FROM_TILE ->
+            MainActivityIntentAction.StartNetworkSimulationFromTile(preselectedMode = parsedMode)
 
-    TileService.ACTION_QS_TILE_PREFERENCES -> {
-        if (qsTileComponentClassName == NetworkSimulationTileService::class.java.name) {
-            MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
-        } else {
-            MainActivityIntentAction.None
+        TileService.ACTION_QS_TILE_PREFERENCES -> {
+            if (qsTileComponentClassName == NetworkSimulationTileService::class.java.name) {
+                MainActivityIntentAction.OpenTab(RigSectionTab.INSPECTOR)
+            } else {
+                MainActivityIntentAction.None
+            }
         }
-    }
 
-    MainActivity.ACTION_SWITCH_POCKET_MODE -> {
-        if (hasSecurePermission) {
-            MainActivityIntentAction.SwitchProfile(
-                RigProfile.POCKET_SAFE
-            )
-        } else {
-            MainActivityIntentAction.None
+        MainActivity.ACTION_SWITCH_POCKET_MODE -> {
+            if (hasSecurePermission) {
+                MainActivityIntentAction.SwitchProfile(
+                    RigProfile.POCKET_SAFE
+                )
+            } else {
+                MainActivityIntentAction.None
+            }
         }
-    }
 
-    MainActivity.ACTION_SWITCH_DESK_MODE -> {
-        if (hasSecurePermission) {
-            MainActivityIntentAction.SwitchProfile(
-                RigProfile.DESK_RIG
-            )
-        } else {
-            MainActivityIntentAction.None
+        MainActivity.ACTION_SWITCH_DESK_MODE -> {
+            if (hasSecurePermission) {
+                MainActivityIntentAction.SwitchProfile(
+                    RigProfile.DESK_RIG
+                )
+            } else {
+                MainActivityIntentAction.None
+            }
         }
-    }
 
-    MainActivity.ACTION_SWITCH_QA_MODE -> {
-        if (hasSecurePermission) {
-            MainActivityIntentAction.SwitchProfile(
-                RigProfile.QA_INSPECTOR
-            )
-        } else {
-            MainActivityIntentAction.None
+        MainActivity.ACTION_SWITCH_QA_MODE -> {
+            if (hasSecurePermission) {
+                MainActivityIntentAction.SwitchProfile(
+                    RigProfile.QA_INSPECTOR
+                )
+            } else {
+                MainActivityIntentAction.None
+            }
         }
-    }
 
-    else -> MainActivityIntentAction.None
+        else -> MainActivityIntentAction.None
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -322,7 +338,9 @@ class MainActivity : ComponentActivity() {
         val resolvedAction = resolveMainActivityIntentAction(
             action = intent?.action,
             qsTileComponentClassName = componentName?.className,
-            hasSecurePermission = repository.getCurrentState().hasPermission
+            hasSecurePermission = repository.getCurrentState().hasPermission,
+            requestedNetworkModeKey = intent?.getStringExtra(EXTRA_NETWORK_MODE),
+            autoStartAfterPick = intent?.getBooleanExtra(EXTRA_AUTO_START_AFTER_PICK, true) ?: true
         )
         when (resolvedAction) {
             MainActivityIntentAction.None -> Unit
@@ -331,12 +349,21 @@ class MainActivity : ComponentActivity() {
                 viewModel.onIntent(PocketRigIntent.SelectTab(resolvedAction.tab))
             }
 
-            MainActivityIntentAction.OpenNetworkTargetPicker -> {
-                viewModel.onIntent(PocketRigIntent.OpenNetworkTargetPickerFromTile)
+            is MainActivityIntentAction.OpenNetworkTargetPicker -> {
+                viewModel.onIntent(
+                    PocketRigIntent.OpenNetworkTargetPickerFromTile(
+                        preselectedMode = resolvedAction.preselectedMode,
+                        autoStart = resolvedAction.autoStart
+                    )
+                )
             }
 
-            MainActivityIntentAction.StartNetworkSimulationFromTile -> {
-                viewModel.onIntent(PocketRigIntent.StartNetworkSimulationFromTile)
+            is MainActivityIntentAction.StartNetworkSimulationFromTile -> {
+                viewModel.onIntent(
+                    PocketRigIntent.StartNetworkSimulationFromTile(
+                        preselectedMode = resolvedAction.preselectedMode
+                    )
+                )
             }
 
             is MainActivityIntentAction.SwitchProfile -> {
@@ -377,6 +404,7 @@ class MainActivity : ComponentActivity() {
             when (type) {
                 WidgetPinType.SWITCHER -> PocketRigWidgetReceiver::class.java
                 WidgetPinType.CIRCLE -> PocketRigCircleWidgetReceiver::class.java
+                WidgetPinType.NETWORK_SIMULATION -> PocketRigNetworkWidgetReceiver::class.java
             }
         val provider = ComponentName(this, receiverClass)
         if (appWidgetManager.isRequestPinAppWidgetSupported) {
@@ -568,6 +596,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_NETWORK_TARGET_PICKER = "com.arrazyfathan.pocketrig.action.OPEN_NETWORK_TARGET_PICKER"
         const val ACTION_START_NETWORK_SIMULATION_FROM_TILE =
             "com.arrazyfathan.pocketrig.action.START_NETWORK_SIMULATION_FROM_TILE"
+        const val EXTRA_NETWORK_MODE = "com.arrazyfathan.pocketrig.extra.NETWORK_MODE"
+        const val EXTRA_AUTO_START_AFTER_PICK = "com.arrazyfathan.pocketrig.extra.AUTO_START_AFTER_PICK"
         private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     }
 }

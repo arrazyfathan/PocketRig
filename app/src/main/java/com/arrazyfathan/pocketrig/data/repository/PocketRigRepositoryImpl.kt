@@ -371,7 +371,7 @@ class PocketRigRepositoryImpl(
     override fun setCustomNetworkThrottle(config: NetworkThrottleConfig) {
         val sanitized = config.sanitized()
         prefs.customNetworkThrottle = sanitized
-        refresh()
+        syncAndRefresh()
     }
 
     override fun needsVpnConsent(): Boolean = VpnService.prepare(context) != null

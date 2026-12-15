@@ -1317,6 +1317,15 @@ private fun WorkstationTabContent(
                         icon = RigIcons.CircleWidget,
                         onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.CIRCLE)) }
                     )
+                    GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                    GoGlassActionRow(
+                        title = stringResource(R.string.action_network_widget_title),
+                        subtitle = stringResource(R.string.action_network_widget_subtitle),
+                        actionLabel = stringResource(R.string.common_add),
+                        icon = RigIcons.NetworkWidget,
+                        onClick = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.NETWORK_SIMULATION)) }
+                    )
 
                     if (canRequestTiles) {
                         GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
@@ -1517,6 +1526,7 @@ private fun InspectorTabContent(
                     onSelectProfile = { onIntent(PocketRigIntent.SelectNetworkProfile(it)) },
                     onOpenCustomThrottle = { onIntent(PocketRigIntent.OpenCustomNetworkThrottle) },
                     onEnableNotifications = { onIntent(PocketRigIntent.RequestNotificationPermission) },
+                    onAddWidget = { onIntent(PocketRigIntent.RequestPinWidget(WidgetPinType.NETWORK_SIMULATION)) },
                     onAddQuickTile = { onIntent(PocketRigIntent.RequestQuickTile(QuickTileType.NETWORK_SIMULATION)) }
                 )
 

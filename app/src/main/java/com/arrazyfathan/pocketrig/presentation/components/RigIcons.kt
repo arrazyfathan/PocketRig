@@ -1120,6 +1120,47 @@ object RigIcons {
             }
         }
     }
+
+    /** Add Network QA Widget (4x2): rounded widget card with signal bars & mode pill */
+    val NetworkWidget: ImageVector by lazy {
+        icon("NetworkWidget") {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                // Outer 4x2 widget card frame
+                moveTo(5.5f, 4.5f)
+                horizontalLineTo(18.5f)
+                arcTo(2.5f, 2.5f, 0f, false, true, 21f, 7f)
+                verticalLineTo(17f)
+                arcTo(2.5f, 2.5f, 0f, false, true, 18.5f, 19.5f)
+                horizontalLineTo(5.5f)
+                arcTo(2.5f, 2.5f, 0f, false, true, 3f, 17f)
+                verticalLineTo(7f)
+                arcTo(2.5f, 2.5f, 0f, false, true, 5.5f, 4.5f)
+                close()
+                // Bottom 5-mode pill track line
+                moveTo(6.5f, 15.5f)
+                horizontalLineTo(17.5f)
+                // Signal bars inside top deck
+                moveTo(7.5f, 11.5f)
+                verticalLineTo(10.2f)
+                moveTo(11f, 11.5f)
+                verticalLineTo(8.8f)
+                moveTo(14.5f, 11.5f)
+                verticalLineTo(7.8f)
+            }
+            path(fill = stroke) {
+                // Active status indicator dot
+                moveTo(17.5f, 8.2f)
+                arcTo(1.2f, 1.2f, 0f, true, true, 17.5f, 10.6f)
+                arcTo(1.2f, 1.2f, 0f, true, true, 17.5f, 8.2f)
+                close()
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true, widthDp = 420, name = "RigIcons · Full 24dp Catalog")
@@ -1165,7 +1206,8 @@ private fun RigIconsCatalogPreview() {
         "TargetApps" to RigIcons.TargetApps,
         "Search" to RigIcons.Search,
         "Close" to RigIcons.Close,
-        "Bell" to RigIcons.Bell
+        "Bell" to RigIcons.Bell,
+        "NetWidget" to RigIcons.NetworkWidget
     )
 
     ComponentPreviewCanvas(colorTheme = RigColorTheme.COBALT) {

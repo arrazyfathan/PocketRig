@@ -63,6 +63,7 @@ internal fun NetworkQaSection(
     onSelectProfile: (NetworkSimulationMode) -> Unit,
     onOpenCustomThrottle: () -> Unit,
     onEnableNotifications: () -> Unit,
+    onAddWidget: () -> Unit,
     onAddQuickTile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -219,6 +220,16 @@ internal fun NetworkQaSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.onCanvasSecondary,
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 16.dp)
+                )
+
+                GoDashedDivider(modifier = Modifier.padding(horizontal = 18.dp))
+
+                GoGlassActionRow(
+                    title = stringResource(R.string.action_network_widget_title),
+                    subtitle = stringResource(R.string.action_network_widget_subtitle),
+                    actionLabel = stringResource(R.string.common_add),
+                    icon = RigIcons.NetworkWidget,
+                    onClick = onAddWidget
                 )
 
                 if (canRequestTiles) {
@@ -590,6 +601,7 @@ private fun NetworkQaSectionIdlePreview() {
             onSelectProfile = {},
             onOpenCustomThrottle = {},
             onEnableNotifications = {},
+            onAddWidget = {},
             onAddQuickTile = {}
         )
     }
@@ -615,6 +627,7 @@ private fun NetworkQaSectionActiveThrottlingPreview() {
             onSelectProfile = {},
             onOpenCustomThrottle = {},
             onEnableNotifications = {},
+            onAddWidget = {},
             onAddQuickTile = {}
         )
     }
@@ -644,6 +657,7 @@ private fun NetworkQaSectionCustomCeramicPreview() {
             onSelectProfile = {},
             onOpenCustomThrottle = {},
             onEnableNotifications = {},
+            onAddWidget = {},
             onAddQuickTile = {}
         )
     }

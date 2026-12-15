@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.service.quicksettings.TileService
 import com.arrazyfathan.pocketrig.widget.PocketRigCircleWidgetReceiver
+import com.arrazyfathan.pocketrig.widget.PocketRigNetworkWidgetReceiver
 import com.arrazyfathan.pocketrig.widget.PocketRigWidgetReceiver
 
 object SurfaceSyncNotifier {
@@ -31,6 +32,11 @@ object SurfaceSyncNotifier {
                 action = PocketRigWidgetReceiver.ACTION_REFRESH_WIDGET
             }
             context.sendBroadcast(circleIntent)
+
+            val networkIntent = Intent(context, PocketRigNetworkWidgetReceiver::class.java).apply {
+                action = PocketRigWidgetReceiver.ACTION_REFRESH_WIDGET
+            }
+            context.sendBroadcast(networkIntent)
         } catch (_: Exception) {
             // Ignore tile/widget refresh broadcast failures in restricted contexts
         }

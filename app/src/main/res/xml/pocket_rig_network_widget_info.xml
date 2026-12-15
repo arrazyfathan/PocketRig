@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_network_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="@dimen/widget_min_width"
+    android:minHeight="@dimen/widget_network_min_height"
+    android:minResizeWidth="@dimen/widget_network_min_resize_width"
+    android:minResizeHeight="@dimen/widget_min_resize_height"
+    android:previewImage="@drawable/widget_preview_network"
+    android:previewLayout="@layout/widget_preview_network"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

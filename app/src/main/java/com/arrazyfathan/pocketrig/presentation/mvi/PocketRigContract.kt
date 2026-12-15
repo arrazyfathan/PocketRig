@@ -28,7 +28,8 @@ enum class QuickTileType {
 
 enum class WidgetPinType {
     SWITCHER,
-    CIRCLE
+    CIRCLE,
+    NETWORK_SIMULATION
 }
 
 @Immutable
@@ -99,8 +100,11 @@ sealed interface PocketRigIntent {
 
     // Network QA Intents
     data object OpenTargetAppPicker : PocketRigIntent
-    data object OpenNetworkTargetPickerFromTile : PocketRigIntent
-    data object StartNetworkSimulationFromTile : PocketRigIntent
+    data class OpenNetworkTargetPickerFromTile(
+        val preselectedMode: NetworkSimulationMode? = null,
+        val autoStart: Boolean = true
+    ) : PocketRigIntent
+    data class StartNetworkSimulationFromTile(val preselectedMode: NetworkSimulationMode? = null) : PocketRigIntent
     data object DismissTargetAppPicker : PocketRigIntent
     data class ToggleTargetNetworkPackage(val packageName: String) : PocketRigIntent
     data object ClearTargetNetworkPackages : PocketRigIntent

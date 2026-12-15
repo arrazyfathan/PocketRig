@@ -4,4 +4,6 @@
     <dimen name="widget_min_height">110dp</dimen>
     <dimen name="widget_min_resize_width">140dp</dimen>
     <dimen name="widget_min_resize_height">80dp</dimen>
+    <dimen name="widget_network_min_height">180dp</dimen>
+    <dimen name="widget_network_min_resize_width">104dp</dimen>
 </resources>

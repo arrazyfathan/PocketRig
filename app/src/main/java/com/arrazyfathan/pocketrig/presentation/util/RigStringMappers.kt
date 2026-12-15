@@ -139,6 +139,16 @@ fun NetworkSimulationMode.shortLabelRes(): Int = when (this) {
 }
 
 @StringRes
+fun NetworkSimulationMode.widgetPillLabelRes(): Int = when (this) {
+    NetworkSimulationMode.OFF -> R.string.network_mode_off
+    NetworkSimulationMode.OFFLINE_BLACKHOLE -> R.string.network_mode_offline
+    NetworkSimulationMode.EDGE_2G -> R.string.network_mode_edge_2g
+    NetworkSimulationMode.SLOW_3G -> R.string.network_mode_3g_short
+    NetworkSimulationMode.FLAKY_MOBILE -> R.string.network_mode_flaky
+    NetworkSimulationMode.CUSTOM -> R.string.network_mode_custom
+}
+
+@StringRes
 fun NetworkSimulationMode.titleRes(): Int = when (this) {
     NetworkSimulationMode.OFF -> R.string.network_mode_off
     NetworkSimulationMode.OFFLINE_BLACKHOLE -> R.string.control_network_offline_title

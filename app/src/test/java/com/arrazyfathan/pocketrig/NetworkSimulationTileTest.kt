@@ -212,7 +212,7 @@ class NetworkSimulationTileTest {
         )
 
         assertEquals(
-            MainActivityIntentAction.OpenNetworkTargetPicker,
+            MainActivityIntentAction.OpenNetworkTargetPicker(),
             resolveMainActivityIntentAction(
                 action = MainActivity.ACTION_OPEN_NETWORK_TARGET_PICKER,
                 qsTileComponentClassName = null,
@@ -221,7 +221,7 @@ class NetworkSimulationTileTest {
         )
 
         assertEquals(
-            MainActivityIntentAction.StartNetworkSimulationFromTile,
+            MainActivityIntentAction.StartNetworkSimulationFromTile(),
             resolveMainActivityIntentAction(
                 action = MainActivity.ACTION_START_NETWORK_SIMULATION_FROM_TILE,
                 qsTileComponentClassName = null,

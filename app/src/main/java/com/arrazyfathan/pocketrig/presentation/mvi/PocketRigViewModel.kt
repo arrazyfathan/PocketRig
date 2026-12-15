@@ -128,12 +128,9 @@ class PocketRigViewModel(
         when (intent) {
             PocketRigIntent.OpenTargetAppPicker -> handleOpenTargetAppPicker(pendingStart = false)
 
-            PocketRigIntent.OpenNetworkTargetPickerFromTile -> {
-                _uiState.update { current -> current.copy(selectedTab = RigSectionTab.INSPECTOR) }
-                handleOpenTargetAppPicker(pendingStart = true)
-            }
+            is PocketRigIntent.OpenNetworkTargetPickerFromTile -> handleOpenNetworkTargetPickerFromTile(intent)
 
-            PocketRigIntent.StartNetworkSimulationFromTile -> handleStartNetworkSimulationFromTile()
+            is PocketRigIntent.StartNetworkSimulationFromTile -> handleStartNetworkSimulationFromTile(intent)
 
             PocketRigIntent.DismissTargetAppPicker -> handleDismissTargetAppPicker()
 
@@ -185,13 +182,24 @@ class PocketRigViewModel(
         return true
     }
 
-    private fun handleStartNetworkSimulationFromTile() {
+    private fun handleOpenNetworkTargetPickerFromTile(intent: PocketRigIntent.OpenNetworkTargetPickerFromTile) {
+        intent.preselectedMode?.takeIf { it.isActive }?.let { mode ->
+            repository.setSelectedNetworkProfile(mode)
+        }
+        _uiState.update { current -> current.copy(selectedTab = RigSectionTab.INSPECTOR) }
+        handleOpenTargetAppPicker(pendingStart = intent.autoStart)
+    }
+
+    private fun handleStartNetworkSimulationFromTile(intent: PocketRigIntent.StartNetworkSimulationFromTile) {
+        intent.preselectedMode?.takeIf { it.isActive }?.let { mode ->
+            repository.setSelectedNetworkProfile(mode)
+        }
         _uiState.update { current -> current.copy(selectedTab = RigSectionTab.INSPECTOR) }
         if (observeRigState.current().targetNetworkPackages.isEmpty()) {
             handleOpenTargetAppPicker(pendingStart = true)
         } else {
             qaInspectorHandler.handle(
-                PocketRigIntent.StartNetworkSimulationFromTile,
+                intent,
                 ::withSecurePermission,
                 ::sendEffect
             )

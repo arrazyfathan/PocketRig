@@ -339,7 +339,7 @@ class NetworkQaTest {
         val effects = mutableListOf<PocketRigEffect>()
 
         handler.handle(
-            intent = PocketRigIntent.StartNetworkSimulationFromTile,
+            intent = PocketRigIntent.StartNetworkSimulationFromTile(),
             withSecurePermission = { it() },
             sendEffect = { effects.add(it) }
         )
@@ -373,7 +373,7 @@ class NetworkQaTest {
         val effects = mutableListOf<PocketRigEffect>()
 
         handler.handle(
-            intent = PocketRigIntent.StartNetworkSimulationFromTile,
+            intent = PocketRigIntent.StartNetworkSimulationFromTile(),
             withSecurePermission = { it() },
             sendEffect = { effects.add(it) }
         )

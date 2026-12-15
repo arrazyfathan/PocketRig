@@ -89,7 +89,8 @@ class QaInspectorIntentHandler(
                     sendEffect
                 )
 
-            PocketRigIntent.StartNetworkSimulationFromTile -> handleStartNetworkSimulationFromTile(sendEffect)
+            is PocketRigIntent.StartNetworkSimulationFromTile ->
+                handleStartNetworkSimulationFromTile(intent.preselectedMode, sendEffect)
 
             is PocketRigIntent.SaveCustomNetworkThrottle ->
                 handleSaveCustomNetworkThrottle(intent.config, intent.activate, sendEffect)
@@ -391,7 +392,10 @@ class QaInspectorIntentHandler(
         proceedStartNetworkSimulation(mode, sendEffect)
     }
 
-    private fun handleStartNetworkSimulationFromTile(sendEffect: (PocketRigEffect) -> Unit) {
+    private fun handleStartNetworkSimulationFromTile(
+        preselectedMode: NetworkSimulationMode?,
+        sendEffect: (PocketRigEffect) -> Unit
+    ) {
         val current = observeRigState.current()
         if (current.targetNetworkPackages.isEmpty()) {
             sendEffect(
@@ -403,7 +407,8 @@ class QaInspectorIntentHandler(
             )
             return
         }
-        val armedMode = current.selectedNetworkProfile.takeIf { it.isActive }
+        val armedMode = preselectedMode?.takeIf { it.isActive }
+            ?: current.selectedNetworkProfile.takeIf { it.isActive }
             ?: NetworkSimulationMode.OFFLINE_BLACKHOLE
         pendingNetworkMode = armedMode
         proceedStartNetworkSimulation(armedMode, sendEffect)
