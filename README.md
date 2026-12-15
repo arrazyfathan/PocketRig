@@ -99,7 +99,8 @@ When your daily phone doubles as your Android Studio rig, you constantly switch 
 ### 3. Home Screen Widgets, Quick Settings & Shortcuts
 - **Pocket Rig Switcher Widget (`4×2`)** (`PocketRigAppWidget`): Full-featured Jetpack Glance widget matching the in-app design system with a live 3-mode pill switcher (`Pocket` | `Desk` | `QA`), live mode description, and a 1-tap animation speed toggle (`0.5x` / `1.0x` / `2.0x`).
 - **Pocket Rig Circle Widget (`2×2`)** (`PocketRigCircleWidget`): Minimal circular 1-tap widget with 3 mode-indicator dots that cycles through `Pocket → Desk → QA`.
-- **Custom RemoteViews Previews**: Both widgets ship with `android:previewLayout` XML previews (`widget_preview_switcher.xml`, `widget_preview_circle.xml`) matching the live widget layouts.
+- **Pocket Rig Network QA Widget (`4×3`, responsive to `4×2` & `2×2`)** (`PocketRigNetworkWidget`): Zero-ADB Jetpack Glance control deck with theme-synced header and master `ON`/`OFF` pill, rounded target app icon chips (`+N` overflow) + live telemetry, and a 2×2 + full-width **Custom** grid of mode tiles showing per-mode speed, latency, and packet loss (`Offline`, `Edge / 2G`, `Slow 3G`, `Flaky`, `Custom`) that start, hot-swap, or stop local VPN simulation in one tap.
+- **Custom RemoteViews Previews**: All three widgets ship with `android:previewLayout` XML previews (`widget_preview_switcher.xml`, `widget_preview_circle.xml`, `widget_preview_network.xml`) matching the live widget layouts.
 - **Three Quick Settings Tiles** (with live state labels & Android 14+ `TOGGLEABLE_TILE` metadata):
   - **Pocket Rig** (`DevModeTileService`): 1-tap toggle between **Pocket Safe** (`Safe • Dev OFF`) and **Desk Rig** (`Desk • ADB ON`).
   - **Rig Mode** (`ProfileCycleTileService`): Cycles through `Rig Mode (1/3)` (*Pocket Safe*), `Rig Mode (2/3)` (*Desk Rig*), and `Rig Mode (3/3)` (*QA Inspector*).
@@ -438,10 +439,12 @@ pocket-rig/
         │   │   │   ├── DevModeTileService.kt        # Quick Settings Pocket/Desk toggle tile
         │   │   │   ├── ProfileCycleTileService.kt   # Quick Settings 3-mode cycle tile
         │   │   │   ├── NetworkSimulationTileService.kt # Quick Settings Network QA ON/OFF tile
-        │   │   │   └── SurfaceSyncNotifier.kt       # Syncs both Glance widgets & QS tiles
+        │   │   │   └── SurfaceSyncNotifier.kt       # Syncs all Glance widgets & QS tiles
         │   │   └── widget/
+        │   │       ├── NetworkWidgetTargetApps.kt   # Memory-safe target app icon resolver for Network QA widget
         │   │       ├── PocketRigAppWidget.kt        # 4x2 Switcher Glance widget
-        │   │       └── PocketRigCircleWidget.kt     # 2x2 Minimal Circle 3-mode Glance widget
+        │   │       ├── PocketRigCircleWidget.kt     # 2x2 Minimal Circle 3-mode Glance widget
+        │   │       └── PocketRigNetworkWidget.kt    # 4x3 (responsive to 4x2 & 2x2) Network QA grid Glance widget
         │   └── res/
         │       ├── drawable/                        # Adaptive icon layers, AVD splash, shortcuts & widget BGs
         │       ├── font/                            # Gabarito, Geist & Geist Mono variable TTFs
@@ -459,6 +462,7 @@ pocket-rig/
             ├── KoinModulesVerificationTest.kt       # Koin 4 DI graph verification
             ├── NetworkQaTest.kt                     # Network QA profiles, consent & auto-reset tests
             ├── NetworkSimulationTileTest.kt         # Network QA Quick Settings tile & deep-link tests
+            ├── NetworkSimulationWidgetTest.kt       # Network QA Glance widget state, actions & resize tests
             ├── NetworkThrottlerTest.kt              # TokenBucket, NetworkShaper & IpPacketCodec tests
             ├── PocketRigMviTest.kt                  # Unit tests for MVI state, profiles & scales
             ├── RigColorVisionModeTest.kt            # Color Vision Simulator daltonizer mapping tests
